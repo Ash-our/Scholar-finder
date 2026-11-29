@@ -1,0 +1,25 @@
+# Scala migration contract
+
+The user requested replacing Python with Scala and authorized pushing the completed, verified changes to Ash-our/Scholar-finder (renamed by the user on 2026-11-29). Keep the Arabic React/TypeScript website and its current behavior. The default API, collectors, Kafka publishing, Spark Structured Streaming, SQL materialization, MinHash evaluation, CLI and setup must run without Python.
+
+Use Scala 2.13, Spark 4.0.3, Java 21, MongoDB and Kafka. Keep the current Mongo collections and public JSON/event schema. Preserve immutable addition timestamps, observation ordering, replay isolation, quarantine, provenance, cycle history and idempotency. Do not invent dates, eligibility or university coordinates. Keep the six real source adapters and reviewed location data. Keep current uncommitted frontend and launcher fixes.
+
+Use a separate Scala checkpoint subdirectory; retain existing checkpoints and data. Compare behavior on a separate API port before switching the default. Verify an actual Kafka → Scala Spark → Mongo event and window, API/catalogue/recommendation contracts, real collection, SQL/MinHash execution and the existing frontend build/tests. Never report a Python wrapper as a Scala implementation.
+
+## Shared implementation interfaces
+
+Sources: `scala/src/main/scala/scholarshipmap`, package `scholarshipmap`. JSON contracts use `ujson.Obj` / `ujson.Value`, with validation at boundaries. Methods below are the integration contract; helpers can be added without changing these.
+
+`Settings` is a serializable case class (defaults from SM_ environment and .env), with `root: java.nio.file.Path`, `mongoUri: String`, `mongoDatabase: String`, `kafkaBootstrap: String`, `kafkaTopic: String`, `checkpointDir: String`, `collectorInterval: Int`, `requestDelay: Double`, `corsOrigins: String`, `sparkMaster: String`. `Settings.load(): Settings`.
+
+`Domain.scholarship(value: ujson.Value): ujson.Obj` and `Domain.profile(value: ujson.Value): ujson.Obj` return validated/defaulted records or throw IllegalArgumentException. `Domain.event(value: ujson.Value): ujson.Obj` validates schema/version and matching source. `Domain.storageFields: Set[String]`. `Events.contentHash(record: ujson.Obj): String`; `Events.make(record: ujson.Obj, observedAt: java.time.Instant, eventType: String = "discovered", mode: String = "live", runId: Option[String] = None): ujson.Obj`. Preserve legacy hash where feasible and add golden evidence.
+
+`MongoRepository(config: Settings)` extends AutoCloseable; public `db: com.mongodb.client.MongoDatabase`. Methods: `ping(): Boolean`, `ensureIndexes(): Unit`, `records(query: ujson.Obj = ujson.Obj()): Seq[ujson.Obj]`, `get(key: String): Option[ujson.Obj]`, `applyEvent(event: ujson.Obj, transport: ujson.Value = ujson.Null): String`, `backfillTimestamps(): Int`, `recentEvents(limit: Int = 30): Seq[ujson.Obj]`, `recordInvalid(raw: String, error: String, batchId: Option[Long] = None): Unit`, `saveSourceRun(sourceId: String, values: ujson.Obj): Unit`, `sourceStatus(): Seq[ujson.Obj]`, `collectionSchedule(): ujson.Value`, `insights(): Option[ujson.Obj]`, `insightRecords(query: ujson.Obj, runId: String): Seq[ujson.Obj]`, `streamStatus(): ujson.Obj`. Companion `MongoRepository.toDocument(value: ujson.Value): org.bson.Document` and `fromDocument(doc: org.bson.Document): ujson.Obj` must support BSON dates as ISO strings and write real BSON dates for metadata; direct db callers use explicit java.util.Date where needed.
+
+`Catalog.applicationState(record: ujson.Obj, now: java.time.Instant): String`, `Catalog.publicRecord(record: ujson.Obj, now: java.time.Instant): ujson.Obj`, `Catalog.mapGroups(records: Seq[ujson.Obj], now: java.time.Instant, country: String = ""): ujson.Obj`. `Matching.recommend(record: ujson.Obj, profile: ujson.Obj): ujson.Obj`. `Api.serve(config: Settings, host: String, port: Int): Unit` blocks.
+
+`Collectors.collect(config: Settings, sources: Seq[String], limit: Option[Int] = None, sink: String = "kafka", snapshot: Option[String] = None): ujson.Value`; `Collectors.verify(config: Settings): ujson.Value`; `Enrichment.curate(record: ujson.Obj): ujson.Obj`. Collectors manage their own Kafka producer (real idempotent acks=all). Shared CLI/root owns scheduler.
+
+`Streaming.run(config: Settings, availableNow: Boolean = false, demo: Boolean = false): Unit`; `Batch.run(config: Settings): ujson.Value`; `Benchmark.run(config: Settings, snapshot: String, sizes: Seq[Int], output: String): ujson.Value`; `Replay.run(config: Settings, snapshot: String, rate: Double, runId: Option[String]): ujson.Value`. No components spawn Python.
+
+Build/runtime/scripts/CLI integration owned by coordinator. Domain/events/repository owned by persistence agent. Api/catalog/matching owned by API agent. Streaming/batch/similarity/benchmark/replay owned by Spark agent. All collectors/enrichment/verification owned by collectors agent. Each owns correspondingly named Scala tests. Do not edit another owner's surfaces or live service state; report interface problems to coordinator.

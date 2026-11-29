@@ -19,6 +19,7 @@ import {
 import { Globe2, GraduationCap, LocateFixed } from "lucide-react";
 import type { MapData, MapGroup } from "../types";
 import { countryName, number } from "../labels";
+import { fetchJson } from "../api";
 import countryReference from "../../../data/countries.json";
 
 const countryCenters = countryReference.countries as Record<
@@ -171,11 +172,9 @@ export default function ScholarshipMap(props: MapProps) {
   const [tileError, setTileError] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/data/countries.geojson", { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error("تعذر تحميل حدود الدول");
-        return response.json();
-      })
+    fetchJson<Countries>("/data/countries.geojson", {
+      signal: controller.signal,
+    })
       .then((value: Countries) => {
         if (!controller.signal.aborted) setBorders(value);
       })

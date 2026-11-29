@@ -53,7 +53,7 @@ services:
     ports: ["127.0.0.1:8080:8000"]
     depends_on: { mongo: { condition: service_healthy } }
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8000/api/health"]
       interval: 10s
       timeout: 5s
       retries: 15
@@ -68,14 +68,14 @@ services:
   collectors:
     build: { context: ., dockerfile: infra/Dockerfile, target: api }
     environment: *app-environment
-    command: ["python", "-m", "scholarship_map.cli", "collect", "--watch", "--interval", "21600"]
+    command: ["collect", "--watch", "--interval", "21600"]
     depends_on: { kafka: { condition: service_healthy }, mongo: { condition: service_healthy } }
     restart: unless-stopped
 
   batch:
     build: { context: ., dockerfile: infra/Dockerfile, target: spark }
     environment: *app-environment
-    command: ["python", "-m", "scholarship_map.cli", "batch", "--watch", "--interval", "900"]
+    command: ["batch", "--watch", "--interval", "900"]
     depends_on: { mongo: { condition: service_healthy } }
     restart: unless-stopped
 
@@ -83,7 +83,7 @@ services:
     profiles: [demo]
     build: { context: ., dockerfile: infra/Dockerfile, target: spark }
     environment: *app-environment
-    command: ["python", "-m", "scholarship_map.cli", "stream", "--demo"]
+    command: ["stream", "--demo"]
     depends_on: { kafka: { condition: service_healthy }, mongo: { condition: service_healthy } }
     volumes: [checkpoints:/app/data/checkpoints]
 
@@ -91,14 +91,14 @@ services:
     profiles: [tools]
     build: { context: ., dockerfile: infra/Dockerfile, target: api }
     environment: *app-environment
-    command: ["python", "-m", "scholarship_map.cli", "replay", "--rate", "10"]
+    command: ["replay", "--rate", "10"]
     depends_on: { kafka: { condition: service_healthy }, mongo: { condition: service_healthy } }
 
   benchmark:
     profiles: [tools]
     build: { context: ., dockerfile: infra/Dockerfile, target: spark }
     environment: *app-environment
-    command: ["python", "-m", "scholarship_map.cli", "benchmark"]
+    command: ["benchmark"]
     volumes: [./benchmarks/results:/app/benchmarks/results]
 
 volumes:

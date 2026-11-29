@@ -1,24 +1,47 @@
 import { useEffect, useState } from "react";
 import type { CatalogueResponse, Filters, Profile, MapData } from "./types";
 
-export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function fetchJson<T>(
+  url: string,
+  init?: RequestInit,
+): Promise<T> {
+  const headers = new Headers(init?.headers);
+  headers.set("Accept", "application/json");
+  // Pinggy documents this header for programmatic browser requests. It keeps
+  // the tunnel's HTML screening page out of API and GeoJSON responses.
+  headers.set("X-Pinggy-No-Screen", "1");
   let response: Response;
   try {
-    response = await fetch("/api" + path, init);
+    response = await fetch(url, { ...init, headers });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError")
       throw error;
     throw new Error("تعذر الاتصال بالخدمة. تحقق من الاتصال وحاول مرة أخرى.");
   }
-  if (!response.ok) {
-    const body = await response.json().catch(() => null);
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError")
+      throw error;
     throw new Error(
-      typeof body?.detail === "string"
-        ? body.detail
+      "تعذّرت قراءة بيانات الخدمة. حدّث الصفحة أو جدّد الرابط التجريبي ثم أعد المحاولة.",
+    );
+  }
+  if (!response.ok) {
+    const detail =
+      body && typeof body === "object" && "detail" in body ? body.detail : null;
+    throw new Error(
+      typeof detail === "string"
+        ? detail
         : "تعذر إكمال الطلب. راجع المعلومات وحاول مجددًا.",
     );
   }
-  return response.json() as Promise<T>;
+  return body as T;
+}
+
+export function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return fetchJson<T>("/api" + path, init);
 }
 
 export function useCatalogue(

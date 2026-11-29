@@ -2,7 +2,7 @@
 
 موقع عربي للبحث عن المنح على خريطة تفاعلية، مع توصيات مفسّرة حسب الجنسية والمعدل والتخصص والمرحلة والدول المفضلة. يمكن تصفّح الموقع قبل إدخال أي معلومات، ولا يحتاج حسابًا.
 
-المشروع يجمع بين **React + Leaflet + FastAPI** ومسار بيانات حقيقي: **Kafka → Spark Structured Streaming → MongoDB**. يستخدم Spark SQL للتحليلات وMinHash LSH لاكتشاف إعلانات متشابهة، مع مقارنة فعلية بالطريقة الدقيقة. لا يستخدم Bloom Filter.
+المشروع يجمع بين **React + TypeScript + Leaflet** وواجهة **Scala على JDK HttpServer** ومسار بيانات حقيقي: **Scala collectors → Kafka → Scala Spark Structured Streaming → MongoDB**. يستخدم Spark SQL للتحليلات وMinHash LSH لاكتشاف إعلانات متشابهة، مع مقارنة فعلية بالطريقة الدقيقة. لا يستخدم Bloom Filter. الخادم والجمع والمعالجة والتحليل وأدوات CLI والإعداد الافتراضي تعمل دون Python.
 
 ## التشغيل على جهاز Windows الحالي
 
@@ -13,14 +13,14 @@ cd C:\Users\pc\IdeaProjects\ScholarshipMap
 .\scripts\Start-Project.ps1
 ```
 
-افتح [الموقع العربي](http://127.0.0.1:8000/) أو [توثيق API التفاعلي](http://127.0.0.1:8000/docs). لتشغيل المشروع لأول مرة على جهاز آخر، ثبّت Python 3.12 أو 3.13 وNode.js 24 وPowerShell 7 ثم نفّذ:
+افتح [الموقع العربي](http://127.0.0.1:8000/) أو [فحص صحة API](http://127.0.0.1:8000/api/health). لتشغيل المشروع لأول مرة على جهاز آخر، ثبّت Node.js 24 وPowerShell 7 ثم نفّذ:
 
 ```powershell
 .\scripts\Setup-Project.ps1
 .\scripts\Start-Project.ps1
 ```
 
-الإعداد ينزّل Java 21 وKafka وMongoDB إلى `.runtime` داخل المشروع، دون تثبيت خدمات نظام أو تغيير Java العام. التنزيل الأول كبير ويحتاج إنترنت، وكذلك تنزيل موصلات Spark من Maven لأول تشغيل. مكتبات Hadoop الخاصة بـWindows مأخوذة من بناء طرف ثالث مثبت ببصمات SHA-256؛ المصدر والبصمات موثّقان في `scripts/fetch-hadoop-windows.py`.
+الإعداد ينزّل JDK Java 21 وKafka وMongoDB إلى `.runtime` داخل المشروع، دون تثبيت خدمات نظام أو تغيير Java العام. يبني Scala 2.13.16 بواسطة sbt ويجلب Spark 4.0.3 وموصلاته من Maven، ثم يبني واجهة React/TypeScript. لا يلزم تثبيت Scala أو sbt عالميًا. التنزيل الأول كبير ويحتاج إنترنت. مكتبات Hadoop الخاصة بـWindows مأخوذة من بناء طرف ثالث مثبت ببصمة SHA-256؛ المصدر والبصمة في `scripts/Fetch-Runtime.ps1`. إعدادات JVM وموصلات Spark في `infra/jvm.options` و`build.sbt`.
 
 للإيقاف مع الاحتفاظ بالبيانات ونقاط الاستئناف:
 
@@ -44,7 +44,9 @@ cd C:\Users\pc\IdeaProjects\ScholarshipMap
 
 ## البيانات والحدود العملية
 
-بعد تحديث مواقع الجامعات بتاريخ **26 نوفمبر 2026**: تحتوي البيانات على **359 إعلانًا حقيقيًا**: 224 من Finder، و28 منScholarPal، و80 منIEFA، و4 من صفحات جامعات رسمية، و19 منScholars4dev، و4 منAmideast. العرض الافتراضي يُظهر **345 إعلانًا عبر 74 دولة**: **13 مفتوحة موثقة وواحدة قادمة و331 بحاجة تحقق**، ويستبعد 14 مغلقة. هذه إعلانات منسوبة إلى مصادرها، وقد تتناول بعضُها الفرصةَ نفسها؛ ليست كلها منحًا مفتوحة مستقلة. التفاصيل والبصمة ووقت اللقطة في `data/catalogue-manifest.json`، والأعداد تتغير مع القراءة الرسمية والجمع الدوري.
+عند بدء ترحيل Scala في **29 نوفمبر 2026** احتوت قاعدة البيانات الحالية على **361 سجلًا**. الترحيل يستخدم مجموعات Mongo نفسها ويحافظ على السجلات وأوقات الإضافة والأحداث القديمة. نقاط استئناف Scala الجديدة تحت `data/checkpoints/scala/`؛ تبقى النقاط السابقة محفوظة ولا تُحوّل إلى تنسيق جديد. نتائج التحقق الحالية موثّقة في [docs/verification.md](docs/verification.md).
+
+اللقطة التاريخية بعد تحديث مواقع الجامعات بتاريخ **26 نوفمبر 2026** احتوت على **359 إعلانًا حقيقيًا**: 224 من Finder، و28 منScholarPal، و80 منIEFA، و4 من صفحات جامعات رسمية، و19 منScholars4dev، و4 منAmideast. أظهر العرض الافتراضي آنذاك **345 إعلانًا عبر 74 دولة**: **13 مفتوحة موثقة وواحدة قادمة و331 بحاجة تحقق**، واستبعد 14 مغلقة. هذه إعلانات منسوبة إلى مصادرها، وقد تتناول بعضُها الفرصةَ نفسها؛ ليست كلها منحًا مفتوحة مستقلة. التفاصيل والبصمة ووقت اللقطة في `data/catalogue-manifest.json`، والأعداد تتغير مع القراءة الرسمية والجمع الدوري.
 
 راجعت مطابقة الجامعات المذكورة في الإعلانات؛ ارتفعت التغطية من **76 إلى239 موقع مؤسسة**، مرتبطة بـ**221 إعلانًا**، وتشمل الجهات البحثية والجامعات الشريكة للبرامج المشتركة. المواقع تمثل مدينة المؤسسة. **35 حالة مسماة** تحتاج مراجعة هوية أو دولة أو حرم، وبعض الإعلانات عامة أو عبر الإنترنت. التفاصيل في [docs/university-locations.md](docs/university-locations.md). معالجة118 تحديث موقع وتحديثي استعادة تمت عبرKafka/Spark الفعلي، مع الاحتفاظ بوقت الإضافة الأولى وبيانات المصدر الحالية.
 
@@ -56,17 +58,17 @@ cd C:\Users\pc\IdeaProjects\ScholarshipMap
 
 ```mermaid
 flowchart LR
-    A[6 active source adapters] --> B[Python collectors]
+    A[6 active source adapters] --> B[Scala collectors]
     B --> C[Kafka: scholarships.raw]
-    C --> D[Spark Structured Streaming]
+    C --> D[Scala Spark Structured Streaming]
     D --> E[(MongoDB catalogue / events)]
     D --> F[5 min windows / 10 min watermark]
     F --> E
-    E --> G[Spark SQL + MinHash LSH batch]
+    E --> G[Scala Spark SQL + MinHash LSH batch]
     G --> H[(Materialized insights / candidates)]
-    E --> I[FastAPI]
+    E --> I[Scala API / JDK HttpServer]
     H --> I
-    I --> J[React + Leaflet / Arabic RTL]
+    I --> J[React + TypeScript + Leaflet / Arabic RTL]
 ```
 
 التحليلات تقرأ لقطة محفوظة أنشأها Spark؛ يطبّق API الفلاتر والتخصيص على تلك اللقطة دون تشغيل Spark عند كل نقرة. قد تتأخر اللقطة عن الكتالوج حتى التشغيل الدوري التالي، ووقت إنشائها ظاهر في الصفحة.
@@ -75,23 +77,32 @@ flowchart LR
 
 ```powershell
 $env:SM_TEST_SERVICES='1'
-.\.venv\Scripts\python.exe -m pytest -q
+.\scripts\Build-Scala.ps1 -Tasks @('test')
 Remove-Item Env:SM_TEST_SERVICES
 cd frontend
 npm test
 npm run build
+cd ..
 ```
 
-التحقق الكامل موثّق في [docs/verification.md](docs/verification.md). تجربة Kafka/Spark/Mongo المستقلة أنتجت [streaming-scenario.json](benchmarks/results/streaming-scenario.json): تكرار، JSON غير صالح، تحديث، وحدث متأخر. زمن وصول السيناريو من الإرسال إلى التخزين وقراءة API كان 12.846 ثانية، وليس قياسًا مضمونًا لزمن تحديث شاشة الطالب.
+التحقق الكامل موثّق في [docs/verification.md](docs/verification.md). اختبارات MUnit تغطي قواعد المجال والأحداث والتوصيات وHTTP والتخزين. لتشغيل سيناريو Kafka/Spark/Mongo مستقل باستخدام Scala بعد تشغيل الخدمات:
 
-في تجربة الـ50 إعلانًا، عند عتبة تشابه 0.65 و8 جداول hash، وجدت الطريقتان الزوج نفسه دون أخطاء في هذه العينة. المقارنة الدقيقة استغرقت نحو **0.022 ثانية** مقابل **11.614 ثانية** لـSpark MinHash. تكلفة Spark تجعل المقارنة الدقيقة أسرع هنا؛ لا نستنتج تسارعًا أو وفورات ذاكرة من هذه العينة. التفاصيل والبصمات والعينات المولّدة المنفصلة في [benchmarks/README.md](benchmarks/README.md).
+```powershell
+.\scripts\Invoke-Scala.ps1 integration-test
+```
+
+ينشئ السيناريو موضوعًا وقاعدة منفصلين ويترك تقريرًا في `.runtime/scenarios/scala-*/report.json`. تجربة النسخة السابقة أنتجت التقرير التاريخي [streaming-scenario.json](benchmarks/results/streaming-scenario.json): تكرار، JSON غير صالح، تحديث، وحدث متأخر. زمن وصول ذلك السيناريو من الإرسال إلى التخزين وقراءة API كان 12.846 ثانية؛ ليس نتيجة قياس Scala الجديدة أو ضمانًا لزمن تحديث شاشة الطالب.
+
+في تجربة النسخة السابقة على 50 إعلانًا، عند عتبة تشابه 0.65 و8 جداول hash، وجدت الطريقتان الزوج نفسه دون أخطاء في هذه العينة. المقارنة الدقيقة استغرقت نحو **0.022 ثانية** مقابل **11.614 ثانية** لـSpark MinHash. هذه أرقام تاريخية وليست إعادة قياس لتنفيذ Scala. تكلفة Spark تجعل المقارنة الدقيقة أسرع هنا؛ لا نستنتج تسارعًا أو وفورات ذاكرة من هذه العينة. التفاصيل والبصمات والعينات المولّدة المنفصلة في [benchmarks/README.md](benchmarks/README.md).
 
 ## ملفات مفيدة
 
 | المسار | الوظيفة |
 | --- | --- |
 | `frontend/src/` | الواجهة العربية والخريطة والتخصيص |
-| `backend/scholarship_map/` | API ونماذج البيانات والجمع وSpark والتوصيات |
+| `scala/src/main/scala/scholarshipmap/` | API ونماذج البيانات والجمع وSpark والتوصيات وCLI |
+| `scala/src/test/scala/scholarshipmap/` | اختبارات MUnit والعقود والتكامل المعزول |
+| `build.sbt` | اعتماديات Scala وSpark وMongo وKafka وبناء المشروع |
 | `data/sample.jsonl` | لقطة موسّعة من الإعلانات الفعلية مع نسبتها إلى مصادرها |
 | `data/curation.json` | تصحيحات موثّقة لا يتجدد تاريخها تلقائيًا |
 | `docs/operations.md` | التشغيل، replay، أوامر الجمع والتحليل، معالجة الأعطال |
@@ -112,10 +123,14 @@ docker compose up --build -d
 
 ## رابط تجريبي من خارج الجهاز
 
+على Windows اضغط مرتين على `Open-Website.cmd` من مجلد المشروع. يشغّل الخدمات، يعرض الرابط ويفتح الموقع في المتصفح. ملف `.ps1` قد ينفتح في المحرّر عند النقر عليه؛ ملف `.cmd` يتولى تشغيله باستخدام PowerShell 7 المتاح على الجهاز.
+
 ```powershell
 .\scripts\Start-SharePreview.ps1
 ```
 
 يطبع رابط HTTPS مجانيًا مؤقتًا للموقع الفعلي على المنفذ 8000 عبر Pinggy. يستمر النفق المجاني 60 دقيقة؛ أعد الأمر بعد انتهائه لإنشاء رابط جديد. عند أول زيارة اضغط `Enter site` في صفحة المزود. يحتاج بقاء الجهاز والخدمات والإنترنت شغّالة. للإيقاف: `.\scripts\Stop-PublicPreview.ps1`. التفاصيل في [docs/public-preview.md](docs/public-preview.md).
 
-هذا مشروع تعليمي محلي مع رابط معاينة عام مؤقت. ساعد Codex في تصميم وتنفيذ الكود وإجراء الاختبارات؛ عدّلوا إفصاح المساعدة وفق تعليمات المقرر، وأضيفوا مساهمات أعضاء الفريق الفعلية فقط. لم يُنشأ مستودع عام، ولا تسجيل عرض أو تقرير تسليم بالنيابة عن الفريق.
+المستودع: [Ash-our/Scholar-finder](https://github.com/Ash-our/Scholar-finder).
+
+هذا مشروع تعليمي محلي مع رابط معاينة عام مؤقت. ساعد Codex في تصميم وتنفيذ الكود وإجراء الاختبارات؛ عدّلوا إفصاح المساعدة وفق تعليمات المقرر، وأضيفوا مساهمات أعضاء الفريق الفعلية فقط. تسجيل العرض وتقرير التسليم ومساهمات الفريق مهام منفصلة عن تنفيذ الموقع.

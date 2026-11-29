@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "mode": "explicit_scala_replay_integration_scenario",
+  "run_id": "17d8308ae195",
+  "database": "scholarshipmap_17d8308ae195_scala_test_demo",
+  "topic": "scholarships.scala.scenario.17d8308ae195.demo",
+  "spark_version": "4.0.3",
+  "producer_to_storage_seconds": 6.566541,
+  "catalogue_records": 2,
+  "streamed_unique_events_before_snapshot": 3,
+  "invalid_records": 2,
+  "rows_dropped_by_watermark": 1,
+  "snapshot_run_id": "cc189b6a843c419ea29af9c8d28dea9c",
+  "checks": [
+    "real Kafka input",
+    "duplicate idempotency",
+    "invalid JSON and schema quarantine",
+    "update ordering",
+    "immutable added_at",
+    "late catalogue preservation",
+    "late metric exclusion",
+    "real Mongo sink",
+    "Spark SQL Mongo read",
+    "immutable personalized source snapshot",
+    "deterministic replay retry",
+    "replay run hash/rate verification",
+    "runtime heartbeat"
+  ],
+  "completed_at": "2026-11-29T15:26:11.886145300Z"
+}

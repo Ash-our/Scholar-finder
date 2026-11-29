@@ -1,7 +1,6 @@
 param([int]$Port=8000)
 $ErrorActionPreference='Stop'
 $scholarRoot=Split-Path -Parent $PSScriptRoot
-$scholarPython=Join-Path $scholarRoot '.venv\Scripts\python.exe'
 $scholarStatePath=Join-Path $scholarRoot '.runtime\public-preview.json'
 $scholarExe=Join-Path $scholarRoot '.runtime\cloudflared\cloudflared-windows-amd64.exe'
 $scholarLogs=Join-Path $scholarRoot '.runtime\logs'
@@ -9,8 +8,7 @@ $scholarHealth=Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/health" -Timeo
 if($scholarHealth.application -ne 'scholarship-map'){throw 'Start the ScholarshipMap application first.'}
 Push-Location $scholarRoot
 try {
-    & $scholarPython scripts/fetch-cloudflared.py
-    if($LASTEXITCODE -ne 0){throw 'Could not verify the official cloudflared binary.'}
+    & (Join-Path $PSScriptRoot 'Fetch-Runtime.ps1') -Components cloudflared
     $scholarState=$null
     if(Test-Path -LiteralPath $scholarStatePath){$scholarState=Get-Content -LiteralPath $scholarStatePath -Raw|ConvertFrom-Json}
     if($scholarState -and ($scholarState.provider -in @('localhost.run','pinggy') -or $scholarState.port -ne $Port)){

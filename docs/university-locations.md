@@ -20,7 +20,7 @@ Independent review corrected NIAS's outdated Wassenaar ROR point (its programme/
 Reproduce a read-only enrichment pass:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/enrich-universities.py --input .runtime/university-locations/input-before.jsonl --cache-only --output .runtime/university-locations-check
+.\scripts\Invoke-Scala.ps1 enrich --input data/sample.jsonl --cache-only --output .runtime/university-locations-check
 ```
 
 The original input, cached ROR lookups,118-record reviewed proposal, repeat comparison and full decision audit remain in ignored runtime storage. Two original-input runs produced byte-identical proposals; enrichment of all359 already enriched records produced0 further changes and0 API requests. Proposal file SHA-256: `535d09c7f50795aeb204b1d58021b8e74e56890b2e110c720c9e14023742fc25` (physical file bytes).

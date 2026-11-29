@@ -5,8 +5,7 @@ if(Test-Path -LiteralPath (Join-Path $scholarRoot '.runtime\public-preview.json'
 function Stop-ScholarTree([int]$ScholarProcessId) {
     $scholarChildren = Get-CimInstance Win32_Process -Filter "ParentProcessId=$ScholarProcessId" -ErrorAction SilentlyContinue
     foreach ($scholarChild in $scholarChildren) {
-        # The root is validated before traversal. Python venv launchers can
-        # spawn the base Python outside this directory; it is still our child.
+        # The managed root is validated before stopping its descendants.
         Stop-ScholarTree $scholarChild.ProcessId
     }
     Stop-Process -Id $ScholarProcessId -ErrorAction SilentlyContinue

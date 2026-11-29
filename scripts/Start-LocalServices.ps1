@@ -14,7 +14,7 @@ if (-not $JavaHome) { throw 'Java 21 is required. Pass -JavaHome <JDK21 director
 $scholarJava = Join-Path $JavaHome 'bin\java.exe'
 $scholarKafka = Join-Path $scholarRuntime 'kafka_2.13-3.9.1'
 $scholarMongo = Get-ChildItem -LiteralPath $scholarRuntime -Directory -Filter 'mongodb-*' | Select-Object -First 1
-if (-not $scholarMongo -or -not (Test-Path -LiteralPath $scholarKafka)) { throw 'Run python scripts/fetch-native-runtime.py first.' }
+if (-not $scholarMongo -or -not (Test-Path -LiteralPath $scholarKafka)) { throw 'Run scripts/Fetch-Runtime.ps1 first.' }
 $scholarLogs = Join-Path $scholarRuntime 'logs'
 $scholarMongoData = Join-Path $scholarRuntime 'mongo-data'
 New-Item -ItemType Directory -Force -Path $scholarLogs,$scholarMongoData | Out-Null
