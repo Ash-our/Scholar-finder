@@ -51,6 +51,10 @@ Use it to reconcile university names and countries, with source attribution stor
 - A failed source check must not expire or delete opportunities. Track source health independently.
 - Activate an automatic adapter only after its public access conditions, list/detail extraction, pagination or coverage bound, official-link provenance, and change detection have been checked. Supported attributed imports/replay remain distinct from live collection.
 
+Reviewed source corrections in `data/curation.json` are guarded by the source ID, exact title/provider, and observed country list. Both collection and location proposals apply these same corrections before checking hosts; proposal reports retain the original countries and include the post-curation countries. The frozen `data/sample.jsonl` remains an attributed snapshot and is not rewritten by curation.
+
+The Amideast detail adapter reads the main programme page for date labels and status banners, including rolling-application wording such as “applications are accepted until [date]”. It derives `open`, `upcoming`, or `closed` from the fetched observation date and the official opening/deadline window, retains any displayed clock and zone in the date text, and records the declared funding level. It extracts only the positively listed Fulbright fields; eligibility exclusions remain in `eligibility_text`. The normalized deadline remains a calendar date, and this parser does not convert a displayed zone into a different date.
+
 ## Initial collection scope
 
 Start with the low-data Scholarship Finder pages and a bounded IEFA sample, then validate selected official program pages. Add ScholarPal as a discovery source and expand official adapters after the end-to-end path works. Record actual raw and canonical counts at each import.

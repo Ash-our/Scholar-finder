@@ -16,6 +16,7 @@ data/collector-state.json
 data/local/
 logs/
 *.log
+.idea/
 target/
 project/target/
 project/project/

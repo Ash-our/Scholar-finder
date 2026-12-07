@@ -48,8 +48,15 @@ final class LocationEnricher(val root: Path, val allowNetwork: Boolean = true, v
   private val references = readJson(root.resolve("data/institution-locations.json"))
   private val legacyHosts = readJson(root.resolve("data/host-institutions.json"))
   private val geography = readJson(root.resolve("data/countries.json"), Obj("countries" -> Obj()))
+  private val locationDispositionKinds = Set("non_university_research_site", "non_university_fellowship", "field_research_across_countries", "student_selected_partner", "variable_clinical_placement", "temporary_college_venue", "online_no_physical_location", "online_with_periodic_residency")
   var requests = 0; var cacheHits = 0
   val failures = mutable.ArrayBuffer.empty[Obj]
+  private def reviewedRecord(record: Obj): Option[Obj] = references.obj.get("records").flatMap(_.obj.get(str(record, "id"))).collect { case values: Obj => values }.filter { values =>
+    values.obj.get("match").exists(m => m.obj.nonEmpty && m.obj.forall { case (k, value) => record.obj.get(k).contains(value) })
+  }
+  private def reviewedLocationDisposition(record: Obj): Option[Obj] = reviewedRecord(record).flatMap(_.obj.get("location_decision")).filter { decision =>
+    locationDispositionKinds(str(decision, "kind")) && str(decision, "evidence_url").startsWith("https://") && str(decision, "note").nonEmpty
+  }.map(value => Obj.from(value.obj))
   private def saveCache(): Unit = {
     Files.createDirectories(cachePath.getParent)
     val temp = Files.createTempFile(cachePath.getParent, "ror-institutions-", ".tmp")
@@ -93,8 +100,7 @@ final class LocationEnricher(val root: Path, val allowNetwork: Boolean = true, v
     (entry, None)
   }
   def hosts(record: Obj): (Seq[Value], Option[String]) = {
-    val reviewed = references.obj.get("records").flatMap(_.obj.get(str(record, "id")))
-    reviewed.filter(v => v.obj.get("match").exists(m => m.obj.nonEmpty && m.obj.forall { case (k, value) => record.obj.get(k).contains(value) })).foreach { values =>
+    reviewedRecord(record).foreach { values =>
       values.obj.get("blocked_reason").filter(_ != Null).foreach(reason => return (Seq.empty, Some(reason.str)))
       if (str(values, "evidence_url").nonEmpty && values.obj.contains("hosts")) return (arr(values, "hosts").map { case Str(name) => Obj("name" -> name); case value => value }, None)
     }
@@ -112,47 +118,53 @@ final class LocationEnricher(val root: Path, val allowNetwork: Boolean = true, v
     val places = mutable.ArrayBuffer.from(arr(record, "placements")); val originalCountries = arr(record, "countries").map(_.str); val countries = mutable.Set.from(originalCountries)
     val decisions = mutable.ArrayBuffer.empty[Obj]
     if (useRor) {
-      val (explicitHosts, blocked) = hosts(record)
-      blocked.foreach(reason => decisions += Obj("status" -> "unresolved", "reason" -> reason, "mention" -> str(record, "provider")))
-      if (explicitHosts.isEmpty && blocked.isEmpty) decisions += Obj("status" -> "unresolved", "reason" -> "no_explicit_host_extracted", "mention" -> Str(Option(str(record, "provider")).filter(_.nonEmpty).getOrElse(str(record, "title"))))
-      explicitHosts.foreach { host =>
-        val name = str(host, "name"); val evidence = str(host, "evidence_url", str(record, "official_url", str(record, "source_url")))
-        val decision = Obj("mention" -> str(host, "mention", name), "query" -> name, "evidence_url" -> evidence)
-        if (str(host, "city").nonEmpty) decision("required_city") = host("city")
-        val existing = places.filter(p => str(p, "precision") != "country" && normalize(str(p, "name")) == normalize(name))
-        if (str(host, "blocked_reason").nonEmpty) { decision("status") = "unresolved"; decision("reason") = host("blocked_reason") }
-        else if (existing.nonEmpty) { decision("status") = "existing"; decision("ror_ids") = Arr.from(existing.map(_("source_url"))) }
-        else {
-          val (entry, error) = query(name, host.obj.get("ror_id").filter(_ != Null).map(_.str))
-          error match {
-            case Some(reason) => decision("status") = "unresolved"; decision("reason") = reason
-            case None =>
-              val value = entry.get; val organizations = arr(value, "items")
-              val exact = organizations.filter(org => str(org, "status", "active") == "active" && host.obj.get("ror_id").filter(_ != Null).forall(_ == org("id")) && arr(org, "names").exists(n => normalize(str(n, "value")) == normalize(name))).groupBy(org => str(org, "id")).values.map(_.head).toSeq
-              val matches = exact.filter(org => originalCountries.isEmpty || arr(org, "locations").exists(loc => loc.obj.get("geonames_details").exists(geo => originalCountries.contains(str(geo, "country_code")))))
-              val reason = if (count(value) > organizations.size) Some("incomplete_search_requires_review") else if (exact.isEmpty) Some("no_exact_ror_name_or_reviewed_alias") else if (matches.isEmpty) Some("destination_country_conflict") else if (matches.size != 1) Some("ambiguous_ror_identity") else None
-              reason match {
-                case Some(why) =>
-                  decision("status") = "unresolved"; decision("reason") = why; decision("exact_ror_ids") = strings(exact.map(org => str(org, "id")))
-                  decision("candidate_names") = Arr.from(organizations.take(3).flatMap(org => arr(org, "names")).filter(n => arr(n, "types").contains(Str("ror_display"))).map(_("value")))
+      reviewedLocationDisposition(record) match {
+        case Some(classification) => decisions += Obj("status" -> Str("not_applicable"), "reason" -> classification("kind"), "mention" -> Str(Option(str(record, "provider")).filter(_.nonEmpty).getOrElse(str(record, "title"))), "evidence_url" -> classification("evidence_url"), "note" -> classification("note"))
+        case None =>
+          val (explicitHosts, blocked) = hosts(record)
+          val blockedRorIds = explicitHosts.filter(host => str(host, "blocked_reason").nonEmpty).flatMap(_.obj.get("ror_id").filter(_ != Null).map(_.str)).toSet
+          if (blockedRorIds.nonEmpty) places.filterInPlace(p => str(p, "precision") == "country" || !blockedRorIds.contains(str(p, "source_url")))
+          blocked.foreach(reason => decisions += Obj("status" -> "unresolved", "reason" -> reason, "mention" -> str(record, "provider")))
+          if (explicitHosts.isEmpty && blocked.isEmpty) decisions += Obj("status" -> "unresolved", "reason" -> "no_explicit_host_extracted", "mention" -> Str(Option(str(record, "provider")).filter(_.nonEmpty).getOrElse(str(record, "title"))))
+          explicitHosts.foreach { host =>
+            val name = str(host, "name"); val evidence = str(host, "evidence_url", str(record, "official_url", str(record, "source_url")))
+            val decision = Obj("mention" -> str(host, "mention", name), "query" -> name, "evidence_url" -> evidence)
+            if (str(host, "city").nonEmpty) decision("required_city") = host("city")
+            val existing = places.filter(p => str(p, "precision") != "country" && normalize(str(p, "name")) == normalize(name))
+            if (str(host, "blocked_reason").nonEmpty) { decision("status") = "unresolved"; decision("reason") = host("blocked_reason") }
+            else if (existing.nonEmpty) { decision("status") = "existing"; decision("ror_ids") = Arr.from(existing.map(_("source_url"))) }
+            else {
+              val (entry, error) = query(name, host.obj.get("ror_id").filter(_ != Null).map(_.str))
+              error match {
+                case Some(reason) => decision("status") = "unresolved"; decision("reason") = reason
                 case None =>
-                  val org = matches.head; val added = mutable.ArrayBuffer.empty[String]
-                  arr(org, "locations").foreach { loc => loc.obj.get("geonames_details").foreach { geo =>
-                    val country = str(geo, "country_code"); val lat = geo.obj.get("lat").filter(_ != Null); val lon = geo.obj.get("lng").filter(_ != Null)
-                    val cityMatches = str(host, "city").isEmpty || normalize(str(geo, "name")) == normalize(str(host, "city"))
-                    if (country.nonEmpty && (originalCountries.isEmpty || originalCountries.contains(country)) && lat.nonEmpty && lon.nonEmpty && cityMatches) {
-                      if (!places.exists(p => p("source_url") == org("id") && p("lat") == lat.get && p("lon") == lon.get)) {
-                        places += Obj("id" -> str(org, "id").split("/").last, "name" -> name, "country" -> country, "lat" -> lat.get, "lon" -> lon.get, "precision" -> "city", "source_url" -> org("id"))
-                      }
-                      added += country; if (originalCountries.isEmpty) countries += country
-                    }
-                  } }
-                  if (added.nonEmpty) { decision("status") = "resolved"; decision("ror_id") = org("id"); decision("countries") = strings(added) }
-                  else { decision("status") = "unresolved"; decision("reason") = "no_compatible_city_coordinates" }
+                  val value = entry.get; val organizations = arr(value, "items")
+                  val exact = organizations.filter(org => str(org, "status", "active") == "active" && host.obj.get("ror_id").filter(_ != Null).forall(_ == org("id")) && arr(org, "names").exists(n => normalize(str(n, "value")) == normalize(name))).groupBy(org => str(org, "id")).values.map(_.head).toSeq
+                  val matches = exact.filter(org => originalCountries.isEmpty || arr(org, "locations").exists(loc => loc.obj.get("geonames_details").exists(geo => originalCountries.contains(str(geo, "country_code")))))
+                  val reason = if (count(value) > organizations.size) Some("incomplete_search_requires_review") else if (exact.isEmpty) Some("no_exact_ror_name_or_reviewed_alias") else if (matches.isEmpty) Some("destination_country_conflict") else if (matches.size != 1) Some("ambiguous_ror_identity") else None
+                  reason match {
+                    case Some(why) =>
+                      decision("status") = "unresolved"; decision("reason") = why; decision("exact_ror_ids") = strings(exact.map(org => str(org, "id")))
+                      decision("candidate_names") = Arr.from(organizations.take(3).flatMap(org => arr(org, "names")).filter(n => arr(n, "types").contains(Str("ror_display"))).map(_("value")))
+                    case None =>
+                      val org = matches.head; val added = mutable.ArrayBuffer.empty[String]
+                      arr(org, "locations").foreach { loc => loc.obj.get("geonames_details").foreach { geo =>
+                        val country = str(geo, "country_code"); val lat = geo.obj.get("lat").filter(_ != Null); val lon = geo.obj.get("lng").filter(_ != Null)
+                        val cityMatches = str(host, "city").isEmpty || normalize(str(geo, "name")) == normalize(str(host, "city"))
+                        if (country.nonEmpty && (originalCountries.isEmpty || originalCountries.contains(country)) && lat.nonEmpty && lon.nonEmpty && cityMatches) {
+                          if (!places.exists(p => p("source_url") == org("id") && p("lat") == lat.get && p("lon") == lon.get)) {
+                            places += Obj("id" -> str(org, "id").split("/").last, "name" -> name, "country" -> country, "lat" -> lat.get, "lon" -> lon.get, "precision" -> "city", "source_url" -> org("id"))
+                          }
+                          added += country; if (originalCountries.isEmpty) countries += country
+                        }
+                      } }
+                      if (added.nonEmpty) { decision("status") = "resolved"; decision("ror_id") = org("id"); decision("countries") = strings(added) }
+                      else { decision("status") = "unresolved"; decision("reason") = "no_compatible_city_coordinates" }
+                  }
               }
+            }
+            decisions += decision
           }
-        }
-        decisions += decision
       }
     }
     countries.toSeq.sorted.foreach { country =>

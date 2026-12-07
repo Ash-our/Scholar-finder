@@ -44,5 +44,117 @@
     "official_url": "https://yenchingacademy.pku.edu.cn/ADMISSIONS.htm",
     "verification_note": "تمت مراجعة محتوى صفحة القبول الرسمية المستخرج بتاريخ 24 نوفمبر 2026. هذا السجل يخص مسار المتقدمين الدوليين؛ للمتقدمين من الصين وهونغ كونغ وماكاو وتايوان مسارات ومواعيد منفصلة. لا يُعمم موعد هذا المسار على الجميع.",
     "extra_requirements": ["متطلبات اللغة والمؤهل في صفحة القبول الرسمية", "قد يلزم ترشيح داخلي لخريجي وطلاب الجامعات الشريكة", "هذا السجل لمسار المتقدمين الدوليين فقط"]
+  },
+  "finder-2805": {
+    "_match": {
+      "title": "Erasmus Mundus scholarship — Joint Master Degree in Multilingualism and Cultural Diversity (MultiDiverse)",
+      "countries": ["GR", "PL"]
+    },
+    "countries": ["DE", "GR", "PL"]
+  },
+  "finder-2885": {
+    "_match": {
+      "title": "Erasmus Mundus scholarship — Master in Intellectual Property and Data Law (MIPDaL)",
+      "countries": ["DE", "EE", "ES", "FR"]
+    },
+    "countries": ["DE", "EE", "ES", "FR", "GB"]
+  },
+  "finder-2903": {
+    "_match": {
+      "title": "GREENANO Erasmus Mundus Joint Master (EMJM) Scholarships 2027",
+      "countries": ["FR", "IT"]
+    },
+    "countries": ["FR", "IT", "SI"]
+  },
+  "finder-2910": {
+    "_match": {
+      "title": "Erasmus Mundus joint Master in Artificial Intelligence (EMAI)",
+      "countries": ["ES", "IT", "NL"]
+    },
+    "countries": ["ES", "IT", "NL", "SI"]
+  },
+  "finder-4925": {
+    "_match": {
+      "title": "PARC Fellowships for Palestinian Scholars Conducting Humanities and Social Science Field-Based Research on Palestine 2027-2028",
+      "countries": ["EG", "JO", "PS"]
+    },
+    "countries": ["EG", "JO", "LB", "PS"]
+  },
+  "finder-5001": {
+    "_match": {
+      "title": "International Joint Master on Climate Change and Diversity (CCD-STeDe) Scholarships, intake 2027/2029",
+      "countries": ["IT", "PT", "ZA"]
+    },
+    "countries": ["BF", "EC", "IT", "PT", "ZA"]
+  },
+  "finder-5409": {
+    "_match": {
+      "title": "Rutgers University Global Urban Studies PhD (Fall 2027)",
+      "countries": []
+    },
+    "countries": ["US"]
+  },
+  "finder-3635": {
+    "_match": {
+      "title": "George Washington Presidential Library Research Fellowships 2027-2028",
+      "countries": []
+    },
+    "countries": ["US"]
+  },
+  "finder-5822": {
+    "_match": {
+      "title": "Bachelor of Hotel Management",
+      "provider": "VIVES Noord",
+      "countries": []
+    },
+    "countries": ["BE"]
+  },
+  "finder-5823": {
+    "_match": {
+      "title": "Bachelor of Applied Computer Science",
+      "provider": "Thomas More campus Geel",
+      "countries": []
+    },
+    "countries": ["BE"]
+  },
+  "iefa-3313": {
+    "_match": {
+      "title": "IED Barcelona ScholarshipContest",
+      "provider": "IED Barcelona",
+      "countries": []
+    },
+    "countries": ["ES"]
+  },
+  "iefa-3659": {
+    "_match": {
+      "title": "Rule ofLaw Scholarship",
+      "provider": "Rule of Law for Development Program (PROLAW)",
+      "countries": []
+    },
+    "countries": ["IT"]
+  },
+  "iefa-3660": {
+    "_match": {
+      "title": "Paul D. CoverdellFellowship",
+      "provider": "Loyola University Chicago School of Law",
+      "countries": []
+    },
+    "countries": ["US"]
+  },
+  "scholarpal-1d075bd8213e46ad0655825b": {
+    "_match": {
+      "title": "Griffith University Scholarship For International Students With Tuition Fee Reduction Australia",
+      "countries": ["US"]
+    },
+    "provider": "Griffith University",
+    "countries": ["AU"],
+    "official_url": "https://www.griffith.edu.au/international/scholarships-finance"
+  },
+  "finder-4237": {
+    "_match": {
+      "title": "Institute for Law & AI (LawAI) Summer Fellowship (US) 2027",
+      "countries": ["US"]
+    },
+    "official_url": "https://law-ai.org/summer-fellowship-us/"
   }
 }

@@ -81,6 +81,38 @@ class EnrichmentSuite extends munit.FunSuite {
     assertEquals(cities(result).size, 0); assertEquals(decisions.head("reason"), Str("no_compatible_city_coordinates")); assertEquals(decisions.head("required_city"), Str("Amsterdam"))
     assertEquals(cities(resolver.enrich(record("Foundation"))._1).size, 0)
   }
+  test("reviewed blocked host retracts a matching stale ROR city in proposals without changing input") {
+    val root = testRoot(); val original = record("Alpha University"); val stale = Obj("id" -> "01example", "name" -> "Alpha University", "country" -> "DE", "lat" -> 52.5, "lon" -> 13.4, "precision" -> "city", "source_url" -> "https://ror.org/01example")
+    original("placements") = Arr(stale)
+    val reviewed = Obj("records" -> Obj("test-award" -> Obj(
+      "match" -> Obj("provider" -> "Alpha University", "title" -> "Alpha Masters"),
+      "evidence_url" -> "https://alpha.example/programme",
+      "hosts" -> Arr(Obj("name" -> "Alpha University", "ror_id" -> "https://ror.org/01example", "blocked_reason" -> "programme_campus_requires_review", "evidence_url" -> "https://alpha.example/programme")))))
+    Files.writeString(root.resolve("data/institution-locations.json"), ujson.write(reviewed))
+    val input = root.resolve("input.jsonl"); val originalLine = ujson.write(original); Files.writeString(input, originalLine + "\n")
+    val output = root.resolve(".runtime/out")
+    val report = Enrichment.propose(Settings(root = root), input.toString, output.toString, cacheOnly = true, maxRequests = 0)
+    val proposal = Domain.scholarship(ujson.read(Files.readString(output.resolve("proposed.jsonl")).trim))
+    assertEquals(cities(proposal).size, 0)
+    assertEquals(report("records")(0)("removed_placements")(0)("source_url"), Str("https://ror.org/01example"))
+    assertEquals(report("records")(0)("decisions")(0)("reason"), Str("programme_campus_requires_review"))
+    assertEquals(report("api_requests"), ujson.Num(0)); assertEquals(Files.readString(input), originalLine + "\n")
+  }
+  test("reviewed non-university and online classifications skip ROR while a changed record loses the decision") {
+    val root = testRoot()
+    val reviewed = Obj("records" -> Obj("test-award" -> Obj(
+      "match" -> Obj("provider" -> "Alpha University", "title" -> "Alpha Masters"),
+      "location_decision" -> Obj("kind" -> "online_no_physical_location", "evidence_url" -> "https://alpha.example/online", "note" -> "This award is delivered online."))))
+    Files.writeString(root.resolve("data/institution-locations.json"), ujson.write(reviewed))
+    val replies = new Replies; replies.values("Alpha University") = Seq(organization("Alpha University")); val resolver = new LocationEnricher(root, fetchJson = replies.get)
+    val (classified, decision) = resolver.enrich(record("Alpha University", Seq.empty))
+    assertEquals(decision.head("status"), Str("not_applicable")); assertEquals(decision.head("reason"), Str("online_no_physical_location"))
+    assertEquals(cities(classified).size, 0); assertEquals(replies.urls.size, 0)
+
+    val changed = record("Alpha University", Seq.empty, "Alpha Masters II")
+    val (resolved, changedDecision) = resolver.enrich(changed)
+    assertEquals(changedDecision.head("status"), Str("resolved")); assertEquals(cities(resolved).size, 1); assertEquals(replies.urls.size, 1)
+  }
   test("cache-only missing evidence never requests HTTP and failed requests do not poison cache") {
     val root = testRoot(); val replies = new Replies
     val (_, cacheAudit) = new LocationEnricher(root, allowNetwork = false, fetchJson = replies.get).enrich(record())
@@ -142,5 +174,15 @@ class EnrichmentSuite extends munit.FunSuite {
     assertEquals(first("api_requests"), ujson.Num(0)); assertEquals(first("proposal_sha256"), second("proposal_sha256")); assertEquals(first("incomplete"), ujson.Bool(true))
     Seq("proposed.jsonl", "enriched-all.jsonl", "report.json", "unresolved-named.json").foreach(name => assert(Files.exists(root.resolve(".runtime/out1").resolve(name))))
     assertEquals(Files.readAllLines(input).size(), 1)
+  }
+  test("location proposals apply guarded source curation before country and host checks") {
+    val root = testRoot(); val input = root.resolve("input.jsonl"); val item = record(countries = Seq.empty)
+    Files.writeString(input, ujson.write(item) + "\n")
+    Files.writeString(root.resolve("data/curation.json"), """{"test-award":{"_match":{"title":"Alpha Masters","provider":"Alpha University","countries":[]},"countries":["DE"]}}""")
+    val report = Enrichment.propose(Settings(root = root), input.toString, root.resolve(".runtime/out").toString, cacheOnly = true, maxRequests = 0)
+    assertEquals(report("records")(0)("countries_before"), Arr())
+    assertEquals(report("records")(0)("countries_after_curation"), Arr("DE"))
+    assertEquals(report("records")(0)("decisions")(0)("reason"), Str("cache_miss"))
+    assertEquals(Domain.scholarship(ujson.read(Files.readString(input)))("countries"), Arr())
   }
 }

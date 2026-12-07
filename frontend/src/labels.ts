@@ -10,6 +10,7 @@ export const degreeLabels: Record<string, string> = {
 };
 export const fieldLabels: Record<string, string> = {
   computer_science: "علوم الحاسوب",
+  technology: "التقنية",
   engineering: "الهندسة",
   business: "الأعمال والإدارة",
   medicine: "الطب والعلوم الصحية",

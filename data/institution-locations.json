@@ -682,27 +682,41 @@
         "provider": "Rule of Law for Development Program (PROLAW)",
         "title": "Rule ofLaw Scholarship"
       },
-      "evidence_url": "https://www.iefa.org/scholarships/3659/Rule_of_Law_Scholarship",
-      "blocked_reason": "programme_campus_requires_review",
-      "note": "A named programme campus or online/partner delivery cannot be inferred from the institution headquarters."
+      "evidence_url": "https://www.luc.edu/law/academics/centersinstitutesandprograms/ruleoflawfordevelopmentprogram/admission/financialsupport/",
+      "note": "The official PROLAW schedule lists fall courses online and spring courses in person at Loyola Rome. Chicago ROR headquarters coordinates do not represent this programme, and its online delivery is not a university host location; leave it without a city point.",
+      "location_decision": {
+        "kind": "online_with_periodic_residency",
+        "evidence_url": "https://www.luc.edu/law/academics/centersinstitutesandprograms/ruleoflawfordevelopmentprogram/academics/academiccalendar/",
+        "note": "The official PROLAW schedule lists fall courses online and spring courses in person at Loyola Rome. Chicago ROR headquarters coordinates do not represent this programme, and its online delivery is not a university host location; leave it without a city point."
+      }
     },
     "iefa-3660": {
       "match": {
         "provider": "Loyola University Chicago School of Law",
         "title": "Paul D. CoverdellFellowship"
       },
-      "evidence_url": "https://www.iefa.org/scholarships/3660/Paul_D._Coverdell_Fellowship",
-      "blocked_reason": "programme_campus_requires_review",
-      "note": "A named programme campus or online/partner delivery cannot be inferred from the institution headquarters."
+      "evidence_url": "https://www.luc.edu/law/academics/centersinstitutesandprograms/ruleoflawfordevelopmentprogram/admission/financialsupport/",
+      "note": "The official PROLAW schedule lists fall courses online and spring courses in person at Loyola Rome. Chicago ROR headquarters coordinates do not represent this programme, and its online delivery is not a university host location; leave it without a city point.",
+      "location_decision": {
+        "kind": "online_with_periodic_residency",
+        "evidence_url": "https://www.luc.edu/law/academics/centersinstitutesandprograms/ruleoflawfordevelopmentprogram/academics/academiccalendar/",
+        "note": "The official PROLAW schedule lists fall courses online and spring courses in person at Loyola Rome. Chicago ROR headquarters coordinates do not represent this programme, and its online delivery is not a university host location; leave it without a city point."
+      }
     },
     "iefa-3702": {
       "match": {
         "provider": "Luiss Business School in Amsterdam",
         "title": "Six Scholarship for exclusive SpaceExecutive Master Programmes"
       },
-      "evidence_url": "https://www.iefa.org/scholarships/3702/_Six_Scholarship_for_exclusive_Space_Executive_Master_Programmes_",
-      "blocked_reason": "programme_campus_requires_review",
-      "note": "A named programme campus or online/partner delivery cannot be inferred from the institution headquarters."
+      "evidence_url": "https://businessschool.luiss.it/en/news-en/two-new-space-executive-masters-degrees-in-amsterdam/",
+      "hosts": [
+        {
+          "name": "Luiss Business School",
+          "city": "Amsterdam",
+          "evidence_url": "https://businessschool.luiss.it/en/sede-amsterdam/"
+        }
+      ],
+      "note": "The official scholarship announcement names the Amsterdam Hub. The scholarship call is historic (2023); verify its current status separately."
     },
     "iefa-3720": {
       "match": {
@@ -718,18 +732,32 @@
         "provider": "VIVES Noord",
         "title": "Bachelor of Hotel Management"
       },
-      "evidence_url": "https://vliruos.be/get-funded/bachelor-hotel-management",
-      "blocked_reason": "programme_campus_requires_review",
-      "note": "A named programme campus or online/partner delivery cannot be inferred from the institution headquarters."
+      "evidence_url": "https://www.vives.be/en/commercial-sciences-business-management/bachelor-hotel-management-hospitality-management-bruges",
+      "hosts": [
+        {
+          "name": "VIVES University of Applied Sciences",
+          "city": "Bruges",
+          "evidence_url": "https://www.vives.be/en/commercial-sciences-business-management/bachelor-hotel-management-hospitality-management-bruges"
+        }
+      ],
+      "note": "The programme page specifies Campus Bruges. ROR exact-name and city checks remain required before adding a point."
     },
     "finder-5823": {
       "match": {
         "provider": "Thomas More campus Geel",
         "title": "Bachelor of Applied Computer Science"
       },
-      "evidence_url": "https://vliruos.be/get-funded/bachelor-applied-computer-science",
-      "blocked_reason": "programme_campus_requires_review",
-      "note": "A named programme campus or online/partner delivery cannot be inferred from the institution headquarters."
+      "evidence_url": "https://thomasmore.be/sites/default/files/2025-09/Study%20in%20Belgium%202026-2027_0.pdf#page=12",
+      "hosts": [
+        {
+          "name": "Thomas More University of Applied Sciences",
+          "city": "Geel",
+          "evidence_url": "https://thomasmore.be/sites/default/files/2025-09/Study%20in%20Belgium%202026-2027_0.pdf#page=12",
+          "ror_id": "https://ror.org/04e7kpf57"
+        }
+      ],
+      "note": "The official 2026-2027 programme guide places the Bachelor of Applied Computer Science at Geel, Campus Geel. ROR v2 has one exact-name active education identity (Thomas More Kempen) and its city coordinates are Geel; the placement remains city-level.",
+      "additional_evidence_url": "https://ror.org/04e7kpf57"
     },
     "finder-933": {
       "match": {
@@ -737,8 +765,11 @@
         "title": "Unicaf Scholarship Programme"
       },
       "evidence_url": "https://scholarship-finder.fly.dev/s/933",
-      "blocked_reason": "programme_campus_requires_review",
-      "note": "A named programme campus or online/partner delivery cannot be inferred from the institution headquarters."
+      "location_decision": {
+        "kind": "student_selected_partner",
+        "evidence_url": "https://www.unicaf.org/discover/support/faqs/",
+        "note": "This broad scholarship listing covers online study and partner universities; it does not select one physical university or campus."
+      }
     },
     "scholarpal-22b11a29ca8639c211d245ec": {
       "match": {
@@ -751,12 +782,19 @@
     },
     "scholarpal-1d075bd8213e46ad0655825b": {
       "match": {
-        "provider": "",
+        "provider": "Griffith University",
         "title": "Griffith University Scholarship For International Students With Tuition Fee Reduction Australia"
       },
-      "evidence_url": "https://scholarpal.io/scholarships/griffith-university-scholarship-2027-for-international-students-with-a-50-tuition-fee-reduction-in-australia",
-      "blocked_reason": "source_identity_conflict",
-      "note": "Griffith/Australia title contradicts US destination. No automatic destination correction."
+      "evidence_url": "https://www.griffith.edu.au/international/scholarships-finance",
+      "hosts": [
+        {
+          "name": "Griffith University",
+          "blocked_reason": "programme_campus_requires_review",
+          "evidence_url": "https://www.griffith.edu.au/international/scholarships-finance"
+        }
+      ],
+      "note": "The scholarship page covers Griffith awards but does not name a primary campus. Griffith has several campuses; do not convert the Brisbane ROR city into this scholarship location.",
+      "additional_evidence_url": "https://www.griffith.edu.au/about-griffith/campuses-facilities"
     },
     "scholarpal-06b303eaaa252f9cf169fd66": {
       "match": {
@@ -878,71 +916,124 @@
       ]
     },
     "finder-2891": {
-      "match": {"provider": "PlantHealth Consortium (coordinated by Universitat Politècnica de València)"},
+      "match": {
+        "provider": "PlantHealth Consortium (coordinated by Universitat Politècnica de València)"
+      },
       "evidence_url": "https://planthealth.upv.es/web/apply/application-procedure/",
-      "hosts": ["Universitat Politècnica de València"]
+      "hosts": [
+        "Universitat Politècnica de València"
+      ]
     },
     "finder-2928": {
-      "match": {"provider": "Universidad de Cantabria; IHE Delft; University of Algarve"},
+      "match": {
+        "provider": "Universidad de Cantabria; IHE Delft; University of Algarve"
+      },
       "evidence_url": "https://www.coasthazar.eu/",
-      "hosts": ["Universidad de Cantabria", "IHE Delft Institute for Water Education", "University of Algarve"]
+      "hosts": [
+        "Universidad de Cantabria",
+        "IHE Delft Institute for Water Education",
+        "University of Algarve"
+      ]
     },
     "iefa-3672": {
-      "match": {"provider": "Fundação de Amparo à Pesquisa do estado de São Paulo - FAPESP", "title": "Post Doctoral AnthropologyFellowship"},
+      "match": {
+        "provider": "Fundação de Amparo à Pesquisa do estado de São Paulo - FAPESP",
+        "title": "Post Doctoral AnthropologyFellowship"
+      },
       "evidence_url": "https://www.iefa.org/scholarships/3672/Post_Doctoral_Anthropology_Fellowship",
       "additional_evidence_url": "https://pagu.unicamp.br/",
-      "hosts": ["University of Campinas"],
+      "hosts": [
+        "University of Campinas"
+      ],
       "note": "Saved source explicitly names PAGU-UNICAMP as host unit. FAPESP is the development agency, not the university host; fieldwork in São Paulo does not establish a donor HQ study location."
     },
     "iefa-3673": {
-      "match": {"provider": "Shield Your Body", "title": "Health Safety and EducationScholarship"},
+      "match": {
+        "provider": "Shield Your Body",
+        "title": "Health Safety and EducationScholarship"
+      },
       "evidence_url": "https://www.iefa.org/scholarships/3673/Health_Safety_and_Education_Scholarship",
-      "hosts": ["Building Biology Institute"],
-      "note": "The training institute is explicitly named in the saved description. An unrelated donor or organization with a similar name must not provide coordinates."
+      "location_decision": {
+        "kind": "online_no_physical_location",
+        "evidence_url": "https://buildingbiologyinstitute.org/free-articles/the-dr-martin-blank-syb-scholarship/",
+        "note": "The scholarship is for an online course; the institute's office is not a study location."
+      }
     },
     "iefa-3727": {
-      "match": {"provider": "Andrew W. Mellon Foundation", "title": "Andrew W. Mellon Foundation Turningthe Tide Masters Scholarship"},
+      "match": {
+        "provider": "Andrew W. Mellon Foundation",
+        "title": "Andrew W. Mellon Foundation Turningthe Tide Masters Scholarship"
+      },
       "evidence_url": "https://www.iefa.org/scholarships/3727/Andrew_W._Mellon_Foundation_Turning_the_Tide_Masters_Scholarship",
-      "hosts": ["Stellenbosch University"],
+      "hosts": [
+        "Stellenbosch University"
+      ],
       "note": "Saved description explicitly requires applying to study at Stellenbosch; the foundation is the funder."
     },
     "scholarpal-3f393ad2bc40ae6dad2263af": {
-      "match": {"provider": "", "title": "ANSO-CAS-TWAS/UNESCO PhD Scholarship (China)"},
+      "match": {
+        "provider": "",
+        "title": "ANSO-CAS-TWAS/UNESCO PhD Scholarship (China)"
+      },
       "evidence_url": "https://www.anso.org.cn/programmes/talent/scholarship/",
-      "hosts": ["University of Science and Technology of China", "University of Chinese Academy of Sciences"],
+      "hosts": [
+        "University of Science and Technology of China",
+        "University of Chinese Academy of Sciences"
+      ],
       "note": "Both PhD hosts are explicitly named in the saved description; other CAS institutes remain unspecified."
     },
     "scholarpal-9c718c1d50ab7ded426ebfd0": {
-      "match": {"provider": "", "title": "Welfare Association (Taawon) Higher Education Scholarships"},
+      "match": {
+        "provider": "",
+        "title": "Welfare Association (Taawon) Higher Education Scholarships"
+      },
       "evidence_url": "https://www.taawon.org/",
       "blocked_reason": "online_programme_no_physical_study_location",
       "note": "Saved description names Gaza universities for distance learning; no physical study campus is established."
     },
     "scholars4dev-28789": {
-      "match": {"provider": "Politecnico di Milano"},
+      "match": {
+        "provider": "Politecnico di Milano"
+      },
       "evidence_url": "https://www.polimi.it/",
-      "hosts": ["Politecnico di Milano"]
+      "hosts": [
+        "Politecnico di Milano"
+      ]
     },
     "iefa-3708": {
-      "match": {"provider": "Lite Regal Education & Int College"},
+      "match": {
+        "provider": "Lite Regal Education & Int College"
+      },
       "evidence_url": "https://www.iefa.org/scholarships/3708/Summer_School_Scholarships_in_Cambridge_and_London_University",
-      "blocked_reason": "programme_campus_requires_review",
-      "note": "University names appear as summer school college venues; exact host college and official programme venue require evidence."
+      "location_decision": {
+        "kind": "temporary_college_venue",
+        "evidence_url": "https://www.literegal.co.uk/contact/",
+        "note": "Lite Regal rents facilities from London or Cambridge colleges and states it has no formal connection with either university; the college venue may vary."
+      }
     },
     "iefa-3709": {
-      "match": {"provider": "Lite Regal Education and Int College"},
+      "match": {
+        "provider": "Lite Regal Education and Int College"
+      },
       "evidence_url": "https://www.iefa.org/scholarships/3709/Business_and_Entrepreneurship_Summer_Course_Scholarship_Award_in_the_UK",
-      "blocked_reason": "programme_campus_requires_review",
-      "note": "University names appear as summer school college venues; exact host college and official programme venue require evidence."
+      "location_decision": {
+        "kind": "temporary_college_venue",
+        "evidence_url": "https://www.literegal.co.uk/contact/",
+        "note": "Lite Regal rents facilities from London or Cambridge colleges and states it has no formal connection with either university; the college venue may vary."
+      }
     },
     "iefa-3687": {
-      "match": {"provider": "Centro Einaudi"},
+      "match": {
+        "provider": "Centro Einaudi"
+      },
       "evidence_url": "https://www.iefa.org/scholarships/3687/Giorgio_Rota_Best_Paper_Award_-_Urban_economies_as_complex_systems",
       "blocked_reason": "named_university_is_collaborator_not_study_host",
       "note": "University of Turin departments collaborate on a paper prize; the saved source does not establish a university study location."
     },
     "finder-5373": {
-      "match": {"provider": "Max Planck School of Cognition"},
+      "match": {
+        "provider": "Max Planck School of Cognition"
+      },
       "evidence_url": "https://cognition.maxplanckschools.org/en",
       "blocked_reason": "distributed_research_network_requires_host_choice",
       "note": "Official school has no classical campus; coordinator Leipzig office does not establish a study host."
@@ -973,6 +1064,159 @@
       "hosts": [
         "University of Cambridge"
       ]
+    },
+    "finder-2805": {
+      "match": {
+        "provider": "University of Konstanz, Aristotle University of Thessaloniki, and Jagiellonian University in Krakow",
+        "title": "Erasmus Mundus scholarship — Joint Master Degree in Multilingualism and Cultural Diversity (MultiDiverse)"
+      },
+      "evidence_url": "https://www.multidiverse.eu/partners",
+      "hosts": [
+        "University of Konstanz",
+        "Aristotle University of Thessaloniki",
+        "Jagiellonian University"
+      ],
+      "note": "The official partner list confirms the three degree partners; DE is supplied by guarded source curation because the original country list omitted Germany."
+    },
+    "finder-3635": {
+      "match": {
+        "provider": "George Washington Library at George Washington’s Mount Vernon in Virginia",
+        "title": "George Washington Presidential Library Research Fellowships 2027-2028"
+      },
+      "evidence_url": "https://www.mountvernon.org/library/fellowships/fellows-program",
+      "location_decision": {
+        "kind": "non_university_research_site",
+        "evidence_url": "https://www.mountvernon.org/library/fellowships/fellows-program",
+        "note": "The research fellowship takes place at the George Washington Presidential Library at Mount Vernon, not at George Washington University."
+      }
+    },
+    "finder-4237": {
+      "match": {
+        "provider": "Institute for Law & AI (LawAI)",
+        "title": "Institute for Law & AI (LawAI) Summer Fellowship (US) 2027"
+      },
+      "evidence_url": "https://law-ai.org/summer-fellowship-us/",
+      "location_decision": {
+        "kind": "non_university_fellowship",
+        "evidence_url": "https://law-ai.org/summer-fellowship-us/",
+        "note": "The US fellowship is primarily in Washington, DC, with remote participation considered; LawAI is not a university host."
+      }
+    },
+    "finder-4925": {
+      "match": {
+        "provider": "Palestinian American Research Center (PARC)",
+        "title": "PARC Fellowships for Palestinian Scholars Conducting Humanities and Social Science Field-Based Research on Palestine 2027-2028"
+      },
+      "evidence_url": "https://www.parc-us-pal.org/fellowships-for-palestinians/",
+      "location_decision": {
+        "kind": "field_research_across_countries",
+        "evidence_url": "https://www.parc-us-pal.org/fellowships-for-palestinians/",
+        "note": "The award funds field research in Palestine, Jordan, Egypt, or Lebanon; PARC administers the award and is not the study host."
+      }
+    },
+    "finder-5001": {
+      "match": {
+        "provider": "University of Padua; Universidad Andina Simón Bolívar; Université Joseph Ki-Zerbo; Universidade da Madeira; University of Johannesburg",
+        "title": "International Joint Master on Climate Change and Diversity (CCD-STeDe) Scholarships, intake 2027/2029"
+      },
+      "evidence_url": "https://ccd-stede.eu/",
+      "hosts": [
+        "University of Padua",
+        "Universidad Andina Simón Bolívar",
+        "Université Joseph Ki-Zerbo",
+        {
+          "name": "University of Madeira",
+      "ror_id": "https://ror.org/0442zbe52",
+          "blocked_reason": "programme_campus_requires_review",
+          "evidence_url": "https://ccd-stede.eu/partners/"
+        },
+        "University of Johannesburg"
+      ],
+      "note": "The official programme confirms a five-university partner network. Its partner page identifies University of Madeira as located in the Madeira archipelago, but does not specify a study city or route for this scholarship record; leave that partner without a city point."
+    },
+    "iefa-3313": {
+      "match": {
+        "provider": "IED Barcelona",
+        "title": "IED Barcelona ScholarshipContest"
+      },
+      "evidence_url": "https://barcelona.lcieducation.com/en/contact-us",
+      "hosts": [
+        {
+          "name": "Istituto Europeo di Design",
+          "city": "Barcelona",
+          "evidence_url": "https://barcelona.lcieducation.com/en/contact-us"
+        }
+      ],
+      "note": "IED's official Barcelona campus page confirms the city; no point is added without an exact ROR identity with compatible city coordinates."
+    },
+    "iefa-3552": {
+      "match": {
+        "provider": "Lite Regal Education and Lite Regal International College",
+        "title": "Medical Internship and Shadowing Programfor High School Students London UK"
+      },
+      "evidence_url": "https://www.literegal.co.uk/product/medical-internship/",
+      "location_decision": {
+        "kind": "variable_clinical_placement",
+        "evidence_url": "https://www.literegal.co.uk/product/medical-internship/",
+        "note": "Lite Regal arranges placements with a clinic, hospital, or doctor in London; the clinical host varies and is not a university."
+      }
+    },
+    "iefa-3657": {
+      "match": {
+        "provider": "Istituto Europeo di Design Barcelona (IED)",
+        "title": "DesignTalent Scholarships"
+      },
+      "evidence_url": "https://barcelona.lcieducation.com/en/contact-us",
+      "hosts": [
+        {
+          "name": "Istituto Europeo di Design",
+          "city": "Barcelona",
+          "evidence_url": "https://barcelona.lcieducation.com/en/contact-us"
+        }
+      ],
+      "note": "This is the same IED Barcelona campus as IEFA 3313. No point is added without an exact ROR identity with compatible city coordinates."
+    },
+    "iefa-3712": {
+      "match": {
+        "provider": "The ZNRF University of Management Sciences (ZUMS), Dhaka, Bangladesh",
+        "title": "ZNRF foundation Scholarshipsfor International Students"
+      },
+      "evidence_url": "https://zums.edu.bd/",
+      "hosts": [
+        {
+          "name": "ZNRF University of Management Sciences",
+          "city": "Dhaka",
+          "evidence_url": "https://zums.edu.bd/"
+        }
+      ],
+      "note": "The university and its Dhaka address are confirmed by its official site; an exact ROR identity is still required for a map point."
+    },
+    "iefa-3717": {
+      "match": {
+        "provider": "LCI School of Design and Visual Arts",
+        "title": "LCI Barcelona DesignScholarship"
+      },
+      "evidence_url": "https://barcelona.lcieducation.com/en/contact-us",
+      "hosts": [
+        {
+          "name": "LCI Barcelona",
+          "city": "Barcelona",
+          "evidence_url": "https://barcelona.lcieducation.com/en/contact-us"
+        }
+      ],
+      "note": "The official campus page confirms Barcelona. Keep unresolved until an exact ROR organization and compatible city location are verified."
+    },
+    "iefa-3738": {
+      "match": {
+        "provider": "The Global Centre for Advanced Studies",
+        "title": "Impact & InnovationScholarship Fund"
+      },
+      "evidence_url": "https://gcas.ie/faqs/",
+      "location_decision": {
+        "kind": "online_with_periodic_residency",
+        "evidence_url": "https://gcas.ie/course-schedule/",
+        "note": "Teaching is online, with some in-person May activities and commencement in Florence in the 2026-2027 schedule; the scholarship does not imply a permanent Florence campus."
+      }
     }
   }
 }

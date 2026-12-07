@@ -37,6 +37,9 @@ class CollectorsSuite extends munit.FunSuite {
     assertEquals(Normalize.parseDeadline("30 February 2027"), (None, "unknown"))
     assertEquals(Normalize.parseDeadline("2026-12-01Tgarbage"), (None, "unknown"))
     assertEquals(Normalize.parseDeadline("November 30, 2026"), (Some("2026-11-30"), "confirmed"))
+    assertEquals(Normalize.parseDeadline("December 14, 2026 at 12:00 PM CET"), (Some("2026-12-14"), "confirmed"))
+    assertEquals(Normalize.parseDeadline("14 December 2026 at noon (CET)"), (Some("2026-12-14"), "confirmed"))
+    assertEquals(Normalize.fieldsIn("Technology and computer science"), Seq("computer_science", "technology"))
     assertEquals(Normalize.extractGpa("minimum CGPA 3.0 on a 4.0 scale or equivalent"), (Some(3.0), Some(4.0)))
     assertEquals(Normalize.extractGpa("GPA 3.0 required"), (None, None))
     assertEquals(Normalize.degreesIn("Postdoctoral fellowship"), Seq("postdoc")); assertEquals(Normalize.degreesIn("Post-doctoral fellowship"), Seq("postdoc"))
@@ -93,12 +96,54 @@ class CollectorsSuite extends munit.FunSuite {
     assertEquals(records.map(_("id").str), Seq("scholars4dev-123", "scholars4dev-124")); assertEquals(pages.visited.count(_.endsWith("/123/a/")), 1)
     assert(!pages.visited.contains(Adapters.scholars4devBase + "/page/3/")); assertEquals(errors.toSeq, Seq(Adapters.scholars4devBase + "/125/list/"))
   }
-  test("Amideast requires current SGFP date proof and a closed statement clears stale open proof") {
-    val html = "<main id='content'><h1 class='page-title'>Sousou Graduate Fellows Program SGFP</h1><div class='field--name-body'>Master's supplemental tuition gap for Fall 2027. Opens: November 1, 2026. Closes: January 31, 2027.</div></main>"
-    val award = Adapters.parseAmideastDetail(html, Adapters.sgfp, now)
-    assertEquals(award("countries"), Arr("GB", "US")); assertEquals(award("funding"), Str("partial")); assertEquals(award("reported_status"), Str("open")); assert(award("official_verified_at") != Null)
-    val closed = Adapters.parseAmideastDetail(html.replace("Master's supplemental", "Applications are now closed. Master's supplemental"), Adapters.sgfp, now)
+  test("Amideast derives upcoming, open and closed states from the published application window") {
+    val html = fixture("amideast-sgfp.html")
+    val upcoming = Adapters.parseAmideastDetail(html, Adapters.sgfp, now)
+    assertEquals(upcoming("countries"), Arr("GB", "US")); assertEquals(upcoming("degrees"), Arr("master", "phd")); assertEquals(upcoming("funding"), Str("partial")); assertEquals(upcoming("cycle"), Str("Fall 2027"))
+    assertEquals(upcoming("opens_at"), Str("2027-01-15")); assertEquals(upcoming("deadline"), Str("2027-04-15")); assertEquals(upcoming("reported_status"), Str("upcoming"))
+    assertEquals(upcoming("open_evidence"), Null); assertEquals(upcoming("official_verified_at"), Null)
+    assertEquals(upcoming("deadline_text"), Str("January 15, 2027; April 15, 2027"))
+
+    // Exercise a displayed time as a parser edge case; the live SGFP announcement has date-only values.
+    val timed = Adapters.parseAmideastDetail(html.replace("April 15, 2027", "April 15, 2027 at 12:00 PM (EST)"), Adapters.sgfp, now)
+    assertEquals(timed("deadline"), Str("2027-04-15")); assert(timed("deadline_text").str.contains("12:00 PM (EST)"))
+
+    val open = Adapters.parseAmideastDetail(html, Adapters.sgfp, Instant.parse("2027-02-01T12:00:00Z"))
+    assertEquals(open("reported_status"), Str("open")); assertEquals(open("open_evidence"), Str("date_window")); assert(open("official_verified_at") != Null)
+
+    val closed = Adapters.parseAmideastDetail(html, Adapters.sgfp, Instant.parse("2027-04-16T12:00:00Z"))
     assertEquals(closed("reported_status"), Str("closed")); assertEquals(closed("official_verified_at"), Null); assertEquals(closed("open_evidence"), Null)
+  }
+  test("Amideast leaves an unpublished deadline and undeclared study fields empty") {
+    val award = Adapters.parseAmideastDetail(fixture("amideast-no-deadline.html"), "https://www.amideast.org/west-bank/ireland-test", now)
+    assertEquals(award("deadline"), Null); assertEquals(award("deadline_confidence"), Str("unknown")); assertEquals(award("opens_at"), Null)
+    assertEquals(award("countries"), Arr("IE")); assertEquals(award("degrees"), Arr("master")); assertEquals(award("fields"), Arr())
+  }
+  test("Amideast leaves conflicting deadline alternatives unconfirmed") {
+    val award = Adapters.parseAmideastDetail(fixture("amideast-ambiguous-deadline.html"), "https://www.amideast.org/west-bank/ambiguous-test", now)
+    assertEquals(award("deadline"), Null); assertEquals(award("deadline_confidence"), Str("unknown"))
+  }
+  test("Amideast finds a rolling application cutoff and closed banner outside the body text") {
+    val html = """<main id="content"><div class="status">Application Closed on June 20, 2026.</div><h1 class="page-title">Hope Fund - Supplemental</h1><div class="field--name-body"><p>Applications are accepted on a rolling basis until June 20, 2026, as long as funds are available.</p><p>Eligible students start undergraduate study in Fall 2026.</p></div></main>"""
+    val award = Adapters.parseAmideastDetail(html, "https://www.amideast.org/west-bank/hope-fund-supplemental", now)
+    assertEquals(award("deadline"), Str("2026-06-20")); assert(award("deadline_text").str.contains("June 20, 2026"))
+    assertEquals(award("cycle"), Str("Fall 2026")); assertEquals(award("degrees"), Arr("bachelor")); assertEquals(award("reported_status"), Str("closed"))
+  }
+  test("Amideast extracts the closed cycle and full funding declared on the programme page") {
+    val html = """<main id="content"><div class="status">Application closed</div><h1 class="page-title">Ireland-Palestine Scholarship Programme</h1><div class="field--name-body"><p>IPSP 2027-28 application closed on October 20, 2026.</p><p>Thirty full scholarships are offered for one-year Master’s-level programmes in Ireland for the 2027-2028 academic year. Ireland Fellows Programme awards are fully funded.</p></div></main>"""
+    val award = Adapters.parseAmideastDetail(html, "https://www.amideast.org/west-bank/ireland-palestine-scholarship-programme", now)
+    assertEquals(award("deadline"), Str("2026-10-20")); assertEquals(award("reported_status"), Str("closed"))
+    assertEquals(award("cycle"), Str("2027-2028")); assertEquals(award("funding"), Str("full")); assertEquals(award("degrees"), Arr("master"))
+  }
+  test("Amideast marks a single yearless deadline as recurring without inventing its year") {
+    val html = "<main id='content'><h1 class='page-title'>Graduate Scholarship Programme</h1><div class='field--name-body'>Application deadline: July 31.</div></main>"
+    val award = Adapters.parseAmideastDetail(html, "https://www.amideast.org/west-bank/recurring-test", now)
+    assertEquals(award("deadline"), Null); assertEquals(award("deadline_confidence"), Str("recurring"))
+  }
+  test("Amideast extracts only study fields explicitly declared by the page") {
+    val award = Adapters.parseAmideastDetail(fixture("amideast-explicit-fields.html"), "https://www.amideast.org/west-bank/fulbright-test", now)
+    assertEquals(award("fields").arr.map(_.str).toSet, Set("arts", "social_sciences", "natural_sciences", "technology", "engineering"))
+    assert(!award("fields").arr.exists(_.str == "medicine")); assert(award("eligibility_text").str.toLowerCase.contains("clinical studies"))
   }
   test("Amideast discovers individual programmes and retains older closed calls without an invented opening") {
     val html = "<main id='content'><h1 class='page-title'>Fulbright Scholarship</h1><div class='field--name-body'>Graduate study in the United States. Applications closed on May 1, 2025.</div></main>"
