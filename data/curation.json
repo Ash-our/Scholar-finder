@@ -87,13 +87,25 @@
     },
     "countries": ["BF", "EC", "IT", "PT", "ZA"]
   },
-  "finder-5409": {
-    "_match": {
-      "title": "Rutgers University Global Urban Studies PhD (Fall 2027)",
-      "countries": []
+  "finder-5409": [
+    {
+      "_match": {
+        "title": "Rutgers University Global Urban Studies PhD (Fall 2027)",
+        "countries": []
+      },
+      "countries": ["US"]
     },
-    "countries": ["US"]
-  },
+    {
+      "_match": {
+        "title": "Rutgers University Global Urban Studies PhD (Fall 2027)",
+        "official_url": "https://sasn.rutgers.edu/gus-applying-gus",
+        "cycle": "2026 application cycle",
+        "deadline": "2026-12-01",
+        "funding": "unknown"
+      },
+      "funding": "full"
+    }
+  ],
   "finder-3635": {
     "_match": {
       "title": "George Washington Presidential Library Research Fellowships 2027-2028",
@@ -125,22 +137,61 @@
     },
     "countries": ["ES"]
   },
-  "iefa-3659": {
-    "_match": {
-      "title": "Rule ofLaw Scholarship",
-      "provider": "Rule of Law for Development Program (PROLAW)",
-      "countries": []
+  "iefa-3659": [
+    {
+      "_match": {
+        "title": "Rule ofLaw Scholarship",
+        "provider": "Rule of Law for Development Program (PROLAW)",
+        "countries": []
+      },
+      "countries": ["IT"]
     },
-    "countries": ["IT"]
-  },
-  "iefa-3660": {
-    "_match": {
-      "title": "Paul D. CoverdellFellowship",
-      "provider": "Loyola University Chicago School of Law",
-      "countries": []
+    {
+      "_match": {
+        "title": "Rule ofLaw Scholarship",
+        "provider": "Rule of Law for Development Program (PROLAW)",
+        "cycle": null,
+        "funding": "unknown"
+      },
+      "official_url": "https://www.luc.edu/law/academics/centersinstitutesandprograms/ruleoflawfordevelopmentprogram/admission/financialsupport/",
+      "fields": ["law"],
+      "degrees": ["master"],
+      "funding": "tuition"
     },
-    "countries": ["US"]
-  },
+    {
+      "_match": {
+        "title": "Rule ofLaw Scholarship",
+        "provider": "Rule of Law for Development Program (PROLAW)",
+        "cycle": null,
+        "deadline": null,
+        "deadline_text": "July 31"
+      },
+      "deadline_text": "1 August (annual application window begins 1 November; admission required)",
+      "deadline_confidence": "recurring"
+    }
+  ],
+  "iefa-3660": [
+    {
+      "_match": {
+        "title": "Paul D. CoverdellFellowship",
+        "provider": "Loyola University Chicago School of Law",
+        "countries": [[], ["US"]]
+      },
+      "countries": ["IT"]
+    },
+    {
+      "_match": {
+        "title": "Paul D. CoverdellFellowship",
+        "provider": "Loyola University Chicago School of Law",
+        "cycle": null,
+        "funding": "unknown"
+      },
+      "official_url": "https://www.luc.edu/law/academics/centersinstitutesandprograms/ruleoflawfordevelopmentprogram/admission/financialsupport/",
+      "fields": ["law"],
+      "degrees": ["master"],
+      "funding": "partial"
+    }
+  ],
   "scholarpal-1d075bd8213e46ad0655825b": {
     "_match": {
       "title": "Griffith University Scholarship For International Students With Tuition Fee Reduction Australia",
@@ -156,5 +207,157 @@
       "countries": ["US"]
     },
     "official_url": "https://law-ai.org/summer-fellowship-us/"
+  },
+  "iefa-3702": {
+    "_match": {
+      "title": "Six Scholarship for exclusive SpaceExecutive Master Programmes",
+      "provider": "Luiss Business School in Amsterdam",
+      "cycle": null,
+      "deadline": null,
+      "deadline_text": "September 15th",
+      "description": "Luiss Business School in Amsterdam, one of the most exclusive business schools in the world, located in the heart of Amsterdam, is awarding 6 scholarships that will cover 50% of the tuition fee for the Executive Master Degrees in Space Entrepreneurship and Space Business Management. \r\n\r\nThe first edition of unique and exclusive Space Executive Master Programmes are organized and managed in collaboration with most important industry players and professionals.  Students gain invaluable experience over twelve months and expand their perspective on what it means to be a space business manager or space entrepreneur.\r\n\r\nCandidates interested in Master in Space Entrepreneurship or Master in Space Business Management, should apply before the deadline.\r\n\r\nIn order to become eligible for a scholarship, candidates must be admitted to one of the two executive space masters’ degree programmes: Master in Space Entrepreneurship or Master in Space Business Management.\r\n\r\nFor more information on schola"
+    },
+    "official_url": "https://businessschool.luiss.it/en/news-en/two-new-space-executive-masters-degrees-in-amsterdam/",
+    "cycle": "November 2023 intake",
+    "deadline": "2023-09-15",
+    "deadline_text": "15 September 2023",
+    "deadline_confidence": "confirmed",
+    "reported_status": "closed",
+    "funding": "partial"
+  },
+  "finder-3091": {
+    "_match": {
+      "title": "Andreas Tietze Memorial Fellowship 2027 in Turkish Studies",
+      "official_url": "https://orientalistik.univie.ac.at/forschung/fellowships/andreas-tietze-memorial-fellowship",
+      "cycle": "2026 application cycle",
+      "deadline": "2026-11-30",
+      "fields": []
+    },
+    "fields": ["arts"]
+  },
+  "finder-4016": {
+    "_match": {
+      "title": "UNC Public Policy PhD funding package (assistantships and fellowships), Fall 2027 entry",
+      "official_url": "https://publicpolicy.unc.edu/ph-d/ph-d-faqs/",
+      "cycle": "2026 application cycle",
+      "deadline": "2026-12-01",
+      "fields": []
+    },
+    "fields": ["social_sciences"]
+  },
+  "finder-4578": {
+    "_match": {
+      "title": "Alberta Innovates Graduate Student Scholarships program",
+      "official_url": "https://grad.ucalgary.ca/awards-and-funding/award-opportunities/alberta-innovates",
+      "cycle": "Current listing",
+      "fields": [],
+      "deadline": null
+    },
+    "fields": ["technology", "natural_sciences", "engineering"]
+  },
+  "finder-4621": {
+    "_match": {
+      "title": "East Tennessee State University (ETSU) Creative Arts Scholarships",
+      "official_url": "https://etsu.edu/cas/creative-arts-scholarship",
+      "cycle": "Current listing",
+      "fields": []
+    },
+    "fields": ["all"]
+  },
+  "finder-5367": [
+    {
+      "_match": {
+        "title": "Durham University AHRC PhD Studentships in Transformative Humanities 2027",
+        "official_url": "https://www.durham.ac.uk/departments/academic/arts-humanities/study/postgraduate-funding/phd-studentships-in-transformative-humanities/",
+        "cycle": "2027 application cycle",
+        "deadline": "2027-01-15",
+        "deadline_text": "15 January 2027 · UK time"
+      },
+      "deadline": "2027-01-15T12:00:00+00:00",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "15 January 2027 at noon (UK time)"
+    },
+    {
+      "_match": {
+        "title": "Durham University AHRC PhD Studentships in Transformative Humanities 2027",
+        "official_url": "https://www.durham.ac.uk/departments/academic/arts-humanities/study/postgraduate-funding/phd-studentships-in-transformative-humanities/",
+        "cycle": "2027 application cycle",
+        "fields": []
+      },
+      "fields": ["arts", "social_sciences"]
+    }
+  ],
+  "finder-1841": {
+    "_match": {
+      "title": "University of Twente Scholarship (UTS), 2027/28",
+      "official_url": "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-04-01",
+      "deadline_text": "1 April 2027 · CET"
+    },
+    "deadline_text": "1 April 2027, 16:00 CET (as published)"
+  },
+  "finder-5372": [
+    {
+      "_match": {
+        "title": "Harvard Nieman Fellowship 2027-28",
+        "official_url": "https://nieman.harvard.edu/fellowships/how-to-apply",
+        "cycle": "2026 application cycle",
+        "deadline": "2026-12-01",
+        "deadline_text": "1 December 2026"
+      },
+      "deadline": null,
+      "deadline_text": "International applicants: 1 December; US citizens: 31 January (2027–28 fellowship)",
+      "deadline_confidence": "unknown"
+    },
+    {
+      "_match": {
+        "title": "Harvard Nieman Fellowship 2027-28",
+        "official_url": "https://nieman.harvard.edu/fellowships/how-to-apply",
+        "cycle": "2026 application cycle",
+        "funding": "unknown"
+      },
+      "funding": "stipend"
+    }
+  ],
+  "finder-3997": {
+    "_match": {
+      "title": "Dartmouth Neukom Postdoctoral Fellows Program 2027",
+      "official_url": "https://neukom.dartmouth.edu/funding/faculty/postdoctoral-fellows",
+      "cycle": "2026 application cycle",
+      "deadline": "2026-12-01",
+      "deadline_text": "1 December 2026"
+    },
+    "deadline_text": "Application: 1 December 2026; reference letters: 8 December 2026"
+  },
+  "finder-1148": {
+    "_match": {
+      "title": "Special Scholarship Program (SSP)",
+      "official_url": "https://www.kochi-tech.ac.jp/english/admission/ssp/application-guideline.html",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-04-09",
+      "deadline_text": "9 April 2027"
+    },
+    "deadline_text": "9 April 2027: first application deadline for April 2028 enrolment"
+  },
+  "finder-2708": {
+    "_match": {
+      "title": "Stanford APARC Shorenstein Postdoctoral Fellowship on Contemporary Asia 2027-2028",
+      "official_url": "https://aparc.fsi.stanford.edu/education/fellowship-and-training-opportunities/shorenstein-postdoctoral-fellowship",
+      "cycle": "2026 application cycle",
+      "deadline": "2026-12-01",
+      "reported_status": "unknown"
+    },
+    "reported_status": "closed"
+  },
+  "finder-3764": {
+    "_match": {
+      "title": "Notre Dame Ph.D. in Sustainable Development – full tuition scholarship and stipend",
+      "official_url": "https://keough.nd.edu/academics/phd-program/ph-d-in-sustainable-development/",
+      "cycle": "2026 application cycle",
+      "deadline": "2026-12-01",
+      "reported_status": "unknown"
+    },
+    "reported_status": "closed"
   }
 }
