@@ -1139,12 +1139,12 @@
         "provider": "IED Barcelona",
         "title": "IED Barcelona ScholarshipContest"
       },
-      "evidence_url": "https://barcelona.lcieducation.com/en/contact-us",
+      "evidence_url": "https://www.ied.edu/barcelona",
       "hosts": [
         {
           "name": "Istituto Europeo di Design",
           "city": "Barcelona",
-          "evidence_url": "https://barcelona.lcieducation.com/en/contact-us"
+          "evidence_url": "https://www.ied.edu/barcelona"
         }
       ],
       "note": "IED's official Barcelona campus page confirms the city; no point is added without an exact ROR identity with compatible city coordinates."
@@ -1166,12 +1166,12 @@
         "provider": "Istituto Europeo di Design Barcelona (IED)",
         "title": "DesignTalent Scholarships"
       },
-      "evidence_url": "https://barcelona.lcieducation.com/en/contact-us",
+      "evidence_url": "https://www.ied.edu/barcelona",
       "hosts": [
         {
           "name": "Istituto Europeo di Design",
           "city": "Barcelona",
-          "evidence_url": "https://barcelona.lcieducation.com/en/contact-us"
+          "evidence_url": "https://www.ied.edu/barcelona"
         }
       ],
       "note": "This is the same IED Barcelona campus as IEFA 3313. No point is added without an exact ROR identity with compatible city coordinates."
