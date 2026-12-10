@@ -10,10 +10,12 @@ import {
   RefreshCw,
   Activity,
   FilterX,
+  Download,
 } from "lucide-react";
 import {
   readProfile,
   request,
+  isSavedCatalogue,
   storeProfile,
   useCatalogue,
   useCountryOverview,
@@ -27,6 +29,7 @@ import { ScholarshipDetail } from "./components/ScholarshipDetail";
 import { Insights } from "./components/Insights";
 import { SourceActivity } from "./components/SourceActivity";
 import { LiveActivity } from "./components/LiveActivity";
+import { LocalSetup } from "./components/LocalSetup";
 
 const ScholarshipMap = lazy(() => import("./components/ScholarshipMap"));
 const INITIAL_FILTERS: Filters = {
@@ -42,11 +45,17 @@ const INITIAL_FILTERS: Filters = {
 };
 
 export default function App() {
-  const [tab, setTab] = useState<"explore" | "insights" | "sources" | "live">(
-    "explore",
+  const [tab, setTab] = useState<
+    "explore" | "insights" | "sources" | "live" | "download"
+  >(() =>
+    isSavedCatalogue && window.location.hash === "#download"
+      ? "download"
+      : "explore",
   );
   const [filters, setFilters] = useState<Filters>(INITIAL_FILTERS);
-  const [profile, setProfile] = useState<Profile | null>(readProfile);
+  const [profile, setProfile] = useState<Profile | null>(() =>
+    isSavedCatalogue ? null : readProfile(),
+  );
   const [metadata, setMetadata] = useState<Metadata | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -64,7 +73,18 @@ export default function App() {
     page,
     refresh,
   );
-  const countryOverview = useCountryOverview(filters, profile);
+  const countryOverview = useCountryOverview(
+    filters,
+    profile,
+    isSavedCatalogue ? refresh : 0,
+  );
+  useEffect(() => {
+    if (!isSavedCatalogue) return;
+    const updateTab = () =>
+      setTab(window.location.hash === "#download" ? "download" : "explore");
+    window.addEventListener("hashchange", updateTab);
+    return () => window.removeEventListener("hashchange", updateTab);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     request<Metadata>("/meta", { signal: controller.signal })
@@ -114,7 +134,7 @@ export default function App() {
     const target = event.target as HTMLElement;
     if (
       target.closest(
-        "button,a,input,select,textarea,label,summary,dialog,[role='search'],.leaflet-container,.results-pane,.active-filters,.discovery-notice,.mobile-view-switch",
+        "button,a,input,select,textarea,label,summary,dialog,[role='search'],.leaflet-container,.results-pane,.active-filters,.discovery-notice,.mobile-view-switch,.saved-catalogue-banner",
       )
     )
       return;
@@ -139,7 +159,10 @@ export default function App() {
       <header className="app-header">
         <button
           className="brand"
-          onClick={() => setTab("explore")}
+          onClick={() => {
+            if (isSavedCatalogue) window.location.hash = "explore";
+            setTab("explore");
+          }}
           aria-label="خريطة المنح، الصفحة الرئيسية"
         >
           <span className="brand-mark">
@@ -148,44 +171,64 @@ export default function App() {
           </span>
           <strong>خريطة المنح</strong>
         </button>
-        <nav aria-label="التنقل الرئيسي">
-          <button
-            className={tab === "explore" ? "active" : ""}
-            aria-current={tab === "explore" ? "page" : undefined}
-            onClick={() => setTab("explore")}
-          >
-            استكشف المنح
-          </button>
-          <button
-            className={tab === "insights" ? "active" : ""}
-            aria-current={tab === "insights" ? "page" : undefined}
-            onClick={() => setTab("insights")}
-          >
-            نظرة على الفرص
-          </button>
-          <button
-            className={tab === "sources" ? "active" : ""}
-            aria-current={tab === "sources" ? "page" : undefined}
-            onClick={() => setTab("sources")}
-          >
-            نشاط المصادر
-          </button>
-          <button
-            className={tab === "live" ? "active" : ""}
-            aria-current={tab === "live" ? "page" : undefined}
-            onClick={() => setTab("live")}
-          >
-            <Activity size={16} />
-            البث المباشر
-          </button>
-        </nav>
-        <button
-          className="button outline profile-button"
-          onClick={() => setProfileOpen(true)}
-        >
-          <SlidersHorizontal size={20} />
-          {profile ? "تعديل معلوماتي" : "خصص فرصك"}
-        </button>
+        {isSavedCatalogue ? (
+          <nav aria-label="التنقل الرئيسي" className="saved-nav">
+            <a
+              href="#explore"
+              aria-current={tab === "explore" ? "page" : undefined}
+            >
+              استعرض الفهرس المحفوظ
+            </a>
+            <a
+              href="#download"
+              aria-current={tab === "download" ? "page" : undefined}
+            >
+              <Download size={17} />
+              حمّل وشغّل محليًا
+            </a>
+          </nav>
+        ) : (
+          <>
+            <nav aria-label="التنقل الرئيسي">
+              <button
+                className={tab === "explore" ? "active" : ""}
+                aria-current={tab === "explore" ? "page" : undefined}
+                onClick={() => setTab("explore")}
+              >
+                استكشف المنح
+              </button>
+              <button
+                className={tab === "insights" ? "active" : ""}
+                aria-current={tab === "insights" ? "page" : undefined}
+                onClick={() => setTab("insights")}
+              >
+                نظرة على الفرص
+              </button>
+              <button
+                className={tab === "sources" ? "active" : ""}
+                aria-current={tab === "sources" ? "page" : undefined}
+                onClick={() => setTab("sources")}
+              >
+                نشاط المصادر
+              </button>
+              <button
+                className={tab === "live" ? "active" : ""}
+                aria-current={tab === "live" ? "page" : undefined}
+                onClick={() => setTab("live")}
+              >
+                <Activity size={16} />
+                البث المباشر
+              </button>
+            </nav>
+            <button
+              className="button outline profile-button"
+              onClick={() => setProfileOpen(true)}
+            >
+              <SlidersHorizontal size={20} />
+              {profile ? "تعديل معلوماتي" : "خصص فرصك"}
+            </button>
+          </>
+        )}
       </header>
       {metadata?.mode === "replay" && (
         <div className="replay-banner" role="status">
@@ -194,6 +237,25 @@ export default function App() {
       )}
       {tab === "explore" ? (
         <main className="explore-page">
+          {isSavedCatalogue && (
+            <section
+              className="saved-catalogue-banner"
+              aria-label="تاريخ الفهرس المحفوظ"
+            >
+              <div>
+                <strong>الفهرس المحفوظ</strong>
+                {data && (
+                  <time dateTime={data.generated_at}>
+                    {formatDate(data.generated_at, true)}
+                  </time>
+                )}
+              </div>
+              <p>
+                تحقّق من الموعد والشروط لدى الجهة المانحة. استخدم النسخة المحلية
+                لجمع بيانات جديدة وتشغيل البث المباشر.
+              </p>
+            </section>
+          )}
           <section className="intro sr-only">
             <h1>فرصتك القادمة، على الخريطة</h1>
             <p>
@@ -361,6 +423,8 @@ export default function App() {
             </span>
           </footer>
         </main>
+      ) : tab === "download" ? (
+        <LocalSetup />
       ) : tab === "insights" ? (
         <Insights onOpen={setSelectedId} filters={filters} profile={profile} />
       ) : tab === "live" ? (

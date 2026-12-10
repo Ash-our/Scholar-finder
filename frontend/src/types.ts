@@ -42,6 +42,7 @@ export interface Scholarship {
   deadline: string | null;
   deadline_text: string;
   deadline_confidence: "confirmed" | "estimated" | "recurring" | "unknown";
+  deadline_timezone?: string | null;
   opens_at: string | null;
   open_evidence: "accepting_applications" | "date_window" | "rolling" | null;
   reported_status: string;

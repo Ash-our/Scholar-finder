@@ -1660,6 +1660,89 @@ legend .muted {
   font-size: 14px;
   text-align: center;
 }
+
+.app-header .saved-nav {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.saved-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.saved-nav a[aria-current="page"] {
+  color: #164e40;
+  background: #e5f3ee;
+  font-weight: 700;
+}
+
+.saved-catalogue-banner {
+  padding: 0.65rem 0.9rem;
+  border-inline-start: 3px solid #287660;
+  background: #edf7f3;
+  color: #234d42;
+}
+
+.saved-catalogue-banner time {
+  margin-inline-start: 0.75rem;
+}
+
+.saved-catalogue-banner p {
+  margin: 0.15rem 0 0;
+  font-size: 0.875rem;
+}
+
+.local-setup {
+  width: min(56rem, calc(100% - 2rem));
+  margin: clamp(1.5rem, 6vw, 4rem) auto;
+  line-height: 1.65;
+}
+
+.local-setup h1 {
+  margin: 0;
+}
+
+.local-setup a:not(.button), .local-steps h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.local-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+
+.local-steps > div {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #d5e6df;
+  border-radius: 0.9rem;
+  background: white;
+}
+
+.local-steps h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.local-steps pre {
+  overflow-x: auto;
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+  background: #143b32;
+  color: white;
+  font-size: 0.875rem;
+}
 .discovery-notice {
   display: flex;
   align-items: center;
