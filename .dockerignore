@@ -8,6 +8,7 @@
 .pytest_cache
 frontend/node_modules
 frontend/dist
+frontend/dist-pages
 data/checkpoints
 *.log
 target

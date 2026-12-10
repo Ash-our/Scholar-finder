@@ -1722,6 +1722,32 @@ legend .muted {
   margin: 0;
 }
 
+.local-setup-note {
+  max-inline-size: 38rem;
+  margin-block: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.local-open {
+  margin-block: 1.3rem;
+}
+
+.local-advanced {
+  border-block: 1px solid var(--border);
+  padding-block: 0.75rem;
+}
+
+.local-advanced summary {
+  color: var(--accent-dark);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.local-advanced > .button {
+  margin-block-start: 0.85rem;
+}
+
 .local-setup a:not(.button), .local-steps h2 {
   display: inline-flex;
   align-items: center;

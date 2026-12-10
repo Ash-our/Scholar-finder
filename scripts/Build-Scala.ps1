@@ -15,6 +15,14 @@ if (-not (Test-Path -LiteralPath $scholarLauncher)) {
     Move-Item -LiteralPath "$scholarLauncher.partial" -Destination $scholarLauncher -Force
 }
 $scholarRepositories = Join-Path $scholarRoot '.runtime\sbt-repositories'
+$scholarCacheArgs = @()
+if ($env:SM_LAUNCHER_CACHE) {
+    $scholarCacheArgs = @(
+        ('-Dsbt.boot.directory=' + (Join-Path $env:SM_LAUNCHER_CACHE 'sbt-boot')),
+        ('-Dsbt.global.base=' + (Join-Path $env:SM_LAUNCHER_CACHE 'sbt-global')),
+        ('-Dsbt.ivy.home=' + (Join-Path $env:SM_LAUNCHER_CACHE 'ivy'))
+    )
+}
 @"
 [repositories]
 local
@@ -22,6 +30,6 @@ maven-central: https://repo.maven.apache.org/maven2/
 "@ | Set-Content -LiteralPath $scholarRepositories -Encoding ascii
 Push-Location $scholarRoot
 try {
-    & $scholarJava '-Xms128m' '-Xmx2g' '-XX:ActiveProcessorCount=4' '-Dfile.encoding=UTF-8' '-Dsbt.supershell=false' '-Dsbt.log.noformat=true' '-Dsbt.override.build.repos=true' "-Dsbt.repository.config=$scholarRepositories" '-jar' $scholarLauncher @Tasks
+    & $scholarJava '-Xms128m' '-Xmx2g' '-XX:ActiveProcessorCount=4' '-Dfile.encoding=UTF-8' '-Dsbt.supershell=false' '-Dsbt.log.noformat=true' '-Dsbt.override.build.repos=true' "-Dsbt.repository.config=$scholarRepositories" @scholarCacheArgs '-jar' $scholarLauncher @Tasks
     if ($LASTEXITCODE -ne 0) { throw "Scala build failed with exit code $LASTEXITCODE." }
 } finally { Pop-Location }
