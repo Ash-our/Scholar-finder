@@ -18,6 +18,14 @@ const sourceNames: Record<string, string> = {
   official: "جهة رسمية",
   scholars4dev: "Scholars4dev",
   amideast: "Amideast",
+  hohenheim: "جامعة هوهنهايم",
+  euroculture: "Euroculture",
+  bilkent: "جامعة بيلكنت",
+  bristol: "جامعة بريستول",
+  "cambridge-trust": "Cambridge Trust",
+  goldsmiths: "جامعة غولدسميث",
+  ucl: "University College London",
+  american: "American University",
 };
 export function LiveActivity({ onOpen }: { onOpen: (id: string) => void }) {
   const [data, setData] = useState<ActivityResponse>();
