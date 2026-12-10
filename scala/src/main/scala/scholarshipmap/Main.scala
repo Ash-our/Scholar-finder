@@ -13,7 +13,6 @@ import com.mongodb.client.model.UpdateOptions
 import scala.util.control.NonFatal
 
 object Main {
-  private val sourceIds = Seq("amideast", "scholars4dev", "finder", "official", "scholarpal", "iefa")
   def ensureTopics(config: Settings): Unit =
     KafkaTransport.ensureTopics(config, Seq(config.kafkaTopic, SparkRuntime.demoConfig(config).kafkaTopic))
 
@@ -94,6 +93,7 @@ object Main {
       case "batch" => repeat(config, flag("watch"), value("interval", "900").toInt, schedule = false) { output(Batch.run(config)) }
       case "collect" =>
         val at = tokens.indexOf("--sources")
+        val sourceIds = collectors.Adapters.defaultSources
         val selected = if (at < 0) sourceIds else tokens.drop(at + 1).takeWhile(!_.startsWith("--"))
         require(selected.nonEmpty && selected.forall(sourceIds.contains), "Unknown or missing source IDs")
         val limit = optional("limit").map(_.toInt)

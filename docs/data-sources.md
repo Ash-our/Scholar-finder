@@ -1,5 +1,28 @@
 # Scholarship data source register
 
+## Collection audit, 10 December 2026
+
+The last completed Linux collection that morning logged 322 source listings. Finder returned 187, IEFA 80, ScholarPal 29, Scholars4dev 18, Amideast 4 and the official university programmes collector 4. All six completed successfully. Only five records were published because 317 matched previously collected content.
+
+The other eight register entries had no collector assigned and never ran. Earlier access observations below explain why they had been retained as references. Each now has one official award page in the default schedule.
+
+| Previous reference | Reason it contributed no listings | Scheduled award page |
+| --- | --- | --- |
+| DAAD database | The index response had no discoverable award links. | [Hohenheim DAAD EPOS in Agricultural Economics](https://www.uni-hohenheim.de/en/agecon-scholarships) |
+| Erasmus Mundus catalogue | Catalogue membership alone did not establish scholarship funding. | [Euroculture consortium scholarship](https://www.euroculturemaster.eu/application-procedure) |
+| Türkiye Scholarships criteria | The earlier direct fetch failed TLS validation on the programme overview. | [Bilkent international undergraduate tuition waivers](https://w3.bilkent.edu.tr/international/scholarships-for-international-students/) |
+| Chevening Palestine | The earlier direct fetch timed out. Chevening now marks the 2027–28 call closed. | [Bristol Think Big Scholarships](https://www.bristol.ac.uk/students/support/finances/scholarships/think-big-scholarships/) |
+| Bseisu Foundation directory | Partners administer the awards and set their own application deadlines. | [Bseisu–University of Cambridge Scholarship](https://www.cambridgetrust.org/scholarship/bseisu-university-of-cambridge-scholarship/) |
+| Goldsmiths Palestinian Scholarship | The university already published an individual award. Its page had no collector. | [Goldsmiths Palestinian Scholarship, now collected directly](https://www.gold.ac.uk/fees-funding/scholarships/palestinian-scholarship/) |
+| Mastersportal | The project’s direct assessment received HTTP 403. | [UCL Global Master’s Scholarship](https://www.ucl.ac.uk/scholarships/ucl-global-masters-scholarship/) |
+| Amideast West Bank on Facebook | Only the social page shell was available. The main Amideast website already had a working collector. | [American University Emerging Global Leader Scholarship](https://www.american.edu/admissions/international/au-egls-apply.cfm) |
+
+The new collectors each read one award page per run, including when a higher CLI limit is supplied. Euroculture uses the scholarship application date. Hohenheim retains the annual deadline text and Cambridge retains its course-specific deadline instruction. A future closing date alone leaves opening status unverified.
+
+An isolated collection using the published page text returned one record from each of the eight pages. Direct retrieval from the local JVM and publication to the live catalogue still require a networked run.
+
+## Historical assessment, 26 November 2026
+
 Assessment date: 26 November 2026. Six active adapters: Finder (224 source listings across12 pages), ScholarPal (28), IEFA (80),4 official university programmes, Scholars4dev (19), and official Amideast (4). The frozen359-record snapshot shows12 verified open,1 upcoming,332 unverified and14 closed at16:15 UTC. Reviewed official-call rules recheck stored programmes directly; their state can change after a real page read. Other sources remain references or planned adapters. The assessment evidence below records the original investigation, not a claim that every source is integrated.
 
 The user supplied six websites and authorized additional useful sources. The register keeps every supplied source, including those unsuitable for direct collection. Remote extraction results may be cached. A separate direct HTTP assessment was made from the local machine where indicated. Public accessibility and a robots allowance do not establish a data reuse license.
