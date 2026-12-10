@@ -12,11 +12,23 @@ object Enrichment {
   def curate(record: Obj): Obj = curate(record, Settings.load().root)
   def curate(record: Obj, root: Path): Obj = {
     val curation = LocationEnricher.readJson(root.resolve("data/curation.json"))
-    curation.obj.get(str(record, "id")) match {
-      case Some(values) if values.obj.get("_match").exists(expected => expected.obj.nonEmpty && expected.obj.forall { case (key, value) => record.obj.get(key).exists(actual => actual == value || value.arrOpt.exists(_.contains(actual)) ) }) =>
-        Domain.scholarship(merge(record, Obj.from(values.obj.filterNot(_._1 == "_match"))))
-      case _ => record
+    val rules = curation.obj.get(str(record, "id")).toSeq.flatMap {
+      case a: Arr => a.arr.toSeq
+      case single => Seq(single)
     }
+    // Match each independent correction against the source, before applying any of them.
+    val matched = rules.filter(_.obj.get("_match").exists(expected => expected.obj.nonEmpty &&
+      expected.obj.forall { case (key, value) =>
+        record.obj.get(key).exists(actual => actual == value || value.arrOpt.exists(_.contains(actual)))
+      }))
+    if (matched.isEmpty) return record
+    val updated = copy(record)
+    matched.foreach(_.obj.foreach { case (key, value) => if (key != "_match") updated(key) = value })
+    val removedCountries = arr(record, "countries").toSet -- arr(updated, "countries")
+    if (removedCountries.nonEmpty)
+      updated("placements") = Arr.from(arr(updated, "placements").filterNot(p =>
+        str(p, "precision") == "country" && removedCountries.contains(p("country"))))
+    Domain.scholarship(updated)
   }
   def attach(record: Obj, config: Settings, useRor: Boolean = true): Obj = new LocationEnricher(config.root).enrich(record, useRor)._1
   private def coverage(records: Seq[Obj]): Obj = {
