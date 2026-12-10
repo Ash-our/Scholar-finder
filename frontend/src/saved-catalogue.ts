@@ -3,11 +3,14 @@ import register from "../../data/countries.json";
 import type {
   CatalogueResponse,
   CountrySummary,
+  InsightsData,
   MapData,
   MapGroup,
   Metadata,
   Placement,
   Scholarship,
+  SourceInfo,
+  SourceResponse,
   Status,
 } from "./types";
 
@@ -194,11 +197,11 @@ function dateKey(value: string | null) {
   return value ? Date.parse(value) : 0;
 }
 
-export function searchSavedCatalogue(
+function matchingListings(
   snapshot: SavedCatalogue,
   query: URLSearchParams,
-  now = Date.now(),
-): CatalogueResponse {
+  now: number,
+): Scholarship[] {
   const search = query.get("q")?.toLowerCase();
   const country = query.get("country")?.toUpperCase();
   const degree = query.get("degree");
@@ -208,8 +211,6 @@ export function searchSavedCatalogue(
   const status = query.get("status") || "discover";
   const inBounds = locationFilter(query);
   const records: Scholarship[] = [];
-  const statusCounts: Partial<Record<Status, number>> = {};
-  let lastFetched: string | null = null;
 
   for (const record of snapshot.items) {
     if (
@@ -234,6 +235,20 @@ export function searchSavedCatalogue(
     )
       continue;
     records.push({ ...record, application_state: state });
+  }
+  return records;
+}
+
+export function searchSavedCatalogue(
+  snapshot: SavedCatalogue,
+  query: URLSearchParams,
+  now = Date.now(),
+): CatalogueResponse {
+  const records = matchingListings(snapshot, query, now);
+  const statusCounts: Partial<Record<Status, number>> = {};
+  let lastFetched: string | null = null;
+  for (const record of records) {
+    const state = record.application_state;
     statusCounts[state] = (statusCounts[state] ?? 0) + 1;
     if (!lastFetched || dateKey(lastFetched) < dateKey(record.fetched_at))
       lastFetched = record.fetched_at;
@@ -269,6 +284,117 @@ export function searchSavedCatalogue(
     status_counts: statusCounts,
     generated_at: snapshot.generated_at,
     last_fetched_at: lastFetched,
+  };
+}
+
+function counts<T extends string>(
+  records: Scholarship[],
+  select: (record: Scholarship) => T[],
+): [T, number][] {
+  const values = new Map<T, number>();
+  for (const record of records) {
+    for (const value of new Set(select(record)))
+      values.set(value, (values.get(value) ?? 0) + 1);
+  }
+  return [...values].sort(
+    ([left, leftCount], [right, rightCount]) =>
+      rightCount - leftCount || left.localeCompare(right),
+  );
+}
+
+export function savedInsights(
+  snapshot: SavedCatalogue,
+  query: URLSearchParams,
+  now = Date.now(),
+): InsightsData {
+  const records = matchingListings(snapshot, query, now);
+  const deadlines = records.flatMap((record) => {
+    const deadline = record.deadline;
+    if (
+      record.application_state !== "open" ||
+      record.deadline_confidence !== "confirmed" ||
+      !deadline ||
+      !(compareToNow(deadline, now, record.deadline_timezone || "UTC") >= 0)
+    )
+      return [];
+    return [{ id: record.id, title: titleOf(record), deadline }];
+  });
+  deadlines.sort(
+    (left, right) =>
+      dateKey(left.deadline) - dateKey(right.deadline) ||
+      left.title.localeCompare(right.title),
+  );
+
+  return {
+    computed_at: snapshot.generated_at,
+    engine: "saved-catalogue",
+    total_listings: records.length,
+    confirmed_opportunities: records.filter(
+      (record) => record.identity_resolved,
+    ).length,
+    by_country: counts(records, (record) => record.countries).map(
+      ([country, opportunities]) => ({ country, opportunities }),
+    ),
+    by_degree: counts(records, (record) => record.degrees).map(
+      ([degree, opportunities]) => ({ degree, opportunities }),
+    ),
+    by_funding: counts(records, (record) => [record.funding]).map(
+      ([funding, opportunities]) => ({ funding, opportunities }),
+    ),
+    by_status: counts(records, (record) => [record.application_state]).map(
+      ([status, listings]) => ({ status, listings }),
+    ),
+    upcoming_deadlines: deadlines.slice(0, 12),
+  };
+}
+
+const sourceNames = new Map([
+  ["finder", "مبادرة منح غزة"],
+  ["iefa", "IEFA"],
+  ["scholarpal", "ScholarPal"],
+  ["official", "برامج الجامعات الرسمية"],
+  ["scholars4dev", "Scholars4dev"],
+  ["amideast", "Amideast"],
+]);
+
+type SavedSource = SourceInfo & {
+  snapshot: { count: number; last_fetched_at: string };
+};
+
+export function savedSources(
+  snapshot: SavedCatalogue,
+): SourceResponse & { sources: SavedSource[] } {
+  const sources = new Map<string, SavedSource>();
+  for (const record of snapshot.items) {
+    const id = record.source_id;
+    const source = sources.get(id);
+    if (!source) {
+      sources.set(id, {
+        id,
+        name: sourceNames.get(id) ?? (record.provider || id),
+        url: record.source_url,
+        adapter: true,
+        last_run: null,
+        snapshot: { count: 1, last_fetched_at: record.fetched_at },
+      });
+    } else {
+      source.snapshot.count++;
+      if (
+        dateKey(record.fetched_at) > dateKey(source.snapshot.last_fetched_at)
+      ) {
+        source.snapshot.last_fetched_at = record.fetched_at;
+        source.url = record.source_url;
+      }
+    }
+  }
+  return {
+    sources: [...sources.values()].sort(
+      (left, right) =>
+        right.snapshot.count - left.snapshot.count ||
+        left.name.localeCompare(right.name),
+    ),
+    schedule: null,
+    streaming: null,
   };
 }
 
@@ -323,5 +449,12 @@ export async function requestSaved<T>(path: string): Promise<T> {
     const results = searchSavedCatalogue(snapshot, new URLSearchParams(search));
     return (route === "/map" ? results.map : results) as T;
   }
+  if (route === "/insights") {
+    return {
+      ready: true,
+      data: savedInsights(snapshot, new URLSearchParams(search)),
+    } as T;
+  }
+  if (route === "/sources") return savedSources(snapshot) as T;
   throw new Error("هذه الخدمة متاحة في النسخة المحلية");
 }

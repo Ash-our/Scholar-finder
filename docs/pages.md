@@ -1,6 +1,6 @@
 # Scholar Finder on Cloudflare Pages
 
-The Pages build serves a saved catalogue and a ZIP of the project source from the same site. Search, filters, and the map use the saved catalogue. The ZIP can run the live Scala application on a visitor's computer using the setup shown on the site. The first setup downloads its runtimes and dependencies.
+The Pages build serves a saved catalogue and a ZIP of the project source from the same site. Explore, Insights, and Sources use the saved data. The separate saved catalogue button starts with all listing statuses. Live opens the visitor's local app, where the original live stream and personalization run. The first local setup downloads its runtimes and dependencies.
 
 ## Deploy the site
 

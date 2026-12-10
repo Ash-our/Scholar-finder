@@ -172,6 +172,7 @@ export interface SourceInfo {
   adapter: boolean;
   note?: string;
   last_run: SourceRun | null;
+  snapshot?: { count: number; last_fetched_at: string };
 }
 export interface StreamWindow {
   source_id: string;

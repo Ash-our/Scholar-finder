@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { savedApplicationState, searchSavedCatalogue } from "./saved-catalogue";
+import {
+  savedApplicationState,
+  savedInsights,
+  savedSources,
+  searchSavedCatalogue,
+} from "./saved-catalogue";
 import type { Scholarship } from "./types";
 
 const listing: Scholarship = {
@@ -116,5 +121,67 @@ describe("saved catalogue", () => {
     expect(
       savedApplicationState(listing, Date.parse("2026-12-07T23:00:01Z")),
     ).toBe("closed");
+  });
+
+  it("summarizes all matching records without applying the list page limit", () => {
+    const insights = savedInsights(
+      snapshot,
+      new URLSearchParams("q=Engineering&limit=1&offset=1"),
+      now,
+    );
+    expect(insights).toMatchObject({
+      engine: "saved-catalogue",
+      computed_at: snapshot.generated_at,
+      total_listings: 2,
+      confirmed_opportunities: 2,
+      by_country: [
+        { country: "FR", opportunities: 1 },
+        { country: "GB", opportunities: 1 },
+      ],
+      by_degree: [{ degree: "master", opportunities: 2 }],
+      by_funding: [{ funding: "full", opportunities: 2 }],
+      by_status: [{ status: "open", listings: 2 }],
+    });
+    expect(insights.upcoming_deadlines).toHaveLength(2);
+    const late = savedInsights(
+      snapshot,
+      new URLSearchParams("status=all"),
+      Date.parse("2026-12-05T00:00:00Z"),
+    );
+    expect(late.upcoming_deadlines).toEqual([]);
+  });
+
+  it("reports source snapshot counts and observed dates without inventing live activity", () => {
+    const latest = "2026-11-26T17:30:00Z";
+    const latestSource = "https://example.org/newer-listing";
+    const sources = savedSources({
+      ...snapshot,
+      items: [
+        listing,
+        {
+          ...listing,
+          id: "latest",
+          fetched_at: latest,
+          source_url: latestSource,
+        },
+        { ...listing, id: "third", source_id: "new-programme" },
+      ],
+    });
+    expect(sources.streaming).toBeNull();
+    expect(sources.schedule).toBeNull();
+    expect(sources.sources).toMatchObject([
+      {
+        id: "official",
+        url: latestSource,
+        last_run: null,
+        snapshot: { count: 2, last_fetched_at: latest },
+      },
+      {
+        id: "new-programme",
+        name: listing.provider,
+        last_run: null,
+        snapshot: { count: 1, last_fetched_at: listing.fetched_at },
+      },
+    ]);
   });
 });
