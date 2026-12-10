@@ -55,12 +55,14 @@ export function useCatalogue(
   profile: Profile | null,
   page: number,
   refresh: number,
+  enabled = true,
 ) {
   const [data, setData] = useState<CatalogueResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const key = JSON.stringify({ filters, profile, page });
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     const snapshot = JSON.parse(key) as {
       filters: Filters;
@@ -110,7 +112,7 @@ export function useCatalogue(
       clearTimeout(timer);
       clearInterval(interval);
     };
-  }, [key, refresh]);
+  }, [key, refresh, enabled]);
   return { data, error, loading };
 }
 
@@ -132,6 +134,7 @@ export function useCountryOverview(
   filters: Filters,
   profile: Profile | null,
   refresh = 0,
+  enabled = true,
 ) {
   const [data, setData] = useState<MapData>();
   const key = JSON.stringify({
@@ -139,6 +142,7 @@ export function useCountryOverview(
     profile,
   });
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     const snapshot = JSON.parse(key) as {
       filters: Filters;
@@ -168,7 +172,7 @@ export function useCountryOverview(
       controller.abort();
       clearInterval(timer);
     };
-  }, [key, refresh]);
+  }, [key, refresh, enabled]);
   return data;
 }
 export function storeProfile(profile: Profile | null) {

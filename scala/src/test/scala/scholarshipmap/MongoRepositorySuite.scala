@@ -105,4 +105,23 @@ class MongoRepositorySuite extends munit.FunSuite {
     assertEquals(repo.recentEvents().head("event_id"), Str("audit-event"))
     assertEquals(repo.db.getCollection("invalid_events").find().first().getString("raw").length, 10000)
   }}
+
+  test("real Mongo activity pages keep ties ordered and exclude imports and new head events") { withRepository { repo =>
+    val events = repo.db.getCollection("ingest_events")
+    def stored(id: String, offset: Long, mode: String): Unit = {
+      events.insertOne(new Document("_id", id).append("scholarship_id", "award")
+        .append("title", "Award").append("processed_at", Date.from(now.plusSeconds(offset))).append("mode", mode))
+    }
+    stored("live-b", 20, "live")
+    stored("live-a", 20, "live")
+    stored("older", 10, "replay")
+    stored("seed", 30, "import")
+    assertEquals(repo.recentEvents(1).map(_("event_id").str), Seq("live-b"))
+
+    stored("new-head", 40, "live")
+    val first = MongoRepository.ActivityCursor(now.plusSeconds(20), "live-b")
+    assertEquals(repo.recentEvents(2, Some(first)).map(_("event_id").str), Seq("live-a", "older"))
+    val end = MongoRepository.ActivityCursor(now.plusSeconds(10), "older")
+    assertEquals(repo.recentEvents(2, Some(end)), Seq.empty)
+  }}
 }

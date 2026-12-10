@@ -44,7 +44,10 @@ function readTab(): AppTab {
   const hash = window.location.hash.slice(1);
   if (isSavedCatalogue && (hash === "saved" || hash === "download"))
     return hash;
-  return mainTabs.find(({ id }) => id === hash)?.id ?? "explore";
+  return (
+    mainTabs.find(({ id }) => id === hash)?.id ??
+    (/^\/live\/?$/.test(window.location.pathname) ? "live" : "explore")
+  );
 }
 
 const INITIAL_FILTERS: Filters = {
@@ -88,11 +91,13 @@ export default function App() {
     profile,
     page,
     refresh,
+    browsing,
   );
   const countryOverview = useCountryOverview(
     currentFilters,
     profile,
     isSavedCatalogue ? refresh : 0,
+    browsing,
   );
   useEffect(() => {
     const updateTab = () => {
@@ -436,14 +441,10 @@ export default function App() {
           <main className="secondary-page live-page">
             <div className="page-heading">
               <h1>البث المباشر للمنح</h1>
-              <p>
-                شغّل النسخة المحلية لمتابعة الإعلانات والتحديثات فور وصولها من
-                Kafka وSpark.
-              </p>
             </div>
             <div className="catalogue-actions live-actions">
               <a className="button primary" href="#download">
-                شغّل النسخة المحلية
+                تحميل المشغّل
               </a>
               <a
                 className="button outline"

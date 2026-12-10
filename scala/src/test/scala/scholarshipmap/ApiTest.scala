@@ -8,6 +8,7 @@ import java.time.Instant
 import java.util.zip.GZIPInputStream
 import munit.FunSuite
 import scala.jdk.CollectionConverters._
+import scholarshipmap.MongoRepository.ActivityCursor
 import ujson.{Arr, Obj, Value}
 
 class ApiTest extends FunSuite {
@@ -134,7 +135,7 @@ class ApiTest extends FunSuite {
     val repo = new ReadRepository(Seq(award())) {
       override def sourceStatus(): Seq[Obj] = Seq(Obj("source_id" -> "official", "status" -> "ok"))
       override def streamStatus(): Value = Obj("processed_events" -> 1, "invalid_events" -> 0, "windows" -> Arr(), "processor_connected" -> true)
-      override def recentEvents(limit: Int): Seq[Obj] = Seq(event).take(limit)
+      override def recentEvents(limit: Int, before: Option[ActivityCursor]): Seq[Obj] = Seq(event).take(limit)
     }
     withServer(repo) { (server, _) =>
       assertEquals(call(server, "/api/health").value, Obj("status" -> "ok", "application" -> "scholarship-map", "implementation" -> "Scala", "storage" -> "mongodb", "database" -> "api_contract_demo"))
@@ -148,9 +149,32 @@ class ApiTest extends FunSuite {
       assertEquals(sources("sources")(0)("last_run"), ujson.Null)
       val activity = call(server, "/api/stream/activity?limit=1").value
       assertEquals(activity("events")(0), event)
+      assertEquals(activity("next_cursor"), ujson.Null)
       assert(activity("streaming")("processor_connected").bool)
       assert(!activity("events")(0).obj.contains("scholarship"))
       assertEquals(call(server, "/api/scholarships/missing").status, 404)
+    }
+  }
+  test("activity returns stable cursors without changing the default feed limit") {
+    val events = Seq("z", "y", "x").map(id => Obj("event_id" -> id, "processed_at" -> now.toString))
+    val repo = new ReadRepository(Seq.empty) {
+      override def recentEvents(limit: Int, before: Option[ActivityCursor]): Seq[Obj] = {
+        before.foreach(cursor => assertEquals(cursor.processedAt, now))
+        events.filter(event => before.forall(_.eventId > event("event_id").str)).take(limit)
+      }
+    }
+    withServer(repo) { (server, _) =>
+      val page = call(server, "/api/stream/activity?limit=1")
+      assertEquals(page.status, 200)
+      assertEquals(page.raw.headers().firstValue("Cache-Control").orElse(""), "no-store")
+      assertEquals(page.value("events"), Arr(events.head))
+      val rest = call(server, s"/api/stream/activity?cursor=${page.value("next_cursor").str}")
+      assertEquals(rest.status, 200)
+      assertEquals(rest.value("events"), Arr.from(events.tail))
+      assertEquals(rest.value("next_cursor"), ujson.Null)
+      Seq("", "%21", "AAAA", "bm90LWEtdGltZTppZA", "a" * 1025).foreach { cursor =>
+        assertEquals(call(server, s"/api/stream/activity?cursor=$cursor").status, 422)
+      }
     }
   }
   test("SQL insights apply current filters and profile over the exact materialized run") {
@@ -214,7 +238,14 @@ class ApiTest extends FunSuite {
       Files.writeString(dist.resolve("assets/app.js"), "a" * 1000, UTF_8)
       Files.writeString(dist.resolve("data/countries.geojson"), "{\"type\":\"FeatureCollection\",\"features\":[]}", UTF_8)
       Files.writeString(root.resolve(".env"), "PRIVATE=true", UTF_8)
-      assertEquals(call(server, "/").status, 200)
+      val home = call(server, "/")
+      assertEquals(home.status, 200)
+      Seq("/live", "/live/").foreach { path =>
+        val live = call(server, path)
+        assertEquals(live.status, 200)
+        assertEquals(live.value, home.value)
+      }
+      assertEquals(call(server, "/live/missing.js").status, 404)
       val geo = call(server, "/data/countries.geojson")
       assertEquals(geo.status, 200)
       assertEquals(geo.value("type").str, "FeatureCollection")

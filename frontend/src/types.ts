@@ -128,6 +128,7 @@ export interface StreamEvent {
 }
 export interface ActivityResponse {
   events: StreamEvent[];
+  next_cursor?: string | null;
   streaming: {
     processed_events: number;
     invalid_events: number;
