@@ -26,7 +26,8 @@ internal static class ScholarFinderLauncher
     private const string PowerShellChecksum = "6be9b24d7675e053209e4c7a388f01524d95c8eb083523b45ee40523d91a463a";
     private const long MaxDownloadBytes = 160L * 1024 * 1024;
     private const long MaxExtractedBytes = 650L * 1024 * 1024;
-    private const long MinimumSetupSpace = 6L * 1024 * 1024 * 1024;
+    private const int MinimumSetupGiB = 4;
+    private const long MinimumSetupSpace = MinimumSetupGiB * 1024L * 1024 * 1024;
     private const string LocationFile = "install-location.txt";
     private const string OwnerMarker = ".scholar-finder-root";
 
@@ -150,14 +151,14 @@ internal static class ScholarFinderLauncher
 
         using (var chooser = new FolderBrowserDialog())
         {
-            chooser.Description = "مساحة القرص قليلة. اختر مجلدًا على قرص محلي به 6 غيغابايت على الأقل. سننشئ داخله مجلد ScholarFinder.";
+            chooser.Description = "مساحة القرص قليلة. اختر مجلدًا على قرص محلي به " + MinimumSetupGiB + " غيغابايت على الأقل. سننشئ داخله مجلد ScholarFinder.";
             while (chooser.ShowDialog() == DialogResult.OK)
             {
                 try
                 {
                     string parent = LocalFolder(chooser.SelectedPath);
                     if (DriveFor(parent).AvailableFreeSpace < MinimumSetupSpace)
-                        throw new IOException("اختر قرصًا به 6 غيغابايت على الأقل.");
+                        throw new IOException("اختر قرصًا به " + MinimumSetupGiB + " غيغابايت على الأقل.");
                     string target = Path.Combine(parent, "ScholarFinder");
                     if (Directory.Exists(target) || File.Exists(target))
                         throw new IOException("يوجد مجلد بهذا الاسم بالفعل. اختر مكانًا آخر.");

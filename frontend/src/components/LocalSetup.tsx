@@ -40,7 +40,7 @@ export function LocalSetup() {
             تحميل مشغّل Windows
           </a>
           <p className="local-setup-note">
-            لأجهزة Windows بمعمارية x64. يحتاج الإعداد الأول إلى الإنترنت و6
+            لأجهزة Windows بمعمارية x64. يحتاج الإعداد الأول إلى الإنترنت و4
             غيغابايت من المساحة الفارغة، وقد يستغرق عدة دقائق.
           </p>
           <p className="local-setup-note">

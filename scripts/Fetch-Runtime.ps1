@@ -21,6 +21,51 @@ function Expand-ScholarZip([string]$File){
     }finally{$scholarZip.Dispose()}
     Expand-Archive -LiteralPath $File -DestinationPath $scholarRuntime -Force
 }
+function Install-ScholarMongo([string]$File) {
+    $scholarZip = [IO.Compression.ZipFile]::OpenRead($File)
+    try {
+        $scholarServers = @($scholarZip.Entries | Where-Object {
+            $_.FullName -cmatch '^mongodb-win32-x86_64-windows-8\.0\.[0-9]+/bin/mongod\.exe$'
+        })
+        if ($scholarServers.Count -ne 1) { throw 'Unexpected official MongoDB archive layout.' }
+
+        $scholarDirectory = $scholarServers[0].FullName.Split('/')[0]
+        $scholarInstallRoot = (Get-Item -LiteralPath $scholarRuntime).FullName
+        $scholarDestination = [IO.Path]::GetFullPath((Join-Path $scholarInstallRoot $scholarDirectory))
+        $scholarStaging = [IO.Path]::GetFullPath((Join-Path $scholarInstallRoot ('.mongo-setup-' + [guid]::NewGuid().ToString('N'))))
+        if ([IO.Path]::GetDirectoryName($scholarDestination) -ne $scholarInstallRoot -or
+            [IO.Path]::GetDirectoryName($scholarStaging) -ne $scholarInstallRoot) {
+            throw 'Unexpected MongoDB install path.'
+        }
+        $scholarFiles = @('bin/mongod.exe', 'LICENSE-Community.txt', 'MPL-2', 'THIRD-PARTY-NOTICES', 'README')
+        $scholarEntries = foreach ($scholarFile in $scholarFiles) {
+            $scholarMatches = @($scholarZip.Entries | Where-Object {
+                $_.FullName -ceq "$scholarDirectory/$scholarFile" -and $_.Length -gt 0
+            })
+            if ($scholarMatches.Count -ne 1) { throw "Unexpected MongoDB archive entry: $scholarFile." }
+            $scholarMatches[0]
+        }
+
+        [IO.Directory]::CreateDirectory((Join-Path $scholarStaging 'bin')) | Out-Null
+        try {
+            foreach ($scholarEntry in $scholarEntries) {
+                $scholarRelative = $scholarEntry.FullName.Substring($scholarDirectory.Length + 1)
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($scholarEntry, (Join-Path $scholarStaging $scholarRelative))
+            }
+            [IO.Directory]::Move($scholarStaging, $scholarDestination)
+        } finally {
+            if (Test-Path -LiteralPath $scholarStaging) {
+                foreach ($scholarFile in $scholarFiles) {
+                    Remove-Item -LiteralPath (Join-Path $scholarStaging $scholarFile) -ErrorAction SilentlyContinue
+                }
+                Remove-Item -LiteralPath (Join-Path $scholarStaging 'bin') -ErrorAction SilentlyContinue
+                Remove-Item -LiteralPath $scholarStaging -ErrorAction SilentlyContinue
+            }
+        }
+    } finally {
+        $scholarZip.Dispose()
+    }
+}
 foreach($scholarComponent in $Components){
     switch($scholarComponent){
         java {
@@ -48,9 +93,21 @@ foreach($scholarComponent in $Components){
             $scholarRelease=$scholarManifest.versions|Where-Object version -Like '8.0.*'|Select-Object -First 1
             $scholarAsset=($scholarRelease.downloads|Where-Object {$_.target -eq 'windows' -and $_.arch -eq 'x86_64'}|Select-Object -First 1).archive
             if(-not $scholarAsset.url -or $scholarAsset.sha256 -notmatch '^[a-fA-F0-9]{64}$'){throw 'Invalid official MongoDB metadata.'}
-            $scholarFile=Join-Path $scholarDownloads ($scholarAsset.url.Split('/')[-1])
-            Get-ScholarArchive $scholarAsset.url $scholarFile $scholarAsset.sha256
-            Expand-ScholarZip $scholarFile
+            $scholarName=([uri]$scholarAsset.url).Segments[-1]
+            if ($scholarName -cnotmatch '^mongodb-windows-x86_64-8\.0\.[0-9]+\.zip$') { throw 'Unexpected official MongoDB archive name.' }
+            $scholarFile=Join-Path $scholarDownloads $scholarName
+            $scholarTemporaryArchive=-not (Test-Path -LiteralPath $scholarFile)
+            if ($scholarTemporaryArchive) {
+                $scholarFile=Join-Path $scholarDownloads ('.mongo-download-' + [guid]::NewGuid().ToString('N') + '.zip')
+            }
+            try {
+                Get-ScholarArchive $scholarAsset.url $scholarFile $scholarAsset.sha256
+                Install-ScholarMongo $scholarFile
+            } finally {
+                if ($scholarTemporaryArchive) {
+                    Remove-Item -LiteralPath $scholarFile, "$scholarFile.partial" -ErrorAction SilentlyContinue
+                }
+            }
             Write-Output ('Verified MongoDB '+$scholarRelease.version)
         }
         kafka {
