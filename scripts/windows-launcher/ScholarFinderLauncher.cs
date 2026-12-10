@@ -10,6 +10,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Scholar Finder Launcher")]
 [assembly: AssemblyProduct("Scholar Finder")]
 [assembly: AssemblyDescription("Starts Scholar Finder locally after confirmation")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")]
 
 internal static class ScholarFinderLauncher
 {
@@ -64,45 +65,7 @@ internal static class ScholarFinderLauncher
         {
             string localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if (String.IsNullOrEmpty(localData)) throw new IOException("Windows did not provide a local application data folder.");
-            string settingsRoot = PrepareDirectory(Path.Combine(localData, "ScholarFinder"));
-            string lockPath = Path.Combine(settingsRoot, "setup.lock");
-            RefuseReparsePoint(lockPath);
-
-            using (FileStream installLock = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
-            {
-                string appRoot = ResolveAppRoot(settingsRoot);
-                if (appRoot == null) return 0;
-                string installs = PrepareDirectory(Path.Combine(appRoot, "releases"));
-                string runtimes = PrepareDirectory(Path.Combine(appRoot, "tools"));
-                string checkout = InstallProject(installs);
-                string powerShell = EnsureTool(runtimes, PowerShellDirectory, PowerShellUrl, PowerShellChecksum, "pwsh.exe");
-                string policyArgument = PowerShellPolicyArgument(powerShell);
-                string node = EnsureTool(runtimes, NodeDirectory, NodeUrl, NodeChecksum, Path.Combine(NodeDirectory, "node.exe"));
-                string nodeHome = Path.GetDirectoryName(node);
-                RequireFile(Path.Combine(nodeHome, "npm.cmd"));
-
-                Console.WriteLine("Starting Scholar Finder on this computer...");
-                var start = new ProcessStartInfo(powerShell, "-NoProfile " + policyArgument + "-File \"" + Path.Combine(checkout, "scripts", "Launch-Local.ps1") + "\"");
-                start.UseShellExecute = false;
-                start.WorkingDirectory = checkout;
-                start.EnvironmentVariables["PATH"] = nodeHome + Path.PathSeparator + start.EnvironmentVariables["PATH"];
-                string cache = PrepareDirectory(Path.Combine(appRoot, "cache"));
-                string temporary = PrepareDirectory(Path.Combine(cache, "temp"));
-                start.EnvironmentVariables["npm_config_cache"] = PrepareDirectory(Path.Combine(cache, "npm"));
-                start.EnvironmentVariables["COURSIER_CACHE"] = PrepareDirectory(Path.Combine(cache, "coursier"));
-                start.EnvironmentVariables["SM_LAUNCHER_CACHE"] = cache;
-                start.EnvironmentVariables["TEMP"] = temporary;
-                start.EnvironmentVariables["TMP"] = temporary;
-                foreach (string variable in new[] { "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL", "CLOUDFLARE_ACCOUNT_ID", "CF_API_TOKEN", "CF_API_KEY", "CF_EMAIL" })
-                    start.EnvironmentVariables.Remove(variable);
-                using (Process process = Process.Start(start))
-                {
-                    if (process == null) throw new IOException("The local setup did not start.");
-                    process.WaitForExit();
-                    if (process.ExitCode != 0)
-                        throw new IOException("The local setup stopped. See the message above, then open Scholar Finder again.");
-                }
-            }
+            RunSetup(Path.Combine(localData, "ScholarFinder"), true);
             return 0;
         }
         catch (Exception error)
@@ -112,6 +75,51 @@ internal static class ScholarFinderLauncher
             Console.Error.WriteLine("Press Enter to close this window.");
             Console.ReadLine();
             return 1;
+        }
+    }
+
+    private static void RunSetup(string settingsDirectory, bool openBrowser)
+    {
+        string settingsRoot = PrepareDirectory(settingsDirectory);
+        string lockPath = Path.Combine(settingsRoot, "setup.lock");
+        RefuseReparsePoint(lockPath);
+
+        using (FileStream installLock = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        {
+            string appRoot = ResolveAppRoot(settingsRoot);
+            if (appRoot == null) return;
+            string installs = PrepareDirectory(Path.Combine(appRoot, "releases"));
+            string runtimes = PrepareDirectory(Path.Combine(appRoot, "tools"));
+            string checkout = InstallProject(installs);
+            string powerShell = EnsureTool(runtimes, PowerShellDirectory, PowerShellUrl, PowerShellChecksum, "pwsh.exe");
+            string policyArgument = PowerShellPolicyArgument(powerShell);
+            string node = EnsureTool(runtimes, NodeDirectory, NodeUrl, NodeChecksum, Path.Combine(NodeDirectory, "node.exe"));
+            string nodeHome = Path.GetDirectoryName(node);
+            RequireFile(Path.Combine(nodeHome, "npm.cmd"));
+
+            Console.WriteLine("Starting Scholar Finder on this computer...");
+            string scriptArgument = "-File \"" + Path.Combine(checkout, "scripts", "Launch-Local.ps1") + "\"";
+            if (!openBrowser) scriptArgument += " -NoBrowser";
+            var start = new ProcessStartInfo(powerShell, "-NoProfile " + policyArgument + scriptArgument);
+            start.UseShellExecute = false;
+            start.WorkingDirectory = checkout;
+            start.EnvironmentVariables["PATH"] = nodeHome + Path.PathSeparator + start.EnvironmentVariables["PATH"];
+            string cache = PrepareDirectory(Path.Combine(appRoot, "cache"));
+            string temporary = PrepareDirectory(Path.Combine(cache, "temp"));
+            start.EnvironmentVariables["npm_config_cache"] = PrepareDirectory(Path.Combine(cache, "npm"));
+            start.EnvironmentVariables["COURSIER_CACHE"] = PrepareDirectory(Path.Combine(cache, "coursier"));
+            start.EnvironmentVariables["SM_LAUNCHER_CACHE"] = cache;
+            start.EnvironmentVariables["TEMP"] = temporary;
+            start.EnvironmentVariables["TMP"] = temporary;
+            foreach (string variable in new[] { "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL", "CLOUDFLARE_ACCOUNT_ID", "CF_API_TOKEN", "CF_API_KEY", "CF_EMAIL" })
+                start.EnvironmentVariables.Remove(variable);
+            using (Process process = Process.Start(start))
+            {
+                if (process == null) throw new IOException("The local setup did not start.");
+                process.WaitForExit();
+                if (process.ExitCode != 0)
+                    throw new IOException("The local setup stopped. See the message above, then open Scholar Finder again.");
+            }
         }
     }
 
@@ -275,7 +283,11 @@ internal static class ScholarFinderLauncher
             {
                 using (FileStream file = new FileStream(download, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None))
                 {
-                    Download(new Uri(address), file);
+                    try { Download(new Uri(address), file); }
+                    catch (WebException error)
+                    {
+                        throw new IOException("Could not download " + name + " (" + error.Status + "). Check your internet connection and open Scholar Finder again.", error);
+                    }
                     if (!Checksum(file).Equals(hash, StringComparison.OrdinalIgnoreCase))
                         throw new IOException("The download for " + name + " did not match its official checksum.");
                     InstallArchive(file, path, hash, executable);
