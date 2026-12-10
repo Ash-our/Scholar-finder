@@ -4,11 +4,8 @@ import java.net.URI
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Paths}
 import java.time.Instant
-import java.util.{Date, Properties, UUID}
-import java.util.concurrent.TimeUnit
+import java.util.{Date, UUID}
 import com.mongodb.client.model.UpdateOptions
-import org.apache.kafka.clients.producer.{KafkaProducer, ProducerConfig, ProducerRecord}
-import org.apache.kafka.common.serialization.StringSerializer
 import org.bson.Document
 import scholarshipmap.collectors.{Adapters, Json, LocationEnricher, PageClient, PublicClient, Verification}
 import scala.collection.mutable
@@ -35,14 +32,10 @@ object Collectors {
     def applyEvent(event: Obj): Unit = { repo.applyEvent(event); () }
   }
   private final class KafkaPublisher(config: Settings) extends Publisher with AutoCloseable {
-    private val properties = new Properties()
-    properties.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, config.kafkaBootstrap)
-    properties.put(ProducerConfig.ACKS_CONFIG, "all")
-    properties.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, "true")
-    properties.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, classOf[StringSerializer].getName)
-    properties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, classOf[StringSerializer].getName)
-    private val producer = new KafkaProducer[String, String](properties)
-    def publish(key: String, event: Obj): Unit = { producer.send(new ProducerRecord[String, String](config.kafkaTopic, key, ujson.write(event))).get(30, TimeUnit.SECONDS); () }
+    private val producer = KafkaTransport.producer(config)
+    def publish(key: String, event: Obj): Unit = {
+      KafkaTransport.publish(producer, config.kafkaTopic, key, ujson.write(event)); ()
+    }
     def close(): Unit = producer.close(java.time.Duration.ofSeconds(30))
   }
   def collect(config: Settings, sources: Seq[String], limit: Option[Int] = None, sink: String = "kafka", snapshot: Option[String] = None): Value = {

@@ -3,14 +3,11 @@ package scholarshipmap
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Paths}
 import java.time.Instant
-import java.util.{Date, Properties, UUID}
+import java.util.{Date, UUID}
 import java.util.concurrent.TimeUnit
 import com.mongodb.client.model.UpdateOptions
-import org.apache.kafka.clients.admin.{AdminClient, NewTopic}
-import org.apache.kafka.clients.producer.{KafkaProducer, ProducerRecord}
-import org.apache.kafka.common.errors.TopicExistsException
+import org.apache.kafka.clients.producer.KafkaProducer
 import org.bson.Document
-import scala.jdk.CollectionConverters._
 
 object Replay {
   /** Match datetime.timedelta's microsecond rounding so legacy replay IDs survive. */
@@ -20,30 +17,9 @@ object Replay {
     base.plusNanos(offset.toLong * 1000)
   }
 
-  def producer(config: Settings): KafkaProducer[String, String] = {
-    val properties = new Properties()
-    properties.setProperty("bootstrap.servers", config.kafkaBootstrap)
-    properties.setProperty("key.serializer", "org.apache.kafka.common.serialization.StringSerializer")
-    properties.setProperty("value.serializer", "org.apache.kafka.common.serialization.StringSerializer")
-    properties.setProperty("acks", "all")
-    properties.setProperty("enable.idempotence", "true")
-    properties.setProperty("delivery.timeout.ms", "30000")
-    properties.setProperty("request.timeout.ms", "15000")
-    new KafkaProducer[String, String](properties)
-  }
+  def producer(config: Settings): KafkaProducer[String, String] = KafkaTransport.producer(config)
 
-  def ensureTopic(config: Settings, topic: String): Unit = {
-    val properties = new Properties()
-    properties.setProperty("bootstrap.servers", config.kafkaBootstrap)
-    properties.setProperty("request.timeout.ms", "15000")
-    val admin = AdminClient.create(properties)
-    try {
-      if (!admin.listTopics().names().get(30, TimeUnit.SECONDS).contains(topic)) {
-        try admin.createTopics(Seq(new NewTopic(topic, 3, 1.toShort)).asJava).all().get(30, TimeUnit.SECONDS)
-        catch { case error: java.util.concurrent.ExecutionException if error.getCause.isInstanceOf[TopicExistsException] => () }
-      }
-    } finally admin.close()
-  }
+  def ensureTopic(config: Settings, topic: String): Unit = KafkaTransport.ensureTopics(config, Seq(topic))
 
   def snapshotRecords(snapshot: String): (Array[Byte], Seq[ujson.Obj]) = {
     val bytes = Files.readAllBytes(Paths.get(snapshot))
@@ -92,7 +68,7 @@ object Replay {
         val remaining = scheduledNanos - (System.nanoTime() - started)
         if (remaining > 0) TimeUnit.NANOSECONDS.sleep(remaining)
         val event = Events.make(record, observedAt(baseTime, index, rate), mode = "replay", runId = Some(id))
-        kafka.send(new ProducerRecord[String, String](demo.kafkaTopic, record("id").str, event.render())).get(30, TimeUnit.SECONDS)
+        KafkaTransport.publish(kafka, demo.kafkaTopic, record("id").str, event.render())
       }
       kafka.flush()
       val result = ujson.Obj("mode" -> "replay", "topic" -> demo.kafkaTopic, "database" -> demo.mongoDatabase,

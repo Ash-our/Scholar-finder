@@ -46,14 +46,19 @@ inter.broker.listener.name=PLAINTEXT
 log.dirs=$scholarKafkaData
 num.partitions=3
 default.replication.factor=1
+auto.create.topics.enable=false
 offsets.topic.replication.factor=1
 transaction.state.log.replication.factor=1
 transaction.state.log.min.isr=1
 group.initial.rebalance.delay.ms=0
-log.retention.hours=24
+log.retention.hours=168
 "@ | Set-Content -LiteralPath $scholarConfig -Encoding ascii
     $scholarClasspath = Join-Path $scholarKafka 'libs\*'
-    if (-not (Test-Path -LiteralPath (Join-Path $scholarRuntime 'kafka-data\meta.properties'))) {
+    if (-not (Test-Path -LiteralPath (Join-Path $scholarKafkaData 'meta.properties') -PathType Leaf)) {
+        if ((Test-Path -LiteralPath $scholarKafkaData) -and
+            (Get-ChildItem -LiteralPath $scholarKafkaData -Force | Select-Object -First 1)) {
+            throw "Kafka data directory is populated but meta.properties is missing. Inspect $scholarKafkaData before restarting."
+        }
         $scholarClusterId = [Convert]::ToBase64String([guid]::NewGuid().ToByteArray()).TrimEnd('=').Replace('+','-').Replace('/','_')
         & $scholarJava -cp $scholarClasspath kafka.tools.StorageTool format -t $scholarClusterId -c $scholarConfig
         if ($LASTEXITCODE -ne 0) { throw 'Kafka storage format failed.' }
