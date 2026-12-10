@@ -185,4 +185,31 @@ class EnrichmentSuite extends munit.FunSuite {
     assertEquals(report("records")(0)("decisions")(0)("reason"), Str("cache_miss"))
     assertEquals(Domain.scholarship(ujson.read(Files.readString(input)))("countries"), Arr())
   }
+  test("PROLAW corrects the former Coverdell country marker on replay and keeps other schools separate") {
+    val root = java.nio.file.Paths.get("").toAbsolutePath
+    val source = record("Loyola University Chicago School of Law", Seq("US"), "Paul D. CoverdellFellowship")
+    source("id") = "iefa-3660"
+    val resolver = new LocationEnricher(root, allowNetwork = false)
+    val old = resolver.enrich(source, useRor = false)._1
+    assertEquals(arr(old, "placements").map(_("id").str), Seq("country-US"))
+    val corrected = resolver.enrich(Enrichment.curate(old, root))._1
+    assertEquals(corrected("countries"), Arr("IT"))
+    assertEquals(arr(corrected, "placements").map(_("id").str), Seq("country-IT"))
+    assertEquals(corrected("degrees"), Arr("master"))
+    assertEquals(corrected("funding"), Str("partial"))
+    assertEquals(resolver.enrich(Enrichment.curate(corrected, root))._1, corrected)
+    old("provider") = "Another campus"
+    assertEquals(Enrichment.curate(old, root), old)
+  }
+  test("a different PROLAW deadline does not disable independent country curation or overwrite the new date") {
+    val root = java.nio.file.Paths.get("").toAbsolutePath
+    val source = record("Rule of Law for Development Program (PROLAW)", Seq.empty, "Rule ofLaw Scholarship")
+    source("id") = "iefa-3659"
+    source("deadline_text") = "10 August 2028"
+    source("deadline") = "2028-08-10"
+    val corrected = Enrichment.curate(source, root)
+    assertEquals(corrected("countries"), Arr("IT"))
+    assertEquals(corrected("deadline_text"), Str("10 August 2028"))
+    assertEquals(corrected("deadline"), Str("2028-08-10"))
+  }
 }

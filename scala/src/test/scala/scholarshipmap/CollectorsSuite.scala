@@ -31,6 +31,45 @@ class CollectorsSuite extends munit.FunSuite {
     val priorQualification = Adapters.parseIefaDetail(fixture("iefa.html").replace("MPOWER MBA Scholarship", "Research award").replace("A scholarship for full-time MBA students.", "Applicants must hold a master's degree."), "https://www.iefa.org/scholarships/3726/MPOWER", now)
     assertEquals(priorQualification("degrees"), Arr())
   }
+  test("Finder detail fills a missing deadline and explicitly unrestricted field") {
+    val index = fixture("finder.html").replace("30 November 2026", "Unconfirmed")
+    val award = Adapters.parseFinderIndex(index, now).head
+    val detail = """<article class="detail-card"><dl>
+      <dt>Application deadline</dt><dd>15 January 2027 at noon</dd>
+      <dt>Deadline timezone</dt><dd>UK time</dd>
+      <dt>Fields of study</dt><dd>Any</dd></dl></article>"""
+    val result = Adapters.enrichFinderDetail(award, detail)
+    assertEquals(result("deadline"), Str("2027-01-15"))
+    assertEquals(result("deadline_text"), Str("15 January 2027 at noon · UK time"))
+    assertEquals(result("fields"), Arr("all"))
+    assertEquals(result("official_verified_at"), Null)
+    assertEquals(Adapters.enrichFinderDetail(award, detail.replace("15 January 2027 at noon", "15 January"))("deadline"), Null)
+    assertEquals(Adapters.enrichFinderDetail(award, detail.replace("15 January 2027 at noon", "15 January 2027 · 20 March 2027"))("deadline"), Null)
+    val iso = detail.replace("15 January 2027 at noon", "2027-01-15T12:30:00Z")
+    assertEquals(java.time.OffsetDateTime.parse(Adapters.enrichFinderDetail(award, iso)("deadline").str).toInstant,
+      Instant.parse("2027-01-15T12:30:00Z"))
+    assertEquals(Adapters.enrichFinderDetail(award, detail.replace("Any", "Not specified"))("fields"), Arr())
+  }
+  test("Finder keeps contradictory deadlines for review and ignores other cycles and document deadlines") {
+    val award = Adapters.parseFinderIndex(fixture("finder.html"), now).head
+    val detail = """<article class="detail-card"><dl><dt>Deadline</dt><dd>30 November 2026</dd>
+      <dt>Deadline</dt><dd>1 December 2026</dd></dl></article>"""
+    val conflict = Adapters.enrichFinderDetail(award, detail)
+    assertEquals(conflict("deadline"), Null)
+    assertEquals(conflict("deadline_confidence"), Str("unknown"))
+    assert(conflict("deadline_text").str.contains("30 November") && conflict("deadline_text").str.contains("1 December"))
+    val clockConflict = detail.replace("30 November 2026</dd>", "30 November 2026 at noon</dd>")
+      .replace("1 December 2026</dd>", "30 November 2026 at 15:00</dd>")
+    assertEquals(Adapters.enrichFinderDetail(award, clockConflict)("deadline_confidence"), Str("unknown"))
+    val otherCycle = detail.replace("<dl>", "<dl><dt>Application cycle</dt><dd>2028 intake</dd>")
+    assertEquals(Adapters.enrichFinderDetail(award, otherCycle), award)
+    val index = fixture("finder.html").replace("30 November 2026", "Unconfirmed")
+      .replace("</dl>", "<dt>Fields of study</dt><dd>Engineering</dd></dl>")
+    val incomplete = Adapters.parseFinderIndex(index, now).head
+    val documentOnly = Adapters.enrichFinderDetail(incomplete, "<dl><dt>Document deadline</dt><dd>1 May 2027</dd></dl>")
+    assertEquals(documentOnly("deadline"), Null)
+    assertEquals(documentOnly("fields"), Arr("engineering"))
+  }
   test("normalization preserves estimated, absent year, explicit GPA scales and postdoctoral distinctions") {
     assertEquals(Normalize.parseDeadline("Usually October (estimated)"), (None, "estimated"))
     assertEquals(Normalize.parseDeadline("July 31"), (None, "recurring"))
