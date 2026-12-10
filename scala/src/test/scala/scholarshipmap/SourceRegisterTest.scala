@@ -3,12 +3,20 @@ package scholarshipmap
 import munit.FunSuite
 
 class SourceRegisterTest extends FunSuite {
-  test("all six live adapters and eight advisory references preserve metadata") {
-    assertEquals(SourceRegister.sources.size, 14)
-    assertEquals(SourceRegister.sources.filter(_("adapter").bool).map(_("id").str).toSet,
-      Set("scholars4dev", "official", "finder", "iefa", "scholarpal", "amideast"))
-    assertEquals(SourceRegister.sources.map(_("id").str).distinct.size, 14)
-    assert(SourceRegister.sources.forall(s => s("url").str.startsWith("https://") && s("name").str.nonEmpty))
+  test("every registered source runs by default with a positive limit and an allowed host") {
+    val ids = SourceRegister.sources.map(_("id").str)
+    assertEquals(ids.distinct.size, 14)
+    assertEquals(ids.size, ids.distinct.size)
+    assertEquals(ids.toSet, collectors.Adapters.defaultSources.toSet)
+    assertEquals(ids.toSet, collectors.Adapters.limits.keySet)
+    SourceRegister.sources.foreach { source =>
+      val id = source("id").str
+      val url = java.net.URI.create(source("url").str)
+      assert(source("adapter").bool && source("name").str.nonEmpty)
+      assert(collectors.Adapters.limits(id) > 0)
+      assertEquals(url.getScheme, "https")
+      assert(collectors.Adapters.hosts(id, Settings().root).contains(url.getHost))
+    }
   }
   test("ISO metadata preserves all countries and established country names") {
     val countries = SourceRegister.countries.arr
