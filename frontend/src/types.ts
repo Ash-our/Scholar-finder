@@ -155,6 +155,7 @@ export interface Metadata {
   fields: string[];
   degrees: Degree[];
   mode?: "live" | "replay";
+  local_stop_available?: boolean;
 }
 export interface SourceRun {
   status: "ok" | "partial" | "error" | "running";

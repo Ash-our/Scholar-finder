@@ -6,7 +6,9 @@ The Pages build serves a saved catalogue and a ZIP of the project source from th
 
 Open **حمّل وشغّل محليًا** and download the Windows launcher. Open it and confirm setup. It downloads verified portable dependencies for the current user, starts the services on loopback, then opens the local application in the default browser. The first setup requires internet access. The launcher is unsigned, so Windows may block it on some machines. The download page also has the source ZIP and manual setup for Windows and Docker Compose.
 
-The launcher uses `%LOCALAPPDATA%\ScholarFinder` by default. If there is too little space for a new setup, it asks the visitor to choose a local folder on a drive with at least 4 GiB available. Fresh MongoDB installs keep the server and license files. Each release has its own checkout, so previously collected data stays in the release that wrote it. To stop a running release, open PowerShell in that release's `scholar-finder` directory and run `.\scripts\Stop-Project.ps1`.
+The launcher uses `%LOCALAPPDATA%\ScholarFinder` by default. If there is too little space for a new setup, it asks the visitor to choose a local folder on a drive with at least 4 GiB available. Fresh MongoDB installs keep the server and license files. Each release has its own checkout, so previously collected data stays in the release that wrote it.
+
+To stop the running Windows app, click **إيقاف** in the local site's header and confirm. The collected data and checkpoints stay on disk. For a release installed before this button was added, open PowerShell in that release's `scholar-finder` directory and run `.\scripts\Stop-Project.ps1` before starting the new launcher.
 
 ## Deploy the site
 

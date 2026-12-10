@@ -30,6 +30,7 @@ import { Insights } from "./components/Insights";
 import { SourceActivity } from "./components/SourceActivity";
 import { LiveActivity } from "./components/LiveActivity";
 import { LocalSetup } from "./components/LocalSetup";
+import { LocalStopButton } from "./components/LocalStopButton";
 
 const ScholarshipMap = lazy(() => import("./components/ScholarshipMap"));
 const mainTabs = [
@@ -76,6 +77,7 @@ export default function App() {
     isSavedCatalogue ? null : readProfile(),
   );
   const [metadata, setMetadata] = useState<Metadata | null>(null);
+  const [localStopped, setLocalStopped] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -91,13 +93,13 @@ export default function App() {
     profile,
     page,
     refresh,
-    browsing,
+    browsing && !localStopped,
   );
   const countryOverview = useCountryOverview(
     currentFilters,
     profile,
     isSavedCatalogue ? refresh : 0,
-    browsing,
+    browsing && !localStopped,
   );
   useEffect(() => {
     const updateTab = () => {
@@ -178,6 +180,23 @@ export default function App() {
         currentFilters[key as keyof Filters] !==
         (tab === "saved" && key === "status" ? "all" : value),
     );
+  const canStopLocal =
+    metadata?.local_stop_available === true &&
+    window.top === window.self &&
+    ["127.0.0.1", "localhost", "[::1]"].includes(window.location.hostname);
+  if (localStopped) {
+    return (
+      <main className="local-stopped" dir="rtl">
+        <h1>تم إيقاف النسخة المحلية</h1>
+        <a
+          className="button primary"
+          href="https://scholar-finder.pages.dev/#saved"
+        >
+          افتح الفهرس المحفوظ
+        </a>
+      </main>
+    );
+  }
   return (
     <div
       className={`app-shell ${browsing ? "is-exploring" : ""}`}
@@ -230,13 +249,19 @@ export default function App() {
             </a>
           </div>
         ) : (
-          <button
-            className="button outline profile-button"
-            onClick={() => setProfileOpen(true)}
-          >
-            <SlidersHorizontal size={20} />
-            {profile ? "تعديل معلوماتي" : "خصص فرصك"}
-          </button>
+          <div className="local-header-actions">
+            <button
+              className="button outline profile-button"
+              aria-label={profile ? "تعديل معلوماتي" : "خصص فرصك"}
+              onClick={() => setProfileOpen(true)}
+            >
+              <SlidersHorizontal size={20} />
+              {profile ? "تعديل معلوماتي" : "خصص فرصك"}
+            </button>
+            {canStopLocal && (
+              <LocalStopButton onStopped={() => setLocalStopped(true)} />
+            )}
+          </div>
         )}
       </header>
       {metadata?.mode === "replay" && (

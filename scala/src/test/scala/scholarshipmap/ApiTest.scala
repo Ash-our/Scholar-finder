@@ -1,6 +1,7 @@
 package scholarshipmap
 
-import java.net.URI
+import java.io.{BufferedReader, InputStreamReader}
+import java.net.{Socket, URI}
 import java.net.http.{HttpClient, HttpRequest, HttpResponse}
 import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.{Files, Path, Paths}
@@ -142,6 +143,7 @@ class ApiTest extends FunSuite {
       val metadata = call(server, "/api/meta").value
       assertEquals(metadata("mode").str, "replay")
       assertEquals(metadata("countries").arr.size, 249)
+      assertEquals(metadata("local_stop_available"), ujson.Bool(false))
       assertEquals(call(server, "/api/scholarships/award-a-2027").value("application_state").str, "open")
       val sources = call(server, "/api/sources").value
       assertEquals(sources("sources").arr.size, 14)
@@ -175,6 +177,33 @@ class ApiTest extends FunSuite {
       Seq("", "%21", "AAAA", "bm90LWEtdGltZTppZA", "a" * 1025).foreach { cursor =>
         assertEquals(call(server, s"/api/stream/activity?cursor=$cursor").status, 422)
       }
+    }
+  }
+  test("local stop rejects cross-site requests and does not enable CORS") {
+    withServer(new ReadRepository(Seq.empty)) { (server, _) =>
+      val path = "/api/local/stop"
+      val origin = s"http://127.0.0.1:${server.port}"
+      val headers = Seq("Origin" -> origin, "X-ScholarFinder-Action" -> "stop")
+      assertEquals(call(server, path).status, 405)
+      val preflight = call(server, path, method = "OPTIONS", headers = Seq("Origin" -> "https://allowed.test"))
+      assertEquals(preflight.status, 405)
+      assert(!preflight.raw.headers().firstValue("Access-Control-Allow-Origin").isPresent)
+      assertEquals(call(server, path, method = "POST", headers = headers.drop(1)).status, 403)
+      assertEquals(call(server, path, method = "POST", headers = headers.take(1)).status, 403)
+      val unrelated = call(server, path, method = "POST", headers = headers.drop(1) :+ ("Origin" -> "https://allowed.test"))
+      assertEquals(unrelated.status, 403)
+      assert(!unrelated.raw.headers().firstValue("Access-Control-Allow-Origin").isPresent)
+      assertEquals(call(server, path, method = "POST", headers = headers).status, 404)
+
+      val socket = new Socket("127.0.0.1", server.port)
+      try {
+        socket.setSoTimeout(5000)
+        val wrongHost = s"unrelated.test:${server.port}"
+        val raw = s"POST $path HTTP/1.1\r\nHost: $wrongHost\r\nOrigin: http://$wrongHost\r\nX-ScholarFinder-Action: stop\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        socket.getOutputStream.write(raw.getBytes(UTF_8))
+        val reader = new BufferedReader(new InputStreamReader(socket.getInputStream, UTF_8))
+        assert(reader.readLine().startsWith("HTTP/1.1 403"))
+      } finally socket.close()
     }
   }
   test("SQL insights apply current filters and profile over the exact materialized run") {

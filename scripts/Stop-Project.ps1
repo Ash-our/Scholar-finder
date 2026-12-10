@@ -1,16 +1,23 @@
+param([switch]$LocalOnly)
 $ErrorActionPreference = 'Stop'
 $scholarRoot = Split-Path -Parent $PSScriptRoot
 $scholarPrefix = $scholarRoot.TrimEnd('\') + '\'
-if(Test-Path -LiteralPath (Join-Path $scholarRoot '.runtime\public-preview.json')){& (Join-Path $PSScriptRoot 'Stop-PublicPreview.ps1')}
+if(-not $LocalOnly -and (Test-Path -LiteralPath (Join-Path $scholarRoot '.runtime\public-preview.json'))){& (Join-Path $PSScriptRoot 'Stop-PublicPreview.ps1')}
 function Stop-ScholarTree([int]$ScholarProcessId) {
+    # An API-started stop script is itself a child of the project API.
+    if ($ScholarProcessId -eq $PID) { return }
     $scholarChildren = Get-CimInstance Win32_Process -Filter "ParentProcessId=$ScholarProcessId" -ErrorAction SilentlyContinue
     foreach ($scholarChild in $scholarChildren) {
         # The managed root is validated before stopping its descendants.
         Stop-ScholarTree $scholarChild.ProcessId
     }
-    Stop-Process -Id $ScholarProcessId -ErrorAction SilentlyContinue
+    $scholarTarget = Get-Process -Id $ScholarProcessId -ErrorAction SilentlyContinue
+    if ($scholarTarget) {
+        Stop-Process -InputObject $scholarTarget -ErrorAction Stop
+        if (-not $scholarTarget.WaitForExit(5000)) { throw "Project process $ScholarProcessId did not stop." }
+    }
 }
-foreach ($scholarPidFile in @('.runtime\app-processes.json','.runtime\services.json')) {
+$scholarOwnedProcesses = foreach ($scholarPidFile in @('.runtime\app-processes.json','.runtime\services.json')) {
     $scholarPidPath = Join-Path $scholarRoot $scholarPidFile
     if (-not (Test-Path -LiteralPath $scholarPidPath)) { continue }
     $scholarEntries = Get-Content -LiteralPath $scholarPidPath -Raw | ConvertFrom-Json -AsHashtable
@@ -18,13 +25,25 @@ foreach ($scholarPidFile in @('.runtime\app-processes.json','.runtime\services.j
         $scholarProcessId = [int]$scholarEntry.Value
         $scholarProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$scholarProcessId" -ErrorAction SilentlyContinue
         if (-not $scholarProcess) { continue }
-        # PID reuse must not stop another application. The process must still
-        # identify this checkout or this checkout's portable service data.
-        if (($scholarProcess.CommandLine -and $scholarProcess.CommandLine.Contains($scholarPrefix, [StringComparison]::OrdinalIgnoreCase)) -or
-            ($scholarProcess.ExecutablePath -and $scholarProcess.ExecutablePath.StartsWith($scholarPrefix, [StringComparison]::OrdinalIgnoreCase))) {
-            Stop-ScholarTree $scholarProcessId
-            Write-Output ('Stopped project process: ' + $scholarEntry.Key)
+        # A reused process ID is insufficient. Require the expected executable
+        # and an exact argument referring to the managed files in this checkout.
+        $scholarMatch = switch ($scholarEntry.Key) {
+            { $_ -in 'api', 'streaming', 'collectors', 'batch' } { 'java.exe', ('@' + (Join-Path $scholarPrefix ".runtime\scala-$_.args")) }
+            'kafka' { 'java.exe', (Join-Path $scholarPrefix '.runtime\kafka.properties') }
+            'mongo' { 'mongod.exe', (Join-Path $scholarPrefix '.runtime\mongo-data') }
+        }
+        if ($scholarMatch -and $scholarProcess.ExecutablePath -and $scholarProcess.CommandLine -and
+            [IO.Path]::GetFileName($scholarProcess.ExecutablePath) -eq $scholarMatch[0] -and
+            $scholarProcess.CommandLine -match ('(?:^|[\s"])' + [regex]::Escape($scholarMatch[1]) + '(?=$|[\s"])')) {
+            [pscustomobject]@{ Name = $scholarEntry.Key; Id = $scholarProcessId }
         }
     }
+}
+if ($LocalOnly -and -not ($scholarOwnedProcesses | Where-Object Name -eq 'api')) {
+    throw 'The managed local API could not be identified.'
+}
+foreach ($scholarOwned in ($scholarOwnedProcesses | Sort-Object { $_.Name -eq 'api' })) {
+    Stop-ScholarTree $scholarOwned.Id
+    Write-Output ('Stopped project process: ' + $scholarOwned.Name)
 }
 Write-Output 'Stored data and checkpoints were retained.'
