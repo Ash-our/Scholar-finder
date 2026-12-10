@@ -1,5 +1,5 @@
 :root {
-  font-family: "IBM Plex Sans Arabic", sans-serif;
+  font-family: "Tajawal", sans-serif;
   color: #292438;
   background: #fff;
   font-synthesis: none;
@@ -20,8 +20,15 @@ body {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
+}
+code,
+kbd,
+pre,
+samp {
+  font-family: inherit;
 }
 button,
 a,
@@ -592,8 +599,12 @@ p {
   line-height: 34px !important;
   color: #36333c !important;
 }
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out,
+.leaflet-oldie .leaflet-popup-content-wrapper {
+  font-family: inherit;
+}
 .leaflet-control-attribution {
-  font-family: Arial, sans-serif;
   font-size: 10px !important;
   max-width: 95%;
   opacity: 0.92;
@@ -663,7 +674,8 @@ p {
   gap: 6px;
   box-shadow: 0 2px 7px #46316438;
   border: 2px solid white;
-  font: 600 14px sans-serif;
+  font-size: 14px;
+  font-weight: 600;
   min-width: 54px;
   white-space: nowrap;
 }
@@ -698,7 +710,6 @@ p {
   outline-offset: 3px;
 }
 .map-popup {
-  font-family: "IBM Plex Sans Arabic", sans-serif;
   min-width: 180px;
   color: #40344d;
   text-align: right;

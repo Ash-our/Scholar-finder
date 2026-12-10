@@ -13,7 +13,7 @@
     "test:pages": "node --test scripts/checks/pages-catalogue.mjs"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-sans-arabic": "^5.2.0",
+    "@fontsource/tajawal": "5.2.7",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^2.0.0",
     "lucide-react": "^0.468.0",
