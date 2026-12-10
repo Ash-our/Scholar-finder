@@ -23,8 +23,8 @@ object Adapters {
   val scholars4devBase = "https://www.scholars4dev.com"
   val amideastBase = "https://www.amideast.org"
   val sgfp = amideastBase + "/west-bank/find-a-scholarship/graduate-study/sousou-graduate-fellows-program-sgfp"
-  val defaultSources = Seq("amideast", "scholars4dev", "finder", "official", "scholarpal", "iefa")
-  val limits: Map[String, Int] = Map("finder" -> 400, "iefa" -> 80, "scholarpal" -> 150, "official" -> 30, "scholars4dev" -> 20, "amideast" -> 10)
+  val defaultSources = Seq("amideast", "scholars4dev", "finder", "official", "scholarpal", "iefa") ++ AwardPages.pages.map(_.id)
+  val limits: Map[String, Int] = Map("finder" -> 400, "iefa" -> 80, "scholarpal" -> 150, "official" -> 30, "scholars4dev" -> 20, "amideast" -> 10) ++ AwardPages.pages.map(_.id -> 1)
   def programmes(root: Path): Seq[Obj] = ujson.read(Files.readString(root.resolve("data/official-programmes.json"))).arr.toSeq.map(_.obj).map(Obj.from(_))
   def hosts(source: String, root: Path): Seq[String] = source match {
     case "finder" => Seq("scholarship-finder.fly.dev")
@@ -33,6 +33,7 @@ object Adapters {
     case "scholars4dev" => Seq("www.scholars4dev.com", "scholars4dev.com")
     case "amideast" => Seq("www.amideast.org")
     case "official" => programmes(root).map(p => URI.create(str(p, "source_url")).getHost).distinct
+    case id if AwardPages.byId.contains(id) => Seq(URI.create(AwardPages.byId(id).url).getHost)
     case _ => throw new IllegalArgumentException(s"Unknown source: $source")
   }
   private def soup(html: String): Document = Jsoup.parse(html)
@@ -310,6 +311,9 @@ object Adapters {
           if (verified("official_verified_at") == Null) onError(str(record, "source_url"), new IllegalArgumentException("Current official call no longer matches the reviewed evidence"))
           verified
         } }
+      case id if AwardPages.byId.contains(id) =>
+        val page = AwardPages.byId(id)
+        attempt(page.url, onError)(AwardPages.parse(page, client.get(page.url), fetchedAt)).toSeq
       case _ => throw new IllegalArgumentException(s"Unknown source: $source")
     }
   }
