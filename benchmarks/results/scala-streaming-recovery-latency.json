@@ -1,0 +1,288 @@
+{
+  "status": "passed",
+  "mode": "explicit_scala_replay_integration_scenario",
+  "run_id": "b1772725ce4f",
+  "database": "scholarshipmap_b1772725ce4f_scala_test_demo",
+  "topic": "scholarships.scala.scenario.b1772725ce4f.demo",
+  "spark_version": "4.0.3",
+  "producer_to_storage_seconds": 9.2822075,
+  "observation_to_confirmed_storage": {
+    "sample_count": 30,
+    "median_seconds": 4.4134046,
+    "p95_seconds": 4.9658965,
+    "p95_method": "nearest rank",
+    "poll_interval_ms": 25,
+    "measurement": "Elapsed time from event observation to first MongoDB read confirming an applied audit after catalogue writes",
+    "samples": [
+      {
+        "event_id": "9efedcd0d6fde07362bb7e3c64aeacaff478905afe8155d73d62c78263a98701",
+        "observed_at": "2026-12-10T12:10:07.134247900Z",
+        "confirmed_at": "2026-12-10T12:10:11.408853600Z",
+        "seconds": 4.2742746
+      },
+      {
+        "event_id": "1b6235dbdc734e34731f5007747bb71a6e77c65158ab0fb07c1af49b09f3f586",
+        "observed_at": "2026-12-10T12:10:07.138246400Z",
+        "confirmed_at": "2026-12-10T12:10:10.804316600Z",
+        "seconds": 3.6656407
+      },
+      {
+        "event_id": "8f8f5e293e205f6cc031a8e8e4b137347561f9799317da567c335ac4ef0698e9",
+        "observed_at": "2026-12-10T12:10:07.141252500Z",
+        "confirmed_at": "2026-12-10T12:10:10.804316600Z",
+        "seconds": 3.6626657
+      },
+      {
+        "event_id": "0c1d380462e197c3a3dfab231b09a237e654523377a33104220b639ae205beae",
+        "observed_at": "2026-12-10T12:10:07.144252900Z",
+        "confirmed_at": "2026-12-10T12:10:10.834825300Z",
+        "seconds": 3.6906386
+      },
+      {
+        "event_id": "a1bf8f21ec670ee837e7fc8545e34612e6769ebd7dbf1cf78d597f213886f056",
+        "observed_at": "2026-12-10T12:10:07.147252600Z",
+        "confirmed_at": "2026-12-10T12:10:11.408853600Z",
+        "seconds": 4.2615271
+      },
+      {
+        "event_id": "75060bbf4db23bee05aa823bb970c7e725e80f48f0203fe54c733d4acf6b2063",
+        "observed_at": "2026-12-10T12:10:07.150252800Z",
+        "confirmed_at": "2026-12-10T12:10:11.408853600Z",
+        "seconds": 4.2585887
+      },
+      {
+        "event_id": "e603ed0a6216d247316ee1183801a12d5c0b22a7e00d45e395ccfb05c8f35c16",
+        "observed_at": "2026-12-10T12:10:07.153256200Z",
+        "confirmed_at": "2026-12-10T12:10:10.834825300Z",
+        "seconds": 3.6819039
+      },
+      {
+        "event_id": "ee3622175d2e40391d5f9c01e5b2c74557e29592ddb29cc1d05f35f8a910e781",
+        "observed_at": "2026-12-10T12:10:07.155755700Z",
+        "confirmed_at": "2026-12-10T12:10:10.834825300Z",
+        "seconds": 3.6790689
+      },
+      {
+        "event_id": "1bf17568ad938157be9d9e65c83d84a288ec4f744b311ea21d55a789c99185b8",
+        "observed_at": "2026-12-10T12:10:07.158756500Z",
+        "confirmed_at": "2026-12-10T12:10:10.866895700Z",
+        "seconds": 3.7081616
+      },
+      {
+        "event_id": "0a200d7245234863f6a26c5bcd91eece114a4d5fc2af260c51a00d3aece82116",
+        "observed_at": "2026-12-10T12:10:07.161755600Z",
+        "confirmed_at": "2026-12-10T12:10:10.866895700Z",
+        "seconds": 3.7050667
+      },
+      {
+        "event_id": "897b69cb87d489fd3eea50ba1434fab1c9b114ad9218510c8e23ada776196623",
+        "observed_at": "2026-12-10T12:10:11.409853400Z",
+        "confirmed_at": "2026-12-10T12:10:15.820157900Z",
+        "seconds": 4.4104103
+      },
+      {
+        "event_id": "e35fbe10ac2c5086639436c5495594fa3033d2a25bf2628ef1c27ce413e69b33",
+        "observed_at": "2026-12-10T12:10:11.413352800Z",
+        "confirmed_at": "2026-12-10T12:10:15.820157900Z",
+        "seconds": 4.4071673
+      },
+      {
+        "event_id": "278a5ae6884a4ce4e185a5f21bad0fd3f2016794fb9841e1b254fa7174c96d23",
+        "observed_at": "2026-12-10T12:10:11.415855300Z",
+        "confirmed_at": "2026-12-10T12:10:15.820157900Z",
+        "seconds": 4.4042295
+      },
+      {
+        "event_id": "78a92ce8e451b9626a9e42603b81eb5cd6eb16dabc41ea9d3d3ae8fe491549d2",
+        "observed_at": "2026-12-10T12:10:11.418857200Z",
+        "confirmed_at": "2026-12-10T12:10:15.820157900Z",
+        "seconds": 4.4016161
+      },
+      {
+        "event_id": "095e7cbdfacbe43bb37006b14f73de4095a3f6af3185a65c5d943cd8ea57e9ff",
+        "observed_at": "2026-12-10T12:10:11.422355200Z",
+        "confirmed_at": "2026-12-10T12:10:16.361067700Z",
+        "seconds": 4.9387503
+      },
+      {
+        "event_id": "ace622079df1384d224cfac2c2b16e5d5426fa2df545f5c434bcace8466be0a9",
+        "observed_at": "2026-12-10T12:10:11.426855700Z",
+        "confirmed_at": "2026-12-10T12:10:16.361067700Z",
+        "seconds": 4.9342619
+      },
+      {
+        "event_id": "1488c4c29d2952dfe9913365f53b699a0c08a7ac15575bdf2201d673fecce38e",
+        "observed_at": "2026-12-10T12:10:11.431375400Z",
+        "confirmed_at": "2026-12-10T12:10:15.820157900Z",
+        "seconds": 4.3889007
+      },
+      {
+        "event_id": "99cacd07a05338f9fd8350e35dc70a2a3edf84f54fc323f54ff1ef9e072baeb7",
+        "observed_at": "2026-12-10T12:10:11.435874800Z",
+        "confirmed_at": "2026-12-10T12:10:16.361067700Z",
+        "seconds": 4.9250638
+      },
+      {
+        "event_id": "2921000565c88207785e7358e2730581f89da106c82978329a20a428362015bd",
+        "observed_at": "2026-12-10T12:10:11.438886100Z",
+        "confirmed_at": "2026-12-10T12:10:15.858681Z",
+        "seconds": 4.4195871
+      },
+      {
+        "event_id": "b67943a95c1805027173102884e0f757fac1450a32d644a4a0ca7becfc966350",
+        "observed_at": "2026-12-10T12:10:11.442386800Z",
+        "confirmed_at": "2026-12-10T12:10:15.858681Z",
+        "seconds": 4.4163989
+      },
+      {
+        "event_id": "6e35fad5cd2ff506f4b8e845983dae2446c6b552f39a041fee125bd2e8554291",
+        "observed_at": "2026-12-10T12:10:16.362067400Z",
+        "confirmed_at": "2026-12-10T12:10:20.788148Z",
+        "seconds": 4.4261862
+      },
+      {
+        "event_id": "fe2e8be993a7c040fae6ac69bdb0053abee37699d43155843784b4a5c1b128a4",
+        "observed_at": "2026-12-10T12:10:16.365067600Z",
+        "confirmed_at": "2026-12-10T12:10:20.788148Z",
+        "seconds": 4.4233631
+      },
+      {
+        "event_id": "53fbe1f592a5dfb18dc31ff551dc559f20e6efc400f12be838f6ecbd77070cdb",
+        "observed_at": "2026-12-10T12:10:16.370072800Z",
+        "confirmed_at": "2026-12-10T12:10:21.346522200Z",
+        "seconds": 4.9764327
+      },
+      {
+        "event_id": "d54663996c5f5d3506130765a03fd0756ee6b59f19481b1dae7bf15a76f509c9",
+        "observed_at": "2026-12-10T12:10:16.372575800Z",
+        "confirmed_at": "2026-12-10T12:10:20.819166700Z",
+        "seconds": 4.4466149
+      },
+      {
+        "event_id": "3c35ca4586881d7db5061fa31724f7daabbffe263bc437efeadf3216a813f3c6",
+        "observed_at": "2026-12-10T12:10:16.375076800Z",
+        "confirmed_at": "2026-12-10T12:10:20.819166700Z",
+        "seconds": 4.4441839
+      },
+      {
+        "event_id": "b04dfb588345ccd8d07f7537c46dc6665253f2e5b201c6bf840ca3256ee31a61",
+        "observed_at": "2026-12-10T12:10:16.377575100Z",
+        "confirmed_at": "2026-12-10T12:10:20.819166700Z",
+        "seconds": 4.4417662
+      },
+      {
+        "event_id": "44575cda0e545b8e1e6fa52b2514a009ee7e0963cb3eadee33544af3d19f5cb9",
+        "observed_at": "2026-12-10T12:10:16.380575400Z",
+        "confirmed_at": "2026-12-10T12:10:21.346522200Z",
+        "seconds": 4.9658965
+      },
+      {
+        "event_id": "87b4d4343c45868492f44ac06f178f9f5f5b60aa0f8dc8b4ef480bfd4a0040f4",
+        "observed_at": "2026-12-10T12:10:16.383575400Z",
+        "confirmed_at": "2026-12-10T12:10:21.346522200Z",
+        "seconds": 4.9629156
+      },
+      {
+        "event_id": "ff0190e52745914bf0404d753524455ab02125ba92ecceb76292dbc2870b921c",
+        "observed_at": "2026-12-10T12:10:16.386077300Z",
+        "confirmed_at": "2026-12-10T12:10:20.819166700Z",
+        "seconds": 4.4327238
+      },
+      {
+        "event_id": "f059de2a383ae9df3eff178ab2d427e7ed9b9475d73e37ac591691579dfa5146",
+        "observed_at": "2026-12-10T12:10:16.389585100Z",
+        "confirmed_at": "2026-12-10T12:10:20.819166700Z",
+        "seconds": 4.4298288
+      }
+    ]
+  },
+  "restart": {
+    "checkpoint": ".runtime/scenarios/scala-b1772725ce4f/checkpoints/scala/demo",
+    "previous_spark_app_id": "local-1796904577869",
+    "resumed_spark_app_id": "local-1796904588589",
+    "queries": {
+      "scholarship_catalogue": {
+        "query_id": "d7d8be00-ac4f-4aa7-9a47-a5ba95e8e103",
+        "previous_run_id": "961bed68-5625-4d52-a2e1-58729c07c85e",
+        "resumed_run_id": "7be8e135-70a1-4f84-9a82-6864b6f28933",
+        "previous_end_offsets": {
+          "scholarships.scala.scenario.b1772725ce4f.demo": {
+            "0": 0,
+            "1": 1,
+            "2": 3
+          }
+        },
+        "resumed_start_offsets": {
+          "scholarships.scala.scenario.b1772725ce4f.demo": {
+            "0": 0,
+            "1": 1,
+            "2": 3
+          }
+        },
+        "resumed_end_offsets": {
+          "scholarships.scala.scenario.b1772725ce4f.demo": {
+            "0": 0,
+            "1": 1,
+            "2": 4
+          }
+        }
+      },
+      "source_observation_windows": {
+        "query_id": "c98040ae-f1fb-462b-a9d3-3488902a57c6",
+        "previous_run_id": "6ff64194-9f5b-42f2-a6fa-981c8c69fd38",
+        "resumed_run_id": "8a4280bd-a09f-41a8-9642-61864628f5c5",
+        "previous_end_offsets": {
+          "scholarships.scala.scenario.b1772725ce4f.demo": {
+            "0": 0,
+            "1": 1,
+            "2": 3
+          }
+        },
+        "resumed_start_offsets": {
+          "scholarships.scala.scenario.b1772725ce4f.demo": {
+            "0": 0,
+            "1": 1,
+            "2": 3
+          }
+        },
+        "resumed_end_offsets": {
+          "scholarships.scala.scenario.b1772725ce4f.demo": {
+            "0": 0,
+            "1": 1,
+            "2": 4
+          }
+        }
+      }
+    },
+    "new_audit_id": "1b58380af589fbd1eaf338a8b97261bdc20d9829cbd6b0c689afa86a050fe647",
+    "unique_audits_before": 1,
+    "unique_audits_after": 2,
+    "window_start": "2026-12-10T12:05:00.000Z",
+    "window_count_before": 2,
+    "window_count_after": 3
+  },
+  "catalogue_records": 2,
+  "streamed_unique_events_before_snapshot": 4,
+  "invalid_records": 2,
+  "rows_dropped_by_watermark": 1,
+  "snapshot_run_id": "b31a051ec2824e6b99293cf889328594",
+  "checks": [
+    "real Kafka input",
+    "duplicate idempotency",
+    "invalid JSON and schema quarantine",
+    "update ordering",
+    "immutable added_at",
+    "late catalogue preservation",
+    "late metric exclusion",
+    "real Mongo sink",
+    "Spark SQL Mongo read",
+    "immutable personalized source snapshot",
+    "deterministic replay retry",
+    "replay run hash/rate verification",
+    "runtime heartbeat",
+    "Kafka offsets and query identity restored after Spark restart",
+    "window count preserved after Spark restart",
+    "observation-to-confirmed-storage latency measured for 30 events"
+  ],
+  "completed_at": "2026-12-10T12:10:21.651725600Z"
+}
