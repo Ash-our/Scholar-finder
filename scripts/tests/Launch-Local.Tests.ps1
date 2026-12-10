@@ -21,6 +21,7 @@ function Get-NetTCPConnection([string]$State) {
 }
 
 function Get-CimInstance([string]$ClassName, [string]$Filter) {
+    if ($Filter -eq "Name='java.exe'") { return }
     $process = @{
         'ProcessId=40021' = @('mongodb-test\bin\mongod.exe', 'mongo-data')
         'ProcessId=40022' = @('jdk-test\bin\java.exe', 'kafka.properties')
@@ -81,6 +82,23 @@ $fixture.Site = $true
     }
     if ($fixture.Setup -ne 0) { throw 'The launcher ran setup despite a port conflict.' }
 
+    $fixtureKafka = Join-Path $fixtureRuntime 'kafka-data'
+    $fixturePartitions = @{
+        'scholarships.launcher.raw.demo-0' = @{ '00000000000000000000.log' = ''; '00000000000000000000.index' = 'index' }
+        'scholarships.launcher.raw.demo-1' = @{ '00000000000000000000.log' = 'event' }
+        'scholarships.launcher.raw-0' = @{ '00000000000000000000.log' = ''; 'partition.metadata' = 'metadata' }
+        'scholarships.launcher.raw-1' = @{ '00000000000000000050.log' = '' }
+        'unrelated-topic-0' = @{ '00000000000000000000.log' = '' }
+    }
+    foreach ($partition in $fixturePartitions.GetEnumerator()) {
+        $partitionPath = Join-Path $fixtureKafka $partition.Key
+        New-Item -ItemType Directory -Path $partitionPath -Force | Out-Null
+        foreach ($partitionFile in $partition.Value.GetEnumerator()) {
+            [IO.File]::WriteAllText((Join-Path $partitionPath $partitionFile.Key), $partitionFile.Value)
+        }
+    }
+    [IO.File]::WriteAllText((Join-Path $fixtureKafka 'meta.properties'), 'fixture')
+
     $fixture.ForeignPort = $false
     try {
         & $launcher -NoBrowser
@@ -89,10 +107,27 @@ $fixture.Site = $true
         if ($_.Exception.Message -ne 'Example interrupted import.') { throw }
     }
     if ($fixture.Site) { throw 'The site started with only part of its initial catalogue.' }
+    $fixtureSafePartition = 'scholarships.launcher.raw.demo-0'
+    $fixtureArchive = @(Get-ChildItem -LiteralPath $fixtureRuntime -Directory -Filter 'kafka-empty-partitions-*')
+    if ($fixtureArchive.Count -ne 1 -or
+        -not (Test-Path -LiteralPath (Join-Path $fixtureArchive[0].FullName "$fixtureSafePartition\00000000000000000000.index"))) {
+        throw 'The empty Kafka partition without metadata was not preserved in the archive.'
+    }
+    foreach ($partition in $fixturePartitions.Keys) {
+        if ((Test-Path -LiteralPath (Join-Path $fixtureKafka $partition)) -eq ($partition -eq $fixtureSafePartition)) {
+            throw "Unexpected Kafka recovery behavior for partition $partition."
+        }
+    }
+
+    # An owned broker is now running. Never move its logs during a warm launcher run.
+    $partitionPath = Join-Path $fixtureKafka $fixtureSafePartition
+    New-Item -ItemType Directory -Path $partitionPath | Out-Null
+    [IO.File]::WriteAllText((Join-Path $partitionPath '00000000000000000000.log'), '')
     & $launcher -NoBrowser
     & $launcher -NoBrowser
     if ($fixture.Setup -ne 1 -or $fixture.ImportAttempts -ne 2) { throw 'The launcher did not retry its initial import exactly once with setup cached.' }
-    'Launcher rejects unrelated listeners, retries a partial import, and reuses setup and data on restart.'
+    if (-not (Test-Path -LiteralPath $partitionPath)) { throw 'The launcher moved an active broker partition.' }
+    'Launcher avoids unrelated listeners and data, recovers a never-written partition, retries a partial import, and reuses setup on restart.'
 } finally {
     $fullFixturePath = [IO.Path]::GetFullPath($fixturePath)
     $tempPrefix = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar

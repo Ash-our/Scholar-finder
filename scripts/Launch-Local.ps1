@@ -48,6 +48,46 @@ function Get-ScholarListenerState {
     return $scholarFound
 }
 
+function Move-EmptyScholarKafkaPartitions {
+    $scholarData = Get-Item -LiteralPath (Join-Path $scholarRuntime 'kafka-data') -ErrorAction SilentlyContinue
+    if (-not $scholarData -or -not $scholarData.PSIsContainer) { return }
+    $scholarRuntimeFolder = Get-Item -LiteralPath $scholarRuntime
+    if (($scholarData.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        ($scholarRuntimeFolder.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return }
+    $scholarClusterInfo = Get-Item -LiteralPath (Join-Path $scholarData.FullName 'meta.properties') -ErrorAction SilentlyContinue
+    if (-not $scholarClusterInfo -or $scholarClusterInfo.PSIsContainer -or
+        ($scholarClusterInfo.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return }
+
+    $scholarKafkaConfig = Join-Path $scholarRuntime 'kafka.properties'
+    $scholarRunning = Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Where-Object {
+        $_.CommandLine -and $_.CommandLine.Contains(' kafka.Kafka ', [StringComparison]::Ordinal) -and
+        $_.CommandLine.Contains($scholarKafkaConfig, [StringComparison]::OrdinalIgnoreCase)
+    } | Select-Object -First 1
+    if ($scholarRunning) { return }
+
+    $scholarTopic = [regex]::Escape($env:SM_KAFKA_TOPIC)
+    $scholarArchive = Join-Path $scholarRuntimeFolder.FullName ('kafka-empty-partitions-' + [guid]::NewGuid().ToString('N'))
+    foreach ($scholarPartition in Get-ChildItem -LiteralPath $scholarData.FullName -Directory) {
+        if ($scholarPartition.Name -cnotmatch "^$scholarTopic(?:\.demo)?-[0-9]+$" -or
+            ($scholarPartition.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+
+        # A local Kafka crash can leave a new partition before partition.metadata is flushed.
+        # Preserve only a never-written partition's initial files before Kafka opens handles.
+        $scholarFiles = @(Get-ChildItem -LiteralPath $scholarPartition.FullName -Force)
+        $scholarEmptyLog = $scholarFiles | Where-Object { $_.Name -ceq '00000000000000000000.log' -and $_.Length -eq 0 }
+        $scholarUnexpected = $scholarFiles | Where-Object {
+            $_.PSIsContainer -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            $_.Name -cnotmatch '^(00000000000000000000\.(log|index|timeindex)|leader-epoch-checkpoint)$' -or
+            ($_.Name -ceq 'leader-epoch-checkpoint' -and $_.Length -ne 0)
+        }
+        if (-not $scholarEmptyLog -or $scholarUnexpected) { continue }
+
+        [IO.Directory]::CreateDirectory($scholarArchive) | Out-Null
+        [IO.Directory]::Move($scholarPartition.FullName, (Join-Path $scholarArchive $scholarPartition.Name))
+        Write-Output "Preserved an empty Kafka partition in $scholarArchive."
+    }
+}
+
 New-Item -ItemType Directory -Path $scholarRuntime -Force | Out-Null
 try {
     $scholarLock = [IO.File]::Open((Join-Path $scholarRuntime 'launcher.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
@@ -80,12 +120,21 @@ try {
     }
 
     Write-Output 'Starting local services...'
-    $null = Get-ScholarListenerState
+    $scholarListeners = Get-ScholarListenerState
+    if (-not ($scholarListeners.ContainsKey(9092) -or $scholarListeners.ContainsKey(9093))) {
+        Move-EmptyScholarKafkaPartitions
+    }
     & (Join-Path $PSScriptRoot 'Start-LocalServices.ps1')
-    $scholarDeadline = [DateTime]::UtcNow.AddMinutes(1)
+    $scholarServiceIds = Get-Content -LiteralPath (Join-Path $scholarRuntime 'services.json') -Raw | ConvertFrom-Json -AsHashtable
+    $scholarDeadline = [DateTime]::UtcNow.AddMinutes(3)
     do {
         $scholarListeners = Get-ScholarListenerState
         if ($scholarListeners.ContainsKey(27017) -and $scholarListeners.ContainsKey(9092) -and $scholarListeners.ContainsKey(9093)) { break }
+        foreach ($scholarService in @('mongo', 'kafka')) {
+            if (-not $scholarServiceIds[$scholarService] -or -not (Get-Process -Id $scholarServiceIds[$scholarService] -ErrorAction SilentlyContinue)) {
+                throw "The local $scholarService process stopped during startup. See the logs in $scholarRuntime\logs."
+            }
+        }
         Start-Sleep -Milliseconds 750
     } while ([DateTime]::UtcNow -lt $scholarDeadline)
     if (-not ($scholarListeners.ContainsKey(27017) -and $scholarListeners.ContainsKey(9092) -and $scholarListeners.ContainsKey(9093))) {

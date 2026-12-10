@@ -33,6 +33,11 @@ if (-not (Test-ScholarPort 27017)) {
 }
 if (-not (Test-ScholarPort 9092)) {
     $scholarKafkaData = (Join-Path $scholarRuntime 'kafka-data').Replace('\','/')
+    # Java Properties reads this file as Latin-1. Preserve Windows profile and folder names.
+    $scholarKafkaLogDirProperty = [regex]::Replace($scholarKafkaData, '[^\x20-\x7e]', {
+        param($Character)
+        '\u{0:x4}' -f [int][char]$Character.Value
+    })
     $scholarConfig = Join-Path $scholarRuntime 'kafka.properties'
     @"
 process.roles=broker,controller
@@ -43,7 +48,7 @@ advertised.listeners=PLAINTEXT://127.0.0.1:9092
 listener.security.protocol.map=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
 controller.listener.names=CONTROLLER
 inter.broker.listener.name=PLAINTEXT
-log.dirs=$scholarKafkaData
+log.dirs=$scholarKafkaLogDirProperty
 num.partitions=3
 default.replication.factor=1
 auto.create.topics.enable=false
@@ -63,7 +68,10 @@ log.retention.hours=168
         & $scholarJava -cp $scholarClasspath kafka.tools.StorageTool format -t $scholarClusterId -c $scholarConfig
         if ($LASTEXITCODE -ne 0) { throw 'Kafka storage format failed.' }
     }
-    $scholarKafkaArgs = @('-Xms256m','-Xmx512m','-cp',('"' + $scholarClasspath + '"'),'kafka.Kafka',('"' + $scholarConfig + '"'))
+    $scholarKafkaLogConfig = [uri]::new((Join-Path $scholarKafka 'config\log4j.properties')).AbsoluteUri
+    $scholarKafkaArgs = @('-Xms256m','-Xmx512m',
+        ('"-Dlog4j.configuration=' + $scholarKafkaLogConfig + '"'), ('"-Dkafka.logs.dir=' + $scholarLogs + '"'),
+        '-cp',('"' + $scholarClasspath + '"'),'kafka.Kafka',('"' + $scholarConfig + '"'))
     $scholarKafkaProcess = Start-Process -FilePath $scholarJava -ArgumentList $scholarKafkaArgs -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $scholarLogs 'kafka.out.log') -RedirectStandardError (Join-Path $scholarLogs 'kafka.err.log')
     $scholarOwned['kafka'] = $scholarKafkaProcess.Id
 }
