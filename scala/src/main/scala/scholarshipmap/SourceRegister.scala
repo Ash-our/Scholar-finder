@@ -3,23 +3,16 @@ package scholarshipmap
 import ujson.{Arr, Obj}
 
 object SourceRegister {
-  // Advisory references remain visible and are never represented as active adapters.
   val sources: Seq[Obj] = Seq(
     Obj("id" -> "scholars4dev", "name" -> "Scholars4dev", "url" -> "https://www.scholars4dev.com/", "adapter" -> true, "note" -> "إعلانات منح فردية من صفحتين عامتين؛ تحفظ مواعيد المنح منفصلة عن مواعيد القبول"),
     Obj("id" -> "official", "name" -> "برامج الجامعات الرسمية", "url" -> "https://www.intermaths.eu/?Itemid=450", "adapter" -> true, "note" -> "قراءة مباشرة لصفحات البرامج الرسمية؛ رابط كل جهة وأدلة التحقق في تفاصيل المنحة"),
     Obj("id" -> "finder", "name" -> "مبادرة منح غزة", "url" -> "https://scholarship-finder.fly.dev/lite", "adapter" -> true),
     Obj("id" -> "iefa", "name" -> "IEFA", "url" -> "https://www.iefa.org/scholarships", "adapter" -> true),
     Obj("id" -> "scholarpal", "name" -> "ScholarPal", "url" -> "https://scholarpal.io/scholarships-for-palestinians", "adapter" -> true),
-    Obj("id" -> "daad", "name" -> "DAAD", "url" -> "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/", "adapter" -> false),
-    Obj("id" -> "amideast", "name" -> "Amideast", "url" -> "https://www.amideast.org/west-bank/find-a-scholarship", "adapter" -> true),
-    Obj("id" -> "erasmus", "name" -> "إيراسموس موندوس", "url" -> "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en", "adapter" -> false),
-    Obj("id" -> "turkiye", "name" -> "المنح التركية", "url" -> "https://www.turkiyeburslari.gov.tr/scholarshipsprograms", "adapter" -> false),
-    Obj("id" -> "chevening", "name" -> "تشيفنينغ فلسطين", "url" -> "https://www.chevening.org/scholarship/palestine/", "adapter" -> false),
-    Obj("id" -> "bseisu", "name" -> "مؤسسة بسيسو", "url" -> "https://www.bseisufoundation.org/scholarships", "adapter" -> false),
-    Obj("id" -> "goldsmiths", "name" -> "جامعة غولدسميث", "url" -> "https://www.gold.ac.uk/fees-funding/scholarships/palestinian-scholarship/", "adapter" -> false),
-    Obj("id" -> "mastersportal", "name" -> "Mastersportal", "url" -> "https://www.mastersportal.com/search/scholarships/master", "adapter" -> false, "note" -> "الوصول الآلي غير متاح في الفحص الأولي"),
-    Obj("id" -> "facebook", "name" -> "Amideast على Facebook", "url" -> "https://www.facebook.com/AMIDEASTWB/", "adapter" -> false, "note" -> "مرجع؛ نعتمد موقع Amideast الرسمي")
-  )
+    Obj("id" -> "amideast", "name" -> "Amideast", "url" -> "https://www.amideast.org/west-bank/find-a-scholarship", "adapter" -> true)
+  ) ++ collectors.AwardPages.pages.map { page =>
+    Obj("id" -> page.id, "name" -> page.provider, "url" -> page.url, "adapter" -> true, "note" -> page.title)
+  }
   val fields: Seq[String] = Seq("computer_science", "engineering", "business", "medicine", "natural_sciences", "social_sciences", "arts", "law", "education", "agriculture", "all")
   val degrees: Seq[String] = Seq("bachelor", "master", "phd", "postdoc", "research", "other")
   // ISO 3166 names pinned to the existing public metadata contract.
