@@ -42,6 +42,7 @@ export interface Scholarship {
   deadline: string | null;
   deadline_text: string;
   deadline_confidence: "confirmed" | "estimated" | "recurring" | "unknown";
+  deadline_timezone?: string | null;
   opens_at: string | null;
   open_evidence: "accepting_applications" | "date_window" | "rolling" | null;
   reported_status: string;
@@ -127,6 +128,7 @@ export interface StreamEvent {
 }
 export interface ActivityResponse {
   events: StreamEvent[];
+  next_cursor?: string | null;
   streaming: {
     processed_events: number;
     invalid_events: number;
@@ -153,6 +155,7 @@ export interface Metadata {
   fields: string[];
   degrees: Degree[];
   mode?: "live" | "replay";
+  local_stop_available?: boolean;
 }
 export interface SourceRun {
   status: "ok" | "partial" | "error" | "running";
@@ -171,6 +174,7 @@ export interface SourceInfo {
   adapter: boolean;
   note?: string;
   last_run: SourceRun | null;
+  snapshot?: { count: number; last_fetched_at: string };
 }
 export interface StreamWindow {
   source_id: string;

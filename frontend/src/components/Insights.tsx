@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BarChart3, CalendarDays, RefreshCw } from "lucide-react";
-import { request } from "../api";
+import { isSavedCatalogue, request } from "../api";
 import type { Filters, InsightsData, Profile } from "../types";
 import {
   countryName,
@@ -62,8 +62,9 @@ export function Insights({
       <div className="page-heading">
         <h1>نظرة على الفرص</h1>
         <p>
-          توزيع الوجهات والتمويل وفق الفلاتر والتخصيص الحاليين، من آخر لقطة
-          تحليل محفوظة.
+          {isSavedCatalogue
+            ? "توزيع الوجهات والدرجات والتمويل في الفهرس المحفوظ وفق الفلاتر الحالية."
+            : "توزيع الوجهات والتمويل وفق الفلاتر والتخصيص الحاليين، من آخر لقطة تحليل محفوظة."}
         </p>
       </div>
       {error ? (
@@ -94,7 +95,8 @@ export function Insights({
             </div>
             <p>
               <RefreshCw size={16} />
-              آخر تحليل: {formatDate(data.computed_at, true)}
+              {isSavedCatalogue ? "تاريخ الفهرس: " : "آخر تحليل: "}
+              {formatDate(data.computed_at, true)}
               <small>
                 هذه الأرقام تغطي البيانات المجموعة، وليست حصرًا لجميع منح العالم.
               </small>
@@ -103,12 +105,10 @@ export function Insights({
           <div className="charts-grid">
             <BarPanel
               title="الوجهات ضمن اختياراتك"
-              values={data.by_country
-                .slice(0, 10)
-                .map((r) => ({
-                  label: countryName(r.country),
-                  value: r.opportunities,
-                }))}
+              values={data.by_country.slice(0, 10).map((r) => ({
+                label: countryName(r.country),
+                value: r.opportunities,
+              }))}
             />
             <BarPanel
               title="الفرص حسب المرحلة"

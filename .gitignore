@@ -9,6 +9,7 @@ __pycache__/
 .superpowers/
 frontend/node_modules/
 frontend/dist/
+frontend/dist-pages/
 *.tsbuildinfo
 *.egg-info/
 data/checkpoints/

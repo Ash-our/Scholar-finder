@@ -10,10 +10,12 @@ import {
   RefreshCw,
   Activity,
   FilterX,
+  Download,
 } from "lucide-react";
 import {
   readProfile,
   request,
+  isSavedCatalogue,
   storeProfile,
   useCatalogue,
   useCountryOverview,
@@ -27,8 +29,28 @@ import { ScholarshipDetail } from "./components/ScholarshipDetail";
 import { Insights } from "./components/Insights";
 import { SourceActivity } from "./components/SourceActivity";
 import { LiveActivity } from "./components/LiveActivity";
+import { LocalSetup } from "./components/LocalSetup";
+import { LocalStopButton } from "./components/LocalStopButton";
 
 const ScholarshipMap = lazy(() => import("./components/ScholarshipMap"));
+const mainTabs = [
+  { id: "explore", label: "استكشف المنح" },
+  { id: "insights", label: "نظرة على الفرص" },
+  { id: "sources", label: "نشاط المصادر" },
+  { id: "live", label: "البث المباشر" },
+] as const;
+type AppTab = (typeof mainTabs)[number]["id"] | "saved" | "download";
+
+function readTab(): AppTab {
+  const hash = window.location.hash.slice(1);
+  if (isSavedCatalogue && (hash === "saved" || hash === "download"))
+    return hash;
+  return (
+    mainTabs.find(({ id }) => id === hash)?.id ??
+    (/^\/live\/?$/.test(window.location.pathname) ? "live" : "explore")
+  );
+}
+
 const INITIAL_FILTERS: Filters = {
   q: "",
   country: "",
@@ -42,12 +64,20 @@ const INITIAL_FILTERS: Filters = {
 };
 
 export default function App() {
-  const [tab, setTab] = useState<"explore" | "insights" | "sources" | "live">(
-    "explore",
-  );
+  const [tab, setTab] = useState<AppTab>(readTab);
   const [filters, setFilters] = useState<Filters>(INITIAL_FILTERS);
-  const [profile, setProfile] = useState<Profile | null>(readProfile);
+  const [savedFilters, setSavedFilters] = useState<Filters>({
+    ...INITIAL_FILTERS,
+    status: "all",
+  });
+  const browsing = tab === "explore" || tab === "saved";
+  const currentFilters = tab === "saved" ? savedFilters : filters;
+  const updateFilters = tab === "saved" ? setSavedFilters : setFilters;
+  const [profile, setProfile] = useState<Profile | null>(() =>
+    isSavedCatalogue ? null : readProfile(),
+  );
   const [metadata, setMetadata] = useState<Metadata | null>(null);
+  const [localStopped, setLocalStopped] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -59,12 +89,27 @@ export default function App() {
     country: string;
   } | null>(null);
   const { data, error, loading } = useCatalogue(
-    filters,
+    currentFilters,
     profile,
     page,
     refresh,
+    browsing && !localStopped,
   );
-  const countryOverview = useCountryOverview(filters, profile);
+  const countryOverview = useCountryOverview(
+    currentFilters,
+    profile,
+    isSavedCatalogue ? refresh : 0,
+    browsing && !localStopped,
+  );
+  useEffect(() => {
+    const updateTab = () => {
+      setTab(readTab());
+      setPage(0);
+      setSelectedId(null);
+    };
+    window.addEventListener("hashchange", updateTab);
+    return () => window.removeEventListener("hashchange", updateTab);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     request<Metadata>("/meta", { signal: controller.signal })
@@ -73,12 +118,12 @@ export default function App() {
     return () => controller.abort();
   }, []);
   function changeFilters(next: Partial<Filters>) {
-    if (next.country && next.country !== filters.country)
+    if (next.country && next.country !== currentFilters.country)
       setMapFocus((previous) => ({
         sequence: (previous?.sequence || 0) + 1,
         country: next.country!,
       }));
-    setFilters((previous) => ({ ...previous, ...next }));
+    updateFilters((previous) => ({ ...previous, ...next }));
     setPage(0);
   }
   function personalize(next: Profile) {
@@ -86,6 +131,7 @@ export default function App() {
     storeProfile(next);
     setPage(0);
     setProfileOpen(false);
+    window.location.hash = "explore";
     setTab("explore");
   }
   function clearProfile() {
@@ -97,7 +143,9 @@ export default function App() {
     changeFilters({ country: group.country, placement: group.id, bbox: "" });
   }
   function clearFilters() {
-    setFilters(INITIAL_FILTERS);
+    updateFilters(
+      tab === "saved" ? { ...INITIAL_FILTERS, status: "all" } : INITIAL_FILTERS,
+    );
     setProfile(null);
     storeProfile(null);
     setPage(0);
@@ -110,36 +158,58 @@ export default function App() {
     }));
   }
   function backgroundClick(event: ReactMouseEvent<HTMLDivElement>) {
-    if (tab !== "explore" || profileOpen || selectedId) return;
+    if (!browsing || profileOpen || selectedId) return;
     const target = event.target as HTMLElement;
     if (
       target.closest(
-        "button,a,input,select,textarea,label,summary,dialog,[role='search'],.leaflet-container,.results-pane,.active-filters,.discovery-notice,.mobile-view-switch",
+        "button,a,input,select,textarea,label,summary,dialog,[role='search'],.leaflet-container,.results-pane,.active-filters,.discovery-notice,.mobile-view-switch,.saved-catalogue-banner",
       )
     )
       return;
     clearFilters();
   }
-  const university = filters.placement
+  const university = currentFilters.placement
     ? (countryOverview?.groups || data?.map.groups || []).find(
-        (group) => group.id === filters.placement,
+        (group) => group.id === currentFilters.placement,
       )
     : null;
   const hasFilters =
     !!profile ||
     Object.entries(INITIAL_FILTERS).some(
-      ([key, value]) => filters[key as keyof Filters] !== value,
+      ([key, value]) =>
+        currentFilters[key as keyof Filters] !==
+        (tab === "saved" && key === "status" ? "all" : value),
     );
+  const canStopLocal =
+    metadata?.local_stop_available === true &&
+    window.top === window.self &&
+    ["127.0.0.1", "localhost", "[::1]"].includes(window.location.hostname);
+  if (localStopped) {
+    return (
+      <main className="local-stopped" dir="rtl">
+        <h1>تم إيقاف النسخة المحلية</h1>
+        <a
+          className="button primary"
+          href="https://scholar-finder.pages.dev/#saved"
+        >
+          افتح الفهرس المحفوظ
+        </a>
+      </main>
+    );
+  }
   return (
     <div
-      className={`app-shell ${tab === "explore" ? "is-exploring" : ""}`}
+      className={`app-shell ${browsing ? "is-exploring" : ""}`}
       dir="rtl"
       onClick={backgroundClick}
     >
       <header className="app-header">
         <button
           className="brand"
-          onClick={() => setTab("explore")}
+          onClick={() => {
+            window.location.hash = "explore";
+            setTab("explore");
+          }}
           aria-label="خريطة المنح، الصفحة الرئيسية"
         >
           <span className="brand-mark">
@@ -148,52 +218,78 @@ export default function App() {
           </span>
           <strong>خريطة المنح</strong>
         </button>
-        <nav aria-label="التنقل الرئيسي">
-          <button
-            className={tab === "explore" ? "active" : ""}
-            aria-current={tab === "explore" ? "page" : undefined}
-            onClick={() => setTab("explore")}
-          >
-            استكشف المنح
-          </button>
-          <button
-            className={tab === "insights" ? "active" : ""}
-            aria-current={tab === "insights" ? "page" : undefined}
-            onClick={() => setTab("insights")}
-          >
-            نظرة على الفرص
-          </button>
-          <button
-            className={tab === "sources" ? "active" : ""}
-            aria-current={tab === "sources" ? "page" : undefined}
-            onClick={() => setTab("sources")}
-          >
-            نشاط المصادر
-          </button>
-          <button
-            className={tab === "live" ? "active" : ""}
-            aria-current={tab === "live" ? "page" : undefined}
-            onClick={() => setTab("live")}
-          >
-            <Activity size={16} />
-            البث المباشر
-          </button>
+        <nav aria-label="التنقل الرئيسي" className="site-nav">
+          {mainTabs.map(({ id, label }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={tab === id ? "page" : undefined}
+            >
+              {id === "live" && <Activity size={16} />}
+              {label}
+            </a>
+          ))}
         </nav>
-        <button
-          className="button outline profile-button"
-          onClick={() => setProfileOpen(true)}
-        >
-          <SlidersHorizontal size={20} />
-          {profile ? "تعديل معلوماتي" : "خصص فرصك"}
-        </button>
+        {isSavedCatalogue ? (
+          <div className="catalogue-actions">
+            <a
+              className="button outline"
+              href="#saved"
+              aria-current={tab === "saved" ? "page" : undefined}
+            >
+              الفهرس المحفوظ
+            </a>
+            <a
+              className="button outline"
+              href="#download"
+              aria-current={tab === "download" ? "page" : undefined}
+            >
+              <Download size={17} />
+              حمّل وشغّل محليًا
+            </a>
+          </div>
+        ) : (
+          <div className="local-header-actions">
+            <button
+              className="button outline profile-button"
+              aria-label={profile ? "تعديل معلوماتي" : "خصص فرصك"}
+              onClick={() => setProfileOpen(true)}
+            >
+              <SlidersHorizontal size={20} />
+              {profile ? "تعديل معلوماتي" : "خصص فرصك"}
+            </button>
+            {canStopLocal && (
+              <LocalStopButton onStopped={() => setLocalStopped(true)} />
+            )}
+          </div>
+        )}
       </header>
       {metadata?.mode === "replay" && (
         <div className="replay-banner" role="status">
           وضع إعادة البث: هذه بيانات لقطة محفوظة، وتوقيت الأحداث تجريبي.
         </div>
       )}
-      {tab === "explore" ? (
+      {browsing ? (
         <main className="explore-page">
+          {isSavedCatalogue && (
+            <section
+              className="saved-catalogue-banner"
+              aria-label="تاريخ الفهرس المحفوظ"
+            >
+              <div>
+                <strong>الفهرس المحفوظ</strong>
+                {data && (
+                  <time dateTime={data.generated_at}>
+                    {formatDate(data.generated_at, true)}
+                  </time>
+                )}
+              </div>
+              <p>
+                تحقّق من الموعد والشروط لدى الجهة المانحة. استخدم النسخة المحلية
+                لجمع بيانات جديدة وتشغيل البث المباشر.
+              </p>
+            </section>
+          )}
           <section className="intro sr-only">
             <h1>فرصتك القادمة، على الخريطة</h1>
             <p>
@@ -201,11 +297,11 @@ export default function App() {
             </p>
           </section>
           <FiltersBar
-            filters={filters}
+            filters={currentFilters}
             metadata={metadata}
             onChange={changeFilters}
           />
-          {data && filters.status === "discover" && (
+          {data && currentFilters.status === "discover" && (
             <p className="discovery-notice">
               <strong>
                 {number(data.status_counts.open || 0)} مفتوحة موثّقة
@@ -232,9 +328,9 @@ export default function App() {
                   </button>
                 </span>
               )}
-              {filters.country && (
+              {currentFilters.country && (
                 <span>
-                  {countryName(filters.country)}
+                  {countryName(currentFilters.country)}
                   <button
                     onClick={() =>
                       changeFilters({ country: "", placement: "", bbox: "" })
@@ -245,7 +341,7 @@ export default function App() {
                   </button>
                 </span>
               )}
-              {filters.placement && (
+              {currentFilters.placement && (
                 <span>
                   <span dir="auto">
                     {university?.name || "الجامعة المحددة"}
@@ -258,7 +354,7 @@ export default function App() {
                   </button>
                 </span>
               )}
-              {filters.bbox && (
+              {currentFilters.bbox && (
                 <span>
                   نطاق الخريطة المحدد
                   <button
@@ -307,7 +403,7 @@ export default function App() {
                 data={data}
                 loading={loading}
                 error={error}
-                sort={filters.sort}
+                sort={currentFilters.sort}
                 page={page}
                 onSort={(sort) => changeFilters({ sort })}
                 onPage={setPage}
@@ -333,8 +429,8 @@ export default function App() {
                 <ScholarshipMap
                   data={data?.map}
                   overview={countryOverview}
-                  selectedCountry={filters.country}
-                  selectedPlacement={filters.placement}
+                  selectedCountry={currentFilters.country}
+                  selectedPlacement={currentFilters.placement}
                   focusRequest={mapFocus}
                   hoveredId={hoveredId}
                   onCountry={(country) => {
@@ -361,10 +457,33 @@ export default function App() {
             </span>
           </footer>
         </main>
+      ) : tab === "download" ? (
+        <LocalSetup />
       ) : tab === "insights" ? (
         <Insights onOpen={setSelectedId} filters={filters} profile={profile} />
       ) : tab === "live" ? (
-        <LiveActivity onOpen={setSelectedId} />
+        isSavedCatalogue ? (
+          <main className="secondary-page live-page">
+            <div className="page-heading">
+              <h1>البث المباشر للمنح</h1>
+            </div>
+            <div className="catalogue-actions live-actions">
+              <a className="button primary" href="#download">
+                تحميل المشغّل
+              </a>
+              <a
+                className="button outline"
+                href="http://127.0.0.1:8000/#live"
+                target="_blank"
+                rel="noreferrer"
+              >
+                افتح البث على جهازك
+              </a>
+            </div>
+          </main>
+        ) : (
+          <LiveActivity onOpen={setSelectedId} />
+        )
       ) : (
         <SourceActivity />
       )}

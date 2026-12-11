@@ -335,9 +335,10 @@
   .is-exploring .app-header nav {
     order: 2;
     width: 100%;
+    min-width: 0;
     display: flex;
-    flex-wrap: nowrap;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 2px;
   }
   .is-exploring .app-header nav button {

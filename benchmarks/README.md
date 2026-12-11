@@ -22,7 +22,15 @@ All 24 approximate rows had zero observed false positives and false negatives on
 
 For the 50-record, 0.65 case, exact sampled JVM peak usage was 215,367,864 bytes (baseline 209,829,520); eight-table LSH peak was 441,982,600 bytes (baseline 379,043,888). The 3,200-byte signature payload estimate excludes the vocabulary, vectors, join and JVM/Spark runtime. The historical Python process-tree RSS and current JVM JMX memory values measure different quantities and must not be compared as a memory saving.
 
-The Scala streaming scenario used a fresh database ending in `_scala_test_demo` and a unique `.demo` topic. It preserved two catalogue records, handled duplicate delivery and updates, quarantined invalid JSON plus an invalid source/schema envelope, and excluded one late observation from stateful metrics while retaining its catalogue row. It also checked immutable addition times, Spark SQL source snapshots, deterministic replay retries, snapshot/rate verification, replay cadence and runtime heartbeats. Initial producer-to-storage latency was 6.567 seconds in that run.
+## Scala streaming checks
+
+The integration uses a unique `.demo` Kafka topic, a fresh MongoDB database ending in `_scala_test_demo`, and its own Spark checkpoint directory. It checks duplicate delivery, updates, invalid-event quarantine, late data, immutable addition times, Spark SQL snapshots, replay retries and runtime heartbeats. The historical first-send-to-completed-run timer was 6.567 seconds on 29 November. The current report includes a separate sample-based latency measurement.
+
+On 10 December 2026, the isolated run passed with 30 observations, a median of **4.413 seconds**, and a p95 of **4.966 seconds**. Both Spark queries resumed from their saved Kafka positions and the window count advanced from two to three. [Recovery and latency report](results/scala-streaming-recovery-latency.json)
+
+- **Latency.** After one warm-up event, the scenario publishes 30 synthetic observations in three waves of ten. Each sample runs from the observation timestamp to the first MongoDB read that confirms an applied audit for the event at its Kafka position. The repository writes that audit after the catalogue writes. The scenario also confirms the corresponding catalogue rows and reports each sample, the count, the median, and nearest-rank p95. The 25 ms polling interval and the MongoDB read add confirmation delay. These results describe the tested local workload.
+- **Restart.** The scenario stops Spark and creates a new Spark context with the same topic, database and checkpoints. Both streaming queries must retain their checkpoint IDs, start new runs from their previous Kafka end offsets, and consume one new message. The original MongoDB audit remains identical and exactly one new audit appears. The new event increases the same analytics window count from two to three.
+- **Windows, watermark and duplicates.** Five-minute windows group records by their observation time, source and event type. The ten-minute event-time watermark advances with the latest event time Spark has processed. Spark can exclude a sufficiently late observation from window metrics while the independent catalogue query still saves it. The catalogue keeps one audit per event ID. The analytics query counts valid Kafka deliveries, so two deliveries of the same event contribute twice to a window.
 
 Run from the repository root with the broker and MongoDB running:
 
@@ -31,7 +39,7 @@ Run from the repository root with the broker and MongoDB running:
 .\scripts\Invoke-Scala.ps1 integration-test
 ```
 
-Quote the comma-separated size list in PowerShell. The integration command always creates a fresh isolated namespace and retains its report under `.runtime/scenarios`. Normal Scala checkpoints use `SM_CHECKPOINT_DIR/scala/live/{catalogue,windows}`; demo checkpoints use `SM_CHECKPOINT_DIR/scala/demo/{catalogue,windows}`. Earlier Python checkpoints are retained.
+Quote the comma-separated size list in PowerShell. Each integration run saves `.runtime/scenarios/scala-<run-id>/report.json` together with its own catalogue and windows checkpoint directories. Normal Scala checkpoints use `SM_CHECKPOINT_DIR/scala/live/{catalogue,windows}`, and standard replay checkpoints use `SM_CHECKPOINT_DIR/scala/demo/{catalogue,windows}`. Earlier Python checkpoints are retained.
 
 ## Historical Python results, 26 November 2026
 

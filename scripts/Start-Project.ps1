@@ -33,7 +33,12 @@ try {
         }|Select-Object -First 1
         if($scholarExisting){$scholarOwned[$Name]=$scholarExisting.ProcessId;return}
         New-ScholarJavaArguments $scholarArgFile $CommandArguments
-        $scholarWorker=Start-Process -FilePath $scholarJava -ArgumentList ('"@'+$scholarArgFile+'"') -WorkingDirectory $scholarRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $scholarLogs "$Name.out.log") -RedirectStandardError (Join-Path $scholarLogs "$Name.err.log")
+        $scholarPriorStopShell = $env:SM_LOCAL_STOP_POWERSHELL
+        try {
+            if ($Name -eq 'api') { $env:SM_LOCAL_STOP_POWERSHELL = Join-Path $PSHOME 'pwsh.exe' }
+            else { $env:SM_LOCAL_STOP_POWERSHELL = $null }
+            $scholarWorker=Start-Process -FilePath $scholarJava -ArgumentList ('"@'+$scholarArgFile+'"') -WorkingDirectory $scholarRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $scholarLogs "$Name.out.log") -RedirectStandardError (Join-Path $scholarLogs "$Name.err.log")
+        } finally { $env:SM_LOCAL_STOP_POWERSHELL = $scholarPriorStopShell }
         $scholarOwned[$Name]=$scholarWorker.Id
         $scholarOwned|ConvertTo-Json|Set-Content -LiteralPath $scholarOwnedPath -Encoding utf8
     }
@@ -42,13 +47,11 @@ try {
         $scholarHealth=Invoke-RestMethod "http://127.0.0.1:$Port/api/health" -TimeoutSec 3
         if($scholarHealth.application -eq 'scholarship-map' -and $scholarHealth.implementation -eq 'Scala'){$scholarApiUp=$true}
     }catch{}
-    if(-not $scholarApiUp){
-        if(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue){throw "Port $Port is occupied. Stop the existing app or choose -Port."}
-        Start-ScholarWorker 'api' @('serve','--host','127.0.0.1','--port',"$Port")
-    }
+    if(-not $scholarApiUp -and (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)){throw "Port $Port is occupied. Stop the existing app or choose -Port."}
     Start-ScholarWorker 'streaming' @('stream')
     Start-ScholarWorker 'collectors' @('collect','--watch','--interval','21600')
     Start-ScholarWorker 'batch' @('batch','--watch','--interval','900')
+    if(-not $scholarApiUp){Start-ScholarWorker 'api' @('serve','--host','127.0.0.1','--port',"$Port")}
     $scholarOwned|ConvertTo-Json|Set-Content -LiteralPath $scholarOwnedPath -Encoding utf8
     $scholarConfirmed=$false
     for($scholarAttempt=0;$scholarAttempt -lt 30;$scholarAttempt++){

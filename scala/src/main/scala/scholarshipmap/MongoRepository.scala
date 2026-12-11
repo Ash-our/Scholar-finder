@@ -13,6 +13,8 @@ import scala.util.Try
 import ujson.{Arr, Bool, Null, Num, Obj, Str, Value}
 
 object MongoRepository {
+  final case class ActivityCursor(processedAt: Instant, eventId: String)
+
   // Source observation/evidence dates retain their public JSON representation;
   // timestamps owned by the store, scheduler and stream are real BSON dates.
   private val sourceDates = Set("fetched_at", "source_checked_at", "official_verified_at", "opens_at")
@@ -75,6 +77,7 @@ class MongoRepository(config: Settings) extends AutoCloseable {
     collection("scholarships").createIndex(new Document("funding", 1).append("deadline", 1))
     Seq("observed_at", "processed_at").foreach(field => collection("ingest_events").createIndex(new Document(field, 1)))
     collection("ingest_events").createIndex(new Document("scholarship_id", 1).append("processed_at", 1))
+    collection("ingest_events").createIndex(new Document("mode", 1).append("processed_at", -1).append("_id", -1))
     collection("source_records").createIndex(new Document("source_id", 1).append("source_record_id", 1))
     Seq("countries", "degrees").foreach(field => collection("insight_catalogue").createIndex(new Document("_snapshot_run_id", 1).append(field, 1)))
   }
@@ -152,16 +155,27 @@ class MongoRepository(config: Settings) extends AutoCloseable {
     changed
   }
 
-  def recentEvents(limit: Int = 30): Seq[Obj] = collection("ingest_events")
-    .find(new Document("mode", new Document("$in", Seq("live", "replay").asJava))).sort(new Document("processed_at", -1)).limit(limit).iterator().asScala.toVector.map { event =>
+  def recentEvents(limit: Int = 30, before: Option[ActivityCursor] = None): Seq[Obj] = {
+    val query = new Document("mode", new Document("$in", Seq("live", "replay").asJava))
+    before.foreach { activity =>
+      val processedAt = Date.from(activity.processedAt)
+      query.append("$or", Seq(
+        new Document("processed_at", new Document("$lt", processedAt)),
+        new Document("processed_at", processedAt).append("_id", new Document("$lt", activity.eventId))
+      ).asJava)
+    }
+    val events = collection("ingest_events").find(query).sort(new Document("processed_at", -1).append("_id", -1)).limit(limit).iterator()
+    try events.asScala.toVector.map { event =>
       val key = event.getString("scholarship_id")
-      val record = one("scholarships", new Document("_id", key))
-      val title = Option(event.getString("title")).filter(_.nonEmpty).orElse(record.flatMap(doc => Option(doc.getString("title_ar")).filter(_.nonEmpty).orElse(Option(doc.getString("title"))))).getOrElse(key)
+      val title = Option(event.getString("title")).filter(_.nonEmpty).orElse {
+        one("scholarships", new Document("_id", key)).flatMap(doc => Option(doc.getString("title_ar")).filter(_.nonEmpty).orElse(Option(doc.getString("title"))))
+      }.getOrElse(key)
       val result = Obj("event_id" -> event.get("_id").toString, "scholarship_id" -> key, "title" -> title)
       val values = fromDocument(event)
       Seq("source_id", "event_type", "observed_at", "processed_at", "mode", "applied", "transport").foreach(key => result(key) = values.obj.getOrElse(key, Null))
       result
-    }
+    } finally events.close()
+  }
 
   def recordInvalid(raw: String, error: String, batchId: Option[Long] = None): Unit = {
     collection("invalid_events").insertOne(new Document("raw", Option(raw).getOrElse("").take(10000)).append("error", Option(error).getOrElse("").take(1000))

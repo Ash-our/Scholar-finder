@@ -6,33 +6,15 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Paths}
 import java.security.MessageDigest
 import java.time.{Duration, Instant}
-import java.util.{Date, Properties}
+import java.util.Date
 import java.util.concurrent.{Executors, TimeUnit}
-import org.apache.kafka.clients.admin.{AdminClient, NewTopic}
 import org.bson.Document
 import com.mongodb.client.model.UpdateOptions
-import scala.jdk.CollectionConverters._
 import scala.util.control.NonFatal
 
 object Main {
-  def ensureTopics(config: Settings): Unit = {
-    val properties = new Properties()
-    properties.setProperty("bootstrap.servers", config.kafkaBootstrap)
-    properties.setProperty("request.timeout.ms", "15000")
-    properties.setProperty("default.api.timeout.ms", "20000")
-    val admin = AdminClient.create(properties)
-    try {
-      val names = admin.listTopics().names().get(20, TimeUnit.SECONDS).asScala
-      val missing = Seq(config.kafkaTopic, config.kafkaTopic + ".demo").filterNot(names.contains)
-      if (missing.nonEmpty) {
-        val result = admin.createTopics(missing.map(n => new NewTopic(n, 3, 1.toShort)).asJava)
-        result.values().asScala.foreach { case (_, f) =>
-          try f.get(20, TimeUnit.SECONDS)
-          catch { case e: java.util.concurrent.ExecutionException if e.getCause.isInstanceOf[org.apache.kafka.common.errors.TopicExistsException] => () }
-        }
-      }
-    } finally admin.close(Duration.ofSeconds(5))
-  }
+  def ensureTopics(config: Settings): Unit =
+    KafkaTransport.ensureTopics(config, Seq(config.kafkaTopic, SparkRuntime.demoConfig(config).kafkaTopic))
 
   private def repeat(config: Settings, watch: Boolean, interval: Int, schedule: Boolean)(action: => Unit): Unit = {
     require(interval >= 60, "--interval must be at least 60 seconds")

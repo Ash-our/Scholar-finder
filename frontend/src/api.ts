@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { CatalogueResponse, Filters, Profile, MapData } from "./types";
 
+export const isSavedCatalogue = import.meta.env.MODE === "pages";
+
 export async function fetchJson<T>(
   url: string,
   init?: RequestInit,
@@ -41,6 +43,10 @@ export async function fetchJson<T>(
 }
 
 export function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (isSavedCatalogue)
+    return import("./saved-catalogue").then(({ requestSaved }) =>
+      requestSaved<T>(path),
+    );
   return fetchJson<T>("/api" + path, init);
 }
 
@@ -49,12 +55,14 @@ export function useCatalogue(
   profile: Profile | null,
   page: number,
   refresh: number,
+  enabled = true,
 ) {
   const [data, setData] = useState<CatalogueResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const key = JSON.stringify({ filters, profile, page });
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     const snapshot = JSON.parse(key) as {
       filters: Filters;
@@ -96,13 +104,15 @@ export function useCatalogue(
       }
     }
     const timer = window.setTimeout(load, 200);
-    const interval = window.setInterval(load, 10_000);
+    const interval = isSavedCatalogue
+      ? undefined
+      : window.setInterval(load, 10_000);
     return () => {
       controller.abort();
       clearTimeout(timer);
       clearInterval(interval);
     };
-  }, [key, refresh]);
+  }, [key, refresh, enabled]);
   return { data, error, loading };
 }
 
@@ -120,13 +130,19 @@ export function readProfile(): Profile | null {
   }
 }
 
-export function useCountryOverview(filters: Filters, profile: Profile | null) {
+export function useCountryOverview(
+  filters: Filters,
+  profile: Profile | null,
+  refresh = 0,
+  enabled = true,
+) {
   const [data, setData] = useState<MapData>();
   const key = JSON.stringify({
     filters: { ...filters, country: "", placement: "", bbox: "" },
     profile,
   });
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     const snapshot = JSON.parse(key) as {
       filters: Filters;
@@ -149,12 +165,14 @@ export function useCountryOverview(filters: Filters, profile: Profile | null) {
         })
         .catch(() => {});
     void load();
-    const timer = setInterval(load, 10000);
+    const timer = isSavedCatalogue
+      ? undefined
+      : window.setInterval(load, 10_000);
     return () => {
       controller.abort();
       clearInterval(timer);
     };
-  }, [key]);
+  }, [key, refresh, enabled]);
   return data;
 }
 export function storeProfile(profile: Profile | null) {

@@ -4,14 +4,16 @@ import com.mongodb.MongoException
 import com.sun.net.httpserver.{HttpExchange, HttpHandler, HttpServer}
 import java.io.ByteArrayOutputStream
 import java.net.{InetSocketAddress, URLDecoder}
+import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.{Files, Path}
 import java.time.{Instant, OffsetDateTime}
-import java.util.Locale
+import java.util.{Base64, Locale}
 import java.util.concurrent.{CountDownLatch, ExecutorService, Executors, ThreadFactory}
 import java.util.zip.GZIPOutputStream
 import scala.collection.mutable
 import scala.util.control.NonFatal
+import scholarshipmap.MongoRepository.ActivityCursor
 import ujson.{Arr, Obj, Value}
 
 object Api {
@@ -25,7 +27,7 @@ object Api {
     def sourceStatus(): Seq[Obj] = Seq.empty
     def streamStatus(): Value = ujson.Null
     def collectionSchedule(): Value = ujson.Null
-    def recentEvents(limit: Int): Seq[Obj] = Seq.empty
+    def recentEvents(limit: Int, before: Option[ActivityCursor]): Seq[Obj] = Seq.empty
     def insights(): Option[Obj] = None
     def insightRecords(query: Obj, runId: String): Seq[Obj] = Seq.empty
   }
@@ -38,7 +40,7 @@ object Api {
     override def sourceStatus(): Seq[Obj] = repo.sourceStatus()
     override def streamStatus(): Value = repo.streamStatus()
     override def collectionSchedule(): Value = repo.collectionSchedule()
-    override def recentEvents(limit: Int): Seq[Obj] = repo.recentEvents(limit)
+    override def recentEvents(limit: Int, before: Option[ActivityCursor]): Seq[Obj] = repo.recentEvents(limit, before)
     override def insights(): Option[Obj] = repo.insights()
     override def insightRecords(query: Obj, runId: String): Seq[Obj] = repo.insightRecords(query, runId)
   }
@@ -49,6 +51,7 @@ object Api {
   private final case class Failure(status: Int, detail: String) extends RuntimeException(detail)
   private val databaseError = "قاعدة البيانات غير متاحة حاليًا، حاول لاحقًا"
   private val maxBodyBytes = 65536
+  private val localStopRoute = "/api/local/stop"
 
   final class Running private[Api](val server: HttpServer, executor: ExecutorService) extends AutoCloseable {
     def port: Int = server.getAddress.getPort
@@ -80,7 +83,7 @@ object Api {
         thread
       }
     })
-    val service = new Service(config, repository, clock)
+    val service = new Service(config, repository, clock, LocalShutdown.forServer(config.root, server.getAddress.getAddress.getHostAddress))
     server.createContext("/", new HttpHandler { override def handle(exchange: HttpExchange): Unit = service.handle(exchange) })
     server.setExecutor(executor)
     server.start()
@@ -93,6 +96,22 @@ object Api {
   private def places(record: Obj): Seq[Obj] = record.obj.get("placements").map(_.arr.toSeq.map(_.asInstanceOf[Obj])).getOrElse(Seq.empty)
   private def instant(value: String): Instant = try Instant.parse(value) catch { case _: java.time.format.DateTimeParseException => OffsetDateTime.parse(value).toInstant }
   private def iso(now: Instant): String = now.toString.replace("Z", "+00:00")
+
+  private def readActivityCursor(token: String): ActivityCursor = {
+    def invalid = Failure(422, "مؤشر صفحة الأحداث غير صالح")
+    if (token.length > 1024 || !token.matches("[A-Za-z0-9_-]+")) throw invalid
+    val decoded = try UTF_8.newDecoder().decode(ByteBuffer.wrap(Base64.getUrlDecoder.decode(token))).toString
+    catch { case NonFatal(_) => throw invalid }
+    val parts = decoded.split(":", 2)
+    if (parts.length != 2 || parts(1).isEmpty || parts(1).codePointCount(0, parts(1).length) > 128) throw invalid
+    val milliseconds = parts(0).toLongOption.getOrElse(throw invalid)
+    ActivityCursor(Instant.ofEpochMilli(milliseconds), parts(1))
+  }
+
+  private def activityCursor(event: Obj): String = {
+    val processedAt = instant(event("processed_at").str).toEpochMilli
+    Base64.getUrlEncoder.withoutPadding().encodeToString(s"$processedAt:${event("event_id").str}".getBytes(UTF_8))
+  }
 
   def parseFilters(query: Map[String, String]): Filters = {
     def bounded(key: String, max: Int, default: String = ""): String = {
@@ -133,7 +152,7 @@ object Api {
     }
   }
 
-  private final class Service(config: Settings, repo: Repository, clock: () => Instant) {
+  private final class Service(config: Settings, repo: Repository, clock: () => Instant, localShutdown: Option[LocalShutdown]) {
     private val allowedOrigins = config.corsOrigins.split(",").map(_.trim).filter(_.nonEmpty).toSet
 
     private def selected(filters: Filters, now: Instant, snapshot: Option[String] = None): Seq[Obj] = {
@@ -274,6 +293,7 @@ object Api {
       val path = exchange.getRequestURI.getPath
       if (path.length > 2048) throw Failure(414, "مسار الطلب أطول من الحد المسموح")
       if (path.indexOf('\\') >= 0 || path.indexOf(0.toChar) >= 0 || path.split("/", -1).exists(p => p == ".." || p == ".")) throw Failure(404, "الصفحة غير موجودة")
+      if (path == localStopRoute) { stopLocal(exchange); return }
       if (method == "OPTIONS") {
         val requestedMethod = Option(exchange.getRequestHeaders.getFirst("Access-Control-Request-Method")).getOrElse("GET")
         val requestedHeaders = Option(exchange.getRequestHeaders.getFirst("Access-Control-Request-Headers")).getOrElse("").split(",").map(_.trim.toLowerCase(Locale.ROOT)).filter(_.nonEmpty)
@@ -300,7 +320,7 @@ object Api {
           if (!repo.ping()) throw Failure(503, databaseError)
           Obj("status" -> "ok", "application" -> "scholarship-map", "implementation" -> "Scala", "storage" -> "mongodb", "database" -> config.mongoDatabase)
         case "/api/meta" => Obj("mode" -> (if (config.mongoDatabase.endsWith("_demo")) "replay" else "live"), "countries" -> SourceRegister.countries,
-          "fields" -> Arr.from(SourceRegister.fields), "degrees" -> Arr.from(SourceRegister.degrees))
+          "fields" -> Arr.from(SourceRegister.fields), "degrees" -> Arr.from(SourceRegister.degrees), "local_stop_available" -> localShutdown.nonEmpty)
         case "/api/scholarships" => response(parseFilters(params), None)
         case "/api/map" => response(parseFilters(params), if (method == "POST") Some(profile(exchange)) else None)("map")
         case "/api/recommendations" => response(parseFilters(params), Some(profile(exchange)))
@@ -314,12 +334,42 @@ object Api {
           Obj("sources" -> Arr.from(sources), "streaming" -> repo.streamStatus(), "schedule" -> repo.collectionSchedule())
         case "/api/stream/activity" =>
           val limit = parseFilters(Map("limit" -> params.getOrElse("limit", "30"))).limit
-          Obj("events" -> Arr.from(repo.recentEvents(limit)), "streaming" -> repo.streamStatus(), "schedule" -> repo.collectionSchedule(), "generated_at" -> iso(clock()))
+          val events = repo.recentEvents(limit + 1, params.get("cursor").map(readActivityCursor))
+          val page = events.take(limit)
+          val next = if (events.size > limit) ujson.Str(activityCursor(page.last)) else ujson.Null
+          exchange.getResponseHeaders.set("Cache-Control", "no-store")
+          Obj("events" -> Arr.from(page), "next_cursor" -> next, "streaming" -> repo.streamStatus(), "schedule" -> repo.collectionSchedule(), "generated_at" -> iso(clock()))
         case "/api/insights" => insights(parseFilters(params), None)
         case "/api/personalized-insights" => insights(parseFilters(params), Some(profile(exchange)))
         case _ => repo.get(path.stripPrefix("/api/scholarships/")).map(Catalog.publicRecord(_, clock())).getOrElse(throw Failure(404, "المنحة غير موجودة"))
       }
       json(exchange, 200, result)
+    }
+
+    private def stopLocal(exchange: HttpExchange): Unit = {
+      exchange.getResponseHeaders.set("Cache-Control", "no-store")
+      if (exchange.getRequestMethod != "POST") {
+        exchange.getResponseHeaders.set("Allow", "POST")
+        throw Failure(405, "طريقة الطلب غير مسموحة")
+      }
+
+      val headers = exchange.getRequestHeaders
+      def singleHeader(name: String): Option[String] = Option(headers.get(name)).filter(_.size() == 1).map(_.get(0))
+      val local = exchange.getLocalAddress
+      val remote = exchange.getRemoteAddress
+      val loopbackHosts = Set("127.0.0.1", "localhost", "[::1]")
+      val validHost = singleHeader("Host").map(_.toLowerCase(Locale.ROOT)).exists { host =>
+        val defaultPort = local.getPort == 80 && loopbackHosts(host)
+        (defaultPort || loopbackHosts.exists(name => host == s"$name:${local.getPort}")) && singleHeader("Origin").contains(s"http://$host")
+      }
+      if (!local.getAddress.isLoopbackAddress || !remote.getAddress.isLoopbackAddress || !validHost || !singleHeader("X-ScholarFinder-Action").contains("stop")) {
+        throw Failure(403, "يمكن إيقاف التطبيق من صفحته المحلية فقط")
+      }
+      val shutdown = localShutdown.getOrElse(throw Failure(404, "الإيقاف غير متاح من هذه النسخة"))
+      shutdown.requestStop {
+        json(exchange, 202, Obj("status" -> "stopping"))
+        exchange.close()
+      }
     }
 
     private def static(exchange: HttpExchange, path: String): Unit = {
@@ -330,7 +380,7 @@ object Api {
       // Vite copies frontend/public/data into frontend/dist/data. Serve the same
       // built tree as the website so the tracked GeoJSON is available in production.
       val base = config.root.resolve("frontend").resolve("dist")
-      val relative = path.stripPrefix("/")
+      val relative = if (path == "/live" || path == "/live/") "index.html" else path.stripPrefix("/")
       if (relative.split("/", -1).exists(_.startsWith("."))) throw Failure(404, "الصفحة غير موجودة")
       if (!Files.isDirectory(base)) throw Failure(404, "الصفحة غير موجودة")
       val root = base.toRealPath()
@@ -382,9 +432,11 @@ object Api {
     }
 
     def handle(exchange: HttpExchange): Unit = {
-      Option(exchange.getRequestHeaders.getFirst("Origin")).foreach { origin =>
-        if (allowedOrigins("*")) exchange.getResponseHeaders.set("Access-Control-Allow-Origin", "*")
-        else if (allowedOrigins(origin)) { exchange.getResponseHeaders.set("Access-Control-Allow-Origin", origin); vary(exchange, "Origin") }
+      if (exchange.getRequestURI.getPath != localStopRoute) {
+        Option(exchange.getRequestHeaders.getFirst("Origin")).foreach { origin =>
+          if (allowedOrigins("*")) exchange.getResponseHeaders.set("Access-Control-Allow-Origin", "*")
+          else if (allowedOrigins(origin)) { exchange.getResponseHeaders.set("Access-Control-Allow-Origin", origin); vary(exchange, "Origin") }
+        }
       }
       try route(exchange)
       catch {
