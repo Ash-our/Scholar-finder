@@ -275,5 +275,41 @@
     "open_evidence": "rolling",
     "note": "تحقق من القبول والشروط الكاملة وتوفر التمويل في الصفحة الرسمية.",
     "review_until": "2027-01-01T00:00:00+00:00"
+  },
+  "globe-call-2027": {
+    "url": "https://globe-master.eu/apply/",
+    "listings": [
+      {
+        "title": "GLOBE Erasmus Mundus Joint Master in Global Change Ecology and Biodiversity Management",
+        "cycle": "2027 application cycle",
+        "deadline": "2027-01-04"
+      },
+      {
+        "title": "GLOBE Erasmus Mundus Joint Master — Erasmus Mundus scholarships (2027-2029 intake)",
+        "cycle": [
+          null,
+          "2027-2029 intake"
+        ],
+        "deadline": [
+          null,
+          "2027-01-04"
+        ]
+      }
+    ],
+    "patterns": [
+      "GLOBE Master programme",
+      "3rd Edition \\(2027[-–]2029\\) is Now OPEN",
+      "28th September 2026 until 4th January 2027",
+      "EMJM\\) scholarships are available"
+    ],
+    "updates": {
+      "opens_at": "2026-09-28",
+      "deadline": "2027-01-04",
+      "deadline_confidence": "confirmed",
+      "deadline_text": "4 January 2027",
+      "deadline_timezone": "Europe/Madrid"
+    },
+    "open_evidence": "date_window",
+    "note": "المرحلة الأولى لدورة 2027–2029 تشمل طلبات منح إيراسموس موندوس."
   }
 }

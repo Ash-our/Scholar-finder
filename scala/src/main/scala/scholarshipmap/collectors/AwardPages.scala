@@ -17,6 +17,8 @@ object AwardPages {
   private val day = """\d{1,2} [a-z]{3,9} 20\d{2}"""
   private val usDay = """[a-z]{3,9} \d{1,2},? 20\d{2}"""
   private val clock = """(?:1[0-2]|0?[1-9])(?::[0-5]\d)?\s*[ap]m"""
+  private val centralClock = pattern("""([01]?\d|2[0-3])[.:]([0-5]\d) (CEST|CET)\b""")
+  private val twenteStamp = s"$day,? ${centralClock.regex}"
   private val weekday = "(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) )?"
   private val closeNotice = pattern("""^(?:applications?|(?:the )?application period) (?:are |is |have |has )?(?:now |currently )?(?:closed|ended)\b|^closed for applications\b""")
 
@@ -62,11 +64,14 @@ object AwardPages {
       "partial", pattern("""value(?: of the bursary is|:)\s*£[\d,]+"""), pattern("overseas fee rate|lower income background|complete admission application|offer of admission"),
       deadline = Some(pattern(s"Deadline: *$clock (?:BST|GMT),? $weekday(?:$day)")),
       cycle = Some(pattern("""Master's degree at UCL in (20\d{2}/\d{2})"""))),
-    Page("american", "American University", "AU Emerging Global Leader Scholarship",
-      "https://www.american.edu/admissions/international/au-egls-apply.cfm", Seq("US"), Seq("bachelor"), "AU Emerging Global Leader Scholarship",
-      "tuition", pattern("covers all billable AU expenses"), pattern("non-immigrant visa|international students who have overcome|commitment to leadership"),
-      deadline = Some(pattern(s"submit the AU EGLS application.{0,95}?by (?:the required )?(?:$usDay)")),
-      cycle = Some(pattern("""Regular Decision for (Fall 20\d{2})""")))
+    Page("twente", "University of Twente", "University of Twente Scholarship (UTS)",
+      "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
+      Seq("NL"), Seq("master"), "University of Twente Scholarship (UTS)",
+      "partial", pattern("""€\s*[\d,.]+\s*-\s*€\s*[\d,.]+ for one year"""),
+      pattern("""provisionally\) admitted|studentnumber|entry visa|English language test|Dutch study loan|best 5 to 10 percent|not available for"""),
+      deadline = Some(pattern(s"Application forms? closes? per $twenteStamp")),
+      opening = Some(pattern(s"Application forms? opens? per ($twenteStamp)")),
+      cycle = Some(pattern("""\(for programmes starting (?:in )?([a-z]+ 20\d{2})\)""")))
   )
   val byId: Map[String, Page] = pages.map(page => page.id -> page).toMap
 
@@ -82,16 +87,24 @@ object AwardPages {
   private val calendarDate = pattern(s"$day|$usDay")
   private val ukClock = pattern(clock)
 
-  private def deadlineValue(label: String): Option[String] =
+  private case class AwardDate(value: String, zone: Option[String] = None)
+
+  private def awardDate(label: String): Option[AwardDate] =
     calendarDate.findFirstIn(label).flatMap(Normalize.parseDeadline(_)._1).flatMap { date =>
-      ukClock.findFirstIn(label) match {
-        case None => Some(date)
-        case Some(raw) =>
-          val format = if (raw.contains(":")) "h:mma" else "ha"
-          val fmt = DateTimeFormatter.ofPattern(format, Locale.ENGLISH)
-          Try(LocalTime.parse(raw.replace(" ", "").toUpperCase(Locale.ROOT), fmt)).toOption.map { time =>
-            LocalDate.parse(date).atTime(time).atZone(ZoneId.of("Europe/London")).toOffsetDateTime.toString
-          }
+      def timed(time: LocalTime, zone: String): AwardDate =
+        AwardDate(LocalDate.parse(date).atTime(time).atZone(ZoneId.of(zone)).toOffsetDateTime.toString, Some(zone))
+
+      centralClock.findFirstMatchIn(label).map { m =>
+        // Honour the published abbreviation even when the campus observes daylight saving time.
+        val zone = if (m.group(3).equalsIgnoreCase("CET")) "Etc/GMT-1" else "Etc/GMT-2"
+        timed(LocalTime.of(m.group(1).toInt, m.group(2).toInt), zone)
+      }.orElse {
+        ukClock.findFirstIn(label) match {
+          case None => Some(AwardDate(date))
+          case Some(raw) =>
+            val fmt = DateTimeFormatter.ofPattern(if (raw.contains(":")) "h:mma" else "ha", Locale.ENGLISH)
+            Try(LocalTime.parse(raw.replace(" ", "").toUpperCase(Locale.ROOT), fmt)).toOption.map(timed(_, "Europe/London"))
+        }
       }
     }
 
@@ -108,14 +121,20 @@ object AwardPages {
       case "cambridge-trust" =>
         pattern("""citizens of ([^.;]+)""").findFirstMatchIn(text).toSeq.flatMap(m => Normalize.countriesIn(m.group(1)))
       case "goldsmiths" if blocks.exists(_.equalsIgnoreCase("Be Palestinian")) => Seq("PS")
+      case "twente" =>
+        val countryList = body.select("ul").asScala.find { list =>
+          Seq(list, list.parent()).flatMap(e => Option(e.previousElementSibling()))
+            .exists(e => clean(e.text()).equalsIgnoreCase("Countries eligible for this scholarship"))
+        }
+        countryList.toSeq.flatMap(list => Normalize.countriesIn(list.text()))
       case _ => Seq.empty
     }
     val description = blocks.find(t => page.awardEvidence.findFirstIn(t).nonEmpty).getOrElse(evidence.matched)
     val dates = page.deadline.toSeq.flatMap(_.findAllIn(text)).distinct
-    val deadlines = dates.map(deadlineValue).distinct
+    val deadlines = dates.map(awardDate).distinct
     val deadline = if (deadlines.size == 1) deadlines.head else None
     val note = page.deadlineNote.flatMap(_.findFirstIn(text))
-    val opening = captured(page.opening, text).flatMap(Normalize.parseDeadline(_)._1)
+    val opening = captured(page.opening, text).flatMap(awardDate).map(_.value)
     val cycle = captured(page.cycle, text)
     val record = Obj("id" -> (page.id + "-award"), "source_id" -> page.id, "source_record_id" -> "award",
       "title" -> page.title, "provider" -> page.provider, "source_url" -> page.url, "official_url" -> page.url,
@@ -123,9 +142,9 @@ object AwardPages {
       "nationalities" -> strings(citizenship), "funding" -> page.funding, "description" -> description.take(900),
       "eligibility_text" -> blocks.filter(t => page.eligibility.findFirstIn(t).nonEmpty).mkString(" ").take(2800),
       "opens_at" -> opt(opening), "cycle" -> opt(cycle), "identity_resolved" -> cycle.nonEmpty,
-      "deadline" -> opt(deadline), "deadline_text" -> (dates ++ note).distinct.mkString(" / "),
+      "deadline" -> opt(deadline.map(_.value)), "deadline_timezone" -> opt(deadline.flatMap(_.zone)),
+      "deadline_text" -> (dates ++ note).distinct.mkString(" / "),
       "deadline_confidence" -> (if (deadline.nonEmpty) "confirmed" else if (page.recurring && note.nonEmpty) "recurring" else "unknown"))
-    if (deadline.exists(_.contains("T"))) record("deadline_timezone") = "Europe/London"
     val explicitlyOpen = page.accepting.exists(_.findFirstIn(text).nonEmpty)
     val notices = blocks.iterator ++ body.select("h1,h2,h3,h4,strong,span,[role=alert],div:matchesOwn((?i)closed)").asScala.iterator.map(e => clean(e.text()))
     if (notices.exists(s => closeNotice.findFirstIn(s).nonEmpty)) record("reported_status") = "closed"

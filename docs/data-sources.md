@@ -1,5 +1,9 @@
 # Scholarship data source register
 
+## Scheduled source change, 11 December 2026
+
+The Linux collector received HTTP 403 from American University's EGLS page on both 10 and 11 December, before it could parse an award. The default schedule now reads the [University of Twente Scholarship (UTS)](https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/). It reads the master's funding amount, eligible countries and application window from the official page on each visit. The existing Scholars4Dev listing retains the [official AU application link](https://www.american.edu/admissions/international/au-egls-apply.cfm).
+
 ## Collection audit, 10 December 2026
 
 The last completed Linux collection that morning logged 322 source listings. Finder returned 187, IEFA 80, ScholarPal 29, Scholars4dev 18, Amideast 4 and the official university programmes collector 4. All six completed successfully. Only five records were published because 317 matched previously collected content.

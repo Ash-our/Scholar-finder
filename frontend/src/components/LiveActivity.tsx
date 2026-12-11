@@ -19,6 +19,7 @@ const sourceNames: Record<string, string> = {
   goldsmiths: "جامعة غولدسميث",
   ucl: "University College London",
   american: "American University",
+  twente: "جامعة توينتي",
 };
 const eventNames: Record<StreamEvent["event_type"], string> = {
   discovered: "إضافة",

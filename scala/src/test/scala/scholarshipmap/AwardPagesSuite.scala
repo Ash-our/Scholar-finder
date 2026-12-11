@@ -57,6 +57,38 @@ class AwardPagesSuite extends FunSuite {
     assertEquals(goldsmiths("nationalities"), Arr("PS"))
   }
 
+  test("the scheduled Twente source returns one award within its published funding window") {
+    val url = "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/"
+    val html = """<h1>University of Twente Scholarship (UTS)</h1>
+      <ul><li>€ 3,000 - € 22,000 for one year.</li></ul>
+      <button><h3>Countries eligible for this scholarship</h3></button>
+      <section><ul><li>Jordan</li><li>Palestinian Territories</li></ul></section>
+      <p>The UTS is not available for EU/EEA students.</p>
+      <ul><li>Application form opens per 15 October 2026, 09.00 CET</li>
+      <li>Application forms closes per 1 April 2027, 16.00 CET (for programmes starting September 2027)</li></ul>
+      <p>Results will be announced in the first week of May 2027.</p>"""
+    val client = new PageClient {
+      def get(requested: String): String = { assertEquals(requested, url); html }
+    }
+    assert(Adapters.defaultSources.contains("twente"))
+    assert(!Adapters.defaultSources.contains("american"))
+    val records = Adapters.collect("twente", Paths.get("."), client, 10, observed, (_, err) => fail(err.toString))
+    assertEquals(records.size, 1)
+    val award = records.head
+    assertEquals(award("source_id"), Str("twente"))
+    assertEquals(award("official_url"), Str(url))
+    assertEquals(award("cycle"), Str("September 2027"))
+    assertEquals(award("funding"), Str("partial"))
+    assertEquals(award("countries"), Arr("NL"))
+    assertEquals(award("nationalities"), Arr("JO", "PS"))
+    assertEquals(award("opens_at"), Str("2026-10-15T09:00+01:00"))
+    assertEquals(award("deadline"), Str("2027-04-01T16:00+01:00"))
+    assertEquals(award("reported_status"), Str("open"))
+    assertEquals(Catalog.applicationState(award, Instant.parse("2027-04-01T15:00:01Z")), "closed")
+    val withoutOpening = parse("twente", html.replace("Application form opens per", "Last checked"))
+    assertEquals(withoutOpening("reported_status"), Str("unknown"))
+  }
+
   test("scheduled adapters fetch the registered URL and reject missing award evidence") {
     val root = Paths.get(".")
     AwardPages.pages.foreach { page =>
