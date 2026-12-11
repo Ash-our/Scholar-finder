@@ -58,3 +58,25 @@ For the50-record0.65 case: exact observed process-tree peak RSS454,447,104 bytes
 Frozen source SHA-256: `0c403267fff3a6c8aba57994af0330041e9ac835a0dfb9885b2bdf9538102911`.
 
 The historical Python report measures process-tree RSS and Python allocation estimates. Its original timings, JSON and source snapshot remain unchanged; the default runtime and reproduction commands now use Scala.
+
+
+## Scala MinHash analysis (11 Dec 2026)
+
+The reproducible analysis output is stored separately from the earlier benchmark reports:
+
+- `results/scala-minhash-analysis.json`: complete raw measurements.
+- `results/scala-minhash-analysis.csv`: all measurements in tabular form.
+- `results/scala-minhash-summary.csv`: threshold 0.65 comparison by workload and hash-table count.
+- `results/minhash-runtime.svg`: end-to-end runtime comparison.
+- `results/minhash-recall.svg`: recall comparison.
+- `results/minhash-memory.svg`: sampled JVM memory delta comparison.
+
+The run uses the 50-record collected snapshot and generated variants of 100, 250, 500 and 1,000 records. Generated records are derived copies of collected records with modified IDs and added description text; they are synthetic benchmark variants, not additional real scholarships.
+
+MinHash was evaluated with 4, 8, 16 and 32 hash tables, seed 17, and similarity thresholds 0.65 and 0.80. Final candidates were checked using exact Jaccard at the same threshold. In this run, the tested workloads reported no observed false positives or false negatives. This is an observation about these datasets, not a guarantee for arbitrary data.
+
+The results show the practical overhead of Spark on small inputs. At threshold 0.65, exact Jaccard was faster on the 100- and 250-record generated workloads; MinHash with 4 tables was faster on the 500- and 1,000-record variants. Increasing the number of hash tables increased runtime substantially in the larger tests. Therefore, MinHash is not automatically faster: its benefit depends on corpus size, similarity distribution, and parameter choice.
+
+Memory values are sampled JVM heap plus non-heap usage every 100 ms. The reported delta is sampled peak minus baseline, not isolated algorithm memory or process RSS. Short peaks, native allocations and remote executor memory may not be captured. Signature payload is an estimate, not measured total memory.
+
+Timing is end-to-end from raw workload records to collected pairs. Exact timing includes token preparation and exhaustive pair enumeration. MinHash timing includes DataFrame construction, Spark feature preparation, CountVectorizer, MinHash indexing, similarity join and collection. Spark startup and source loading are excluded.
