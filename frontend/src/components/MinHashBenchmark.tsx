@@ -1,4 +1,9 @@
 import { useState } from "react";
+import {
+  ResponsiveContainer, LineChart, Line, BarChart, Bar,
+  PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid,
+  Tooltip, Legend, ReferenceLine
+} from "recharts";
 import benchmark from "../data/minhash-benchmark.json";
 
 type Result = {
@@ -35,97 +40,201 @@ type Metric = {
   maximum?: number;
 };
 
+const formatValue = (value: number) =>
+  Number(value.toFixed(3)).toLocaleString("en-US");
+
 function ChartPanel({
   metric,
   rows,
+  selectedSize,
+  selectedTables,
 }: {
   metric: Metric;
   rows: Result[];
+  selectedSize: number;
+  selectedTables: number;
 }) {
-  const selected = rows.filter(
-    r => !metric.approximateOnly || r.method === "spark_minhash_lsh"
+  const isDonut = metric.unit === "%";
+  const isLine =
+    metric.title === "Execution Time" ||
+    metric.title === "Speedup vs Exact Jaccard";
+
+  const series = [
+    ...(!metric.approximateOnly
+      ? [{ key: "exact", name: "Exact Jaccard", color: colors[0] }]
+      : []),
+    ...tables.map((n, i) => ({
+      key: `mh${n}`,
+      name: `MinHash ${n}`,
+      color: colors[i + 1],
+    })),
+  ];
+
+  const chartData = sizes.map(size => {
+    const point: Record<string, number | string | null> = {
+      records: size,
+      dataset: size === 50 ? "Real" : "Generated",
+    };
+
+    for (const r of rows.filter(r => r.records === size)) {
+      const key = r.num_hash_tables
+        ? `mh${r.num_hash_tables}`
+        : "exact";
+      point[key] = metric.value(r) ?? null;
+    }
+
+    return point;
+  });
+
+  const selected = rows.find(r =>
+    r.records === selectedSize &&
+    r.num_hash_tables === selectedTables
   );
 
-  const maximum = metric.maximum ?? Math.max(
-    0.001,
-    ...selected.map(r => metric.value(r) ?? 0)
-  );
+  const value = selected ? metric.value(selected) : null;
+  const isError = metric.title.includes("False");
+  const mainColor = isError ? "#dc2626" : "#0f766e";
 
-  const format = (v: number) =>
-    Number(v.toFixed(3)).toLocaleString("en-US");
+  const donutData = value == null ? [] : [
+    { name: metric.title, value },
+    { name: isError ? "Non-error rate" : "Remaining", value: 100 - value },
+  ];
+
+  const tooltipFormatter = (v: unknown) =>
+    typeof v === "number"
+      ? `${formatValue(v)} ${metric.unit}`
+      : "N/A";
 
   return (
-    <figure className="mh-chart" dir="ltr">
+    <figure className="mh-chart mh-modern-chart" dir="ltr">
       <figcaption>{metric.title}</figcaption>
       <div className="mh-unit">{metric.unit}</div>
 
-      <div className="mh-plot">
-        <div className="mh-axis">
-          {[1, 0.75, 0.5, 0.25, 0].map(v => (
-            <span key={v}>{format(maximum * v)}</span>
-          ))}
-        </div>
-
-        <div className="mh-groups">
-          {sizes.map(size => (
-            <div className="mh-group" key={size}>
-              <div className="mh-bars">
-                {selected.filter(r => r.records === size).map(r => {
-                  const value = metric.value(r);
-                  const index = r.num_hash_tables
-                    ? tables.indexOf(r.num_hash_tables) + 1
-                    : 0;
-
-                  return (
-                    <div
-                      className="mh-bar-slot"
-                      key={methodName(r)}
-                      tabIndex={0}
-                      aria-label={`${methodName(r)}: ${value == null ? "N/A" : format(value)}`}
-                      title={`${size} records | ${methodName(r)} | ${value == null ? "N/A" : format(value) + " " + metric.unit}`}
-                    >
-                      {value == null ? (
-                        <span className="mh-na">N/A</span>
-                      ) : value === 0 ? (
-                        <span className="mh-zero">0</span>
-                      ) : (
-                        <div
-                          className="mh-bar"
-                          style={{
-                            height: `${Math.max(0, value / maximum * 100)}%`,
-                            backgroundColor: colors[index],
-                          }}
-                        >
-                          <span>{format(value)}</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <small>{size}</small>
-              <small>{size === 50 ? "Real" : "Generated"}</small>
+      {isDonut ? (
+        <>
+          <div className="mh-donut-wrap">
+            {value == null ? (
+              <div className="mh-donut-na">N/A</div>
+            ) : (
+              <ResponsiveContainer width="100%" height={240}>
+                <PieChart>
+                  <Pie
+                    data={donutData}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius="62%"
+                    outerRadius="85%"
+                    stroke="none"
+                    isAnimationActive={false}
+                  >
+                    <Cell fill={mainColor} />
+                    <Cell fill={isError ? "#16a34a" : "#e2e8f0"} />
+                  </Pie>
+                  <Tooltip formatter={tooltipFormatter} />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+            <div className="mh-donut-center">
+              <strong>
+                {value == null ? "N/A" : `${formatValue(value)}%`}
+              </strong>
+              <small>{metric.title}</small>
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
 
-      <div className="mh-legend">
-        {!metric.approximateOnly && (
-          <span><i style={{ background: colors[0] }} />Exact</span>
+          <div className="mh-selection-summary">
+            <span>{selectedSize} records</span>
+            <span>{selectedSize === 50 ? "Real" : "Generated"}</span>
+            <span>{selectedTables} hash tables</span>
+          </div>
+        </>
+      ) : isLine ? (
+        <ResponsiveContainer width="100%" height={310}>
+          <LineChart data={chartData} margin={{ top: 12, right: 18, left: 0, bottom: 12 }}>
+            <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
+            <XAxis dataKey="records" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} width={48} domain={[0, "auto"]} />
+            <Tooltip
+              formatter={tooltipFormatter}
+              labelFormatter={label =>
+                `${label} records (${Number(label) === 50 ? "Real" : "Generated"})`
+              }
+            />
+            <Legend wrapperStyle={{ fontSize: 11 }} />
+            {metric.title.includes("Speedup") && (
+              <ReferenceLine y={1} stroke="#64748b" strokeDasharray="5 5" />
+            )}
+            {series.map(item => (
+              <Line
+                key={item.key}
+                type="linear"
+                dataKey={item.key}
+                name={item.name}
+                stroke={item.color}
+                strokeWidth={2.5}
+                dot={{ r: 4 }}
+                activeDot={{ r: 7 }}
+                connectNulls={false}
+                isAnimationActive={false}
+              />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
+      ) : (
+        <ResponsiveContainer width="100%" height={350}>
+          <BarChart
+            layout="vertical"
+            data={chartData}
+            margin={{ top: 8, right: 18, left: 0, bottom: 8 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
+            <XAxis
+              type="number"
+              domain={[0, metric.maximum ?? "auto"]}
+              tick={{ fontSize: 11 }}
+            />
+            <YAxis
+              type="category"
+              dataKey="records"
+              width={48}
+              tick={{ fontSize: 11 }}
+            />
+            <Tooltip formatter={tooltipFormatter} />
+            <Legend wrapperStyle={{ fontSize: 11 }} />
+            {series.map(item => (
+              <Bar
+                key={item.key}
+                dataKey={item.key}
+                name={item.name}
+                fill={item.color}
+                radius={[0, 4, 4, 0]}
+                isAnimationActive={false}
+              />
+            ))}
+          </BarChart>
+        </ResponsiveContainer>
+      )}
+
+      {!isDonut && (
+        <div className="mh-chart-footer">
+          Dataset size: 50 real records; 100-1000 generated.
+        </div>
+      )}
+
+      {metric.title === "False Negative Count" &&
+        rows.every(r => (r.false_negatives ?? 0) === 0) && (
+          <div className="mh-zero-summary">
+            0 false negatives across all tested configurations
+          </div>
         )}
-        {tables.map((n, i) => (
-          <span key={n}>
-            <i style={{ background: colors[i + 1] }} />{n} tables
-          </span>
-        ))}
-      </div>
     </figure>
   );
 }
 
 export function MinHashBenchmark() {
   const [threshold, setThreshold] = useState(0.65);
+  const [selectedSize, setSelectedSize] = useState(50);
+  const [selectedTables, setSelectedTables] = useState(4);
 
   const rows = results.filter(
     r => r.similarity_threshold === threshold
@@ -239,9 +348,43 @@ export function MinHashBenchmark() {
         البيانات الأكبر من 50 سجلًا مولّدة لأغراض الاختبار.
       </p>
 
+      <div className="mh-filter-panel" dir="ltr">
+        <label>
+          Dataset size
+          <select
+            value={selectedSize}
+            onChange={e => setSelectedSize(Number(e.target.value))}
+          >
+            {sizes.map(size => (
+              <option key={size} value={size}>
+                {size} records ({size === 50 ? "Real" : "Generated"})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Hash tables
+          <select
+            value={selectedTables}
+            onChange={e => setSelectedTables(Number(e.target.value))}
+          >
+            {tables.map(n => (
+              <option key={n} value={n}>{n} tables</option>
+            ))}
+          </select>
+        </label>
+        <small>Filters apply to percentage charts.</small>
+      </div>
+
       <div className="mh-chart-grid">
         {metrics.map(metric => (
-          <ChartPanel key={metric.title} metric={metric} rows={rows} />
+          <ChartPanel
+            key={metric.title}
+            metric={metric}
+            rows={rows}
+            selectedSize={selectedSize}
+            selectedTables={selectedTables}
+          />
         ))}
       </div>
 
