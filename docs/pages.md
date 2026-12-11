@@ -8,6 +8,8 @@ Open **حمّل وشغّل محليًا** and download the Windows launcher. Ope
 
 After running the current launcher once, click **افتح البث على جهازك** on the website to start the installed app and open Live when it is ready. This also works after a restart. Allow the browser to open Scholar Finder if prompted. The launcher keeps an installed copy and registers the `scholarfinder://live` link for the current Windows user. If you already downloaded an older launcher, download the current one and run it once to enable the link.
 
+To connect the website button to an existing completed installation, open PowerShell in the folder containing the current launcher and run `.\scholar-finder-windows.exe --enable-live`. This registers the link for the newest completed local release and keeps using its data and dependencies.
+
 The launcher uses `%LOCALAPPDATA%\ScholarFinder` by default. If there is too little space for a new setup, it asks the visitor to choose a local folder on a drive with at least 4 GiB available. Fresh MongoDB installs keep the server and license files. Each release has its own checkout, so previously collected data stays in the release that wrote it.
 
 To stop the running Windows app, click **إيقاف** in the local site's header and confirm. The collected data and checkpoints stay on disk. For a release installed before this button was added, open PowerShell in that release's `scholar-finder` directory and run `.\scripts\Stop-Project.ps1` before starting the new launcher.

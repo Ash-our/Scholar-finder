@@ -20,12 +20,11 @@ export function HostedLive() {
           تحميل المشغّل
         </a>
       </div>
-      {launchRequested && (
-        <p className="local-setup-note" role="status">
-          وافق على فتح التطبيق عند طلب المتصفّح. إذا تعذّر الفتح، شغّل المشغّل
-          المحدّث مرة واحدة.
-        </p>
-      )}
+      <p className="local-setup-note" role={launchRequested ? "status" : undefined}>
+        {launchRequested
+          ? "وافق على فتح التطبيق عند طلب المتصفّح. إذا لم يظهر الطلب أو لم يبدأ التطبيق، شغّل مشغّل Windows المحدّث مرة واحدة."
+          : "لربط زر البث بجهازك، افتح مشغّل Windows المحدّث مرة واحدة."}
+      </p>
     </main>
   );
 }

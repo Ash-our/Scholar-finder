@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Cryptography;
 using System.Windows.Forms;
@@ -32,10 +33,16 @@ internal static class ScholarFinderLauncher
     private const long MinimumSetupSpace = MinimumSetupGiB * 1024L * 1024 * 1024;
     private const string LocationFile = "install-location.txt";
     private const string OwnerMarker = ".scholar-finder-root";
+    private const string InstallMarker = ".scholar-finder-install";
+    private const string SetupMarker = @".runtime\launcher-setup.complete";
     private const string LiveLink = "scholarfinder://live";
     private const string LocalAddress = "http://127.0.0.1:8000/";
     private const string ProtocolKey = @"Software\Classes\scholarfinder";
     private const string ProtocolOwner = "ScholarFinderLauncher";
+    private const string ProtocolReleaseId = "ScholarFinderReleaseId";
+
+    [DllImport("shell32.dll")]
+    private static extern void SHChangeNotify(int eventId, uint flags, IntPtr item1, IntPtr item2);
 
     [STAThread]
     private static int Main(string[] args)
@@ -46,6 +53,20 @@ internal static class ScholarFinderLauncher
             {
                 using (Stream project = OpenResource(ProjectResource))
                     Console.WriteLine("Verified embedded project ZIP SHA-256: " + VerifyProject(project));
+                return 0;
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error.Message);
+                return 1;
+            }
+        }
+        if (args.Length == 1 && args[0] == "--enable-live")
+        {
+            try
+            {
+                EnableLiveForExistingInstall(UserSettingsDirectory());
+                Console.WriteLine("The website Live link is enabled for the installed Scholar Finder release.");
                 return 0;
             }
             catch (Exception error)
@@ -72,9 +93,7 @@ internal static class ScholarFinderLauncher
 
         try
         {
-            string localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            if (String.IsNullOrEmpty(localData)) throw new IOException("Windows did not provide a local application data folder.");
-            RunSetup(Path.Combine(localData, "ScholarFinder"), true, openLive);
+            RunSetup(UserSettingsDirectory(), true, openLive);
             return 0;
         }
         catch (Exception error)
@@ -87,6 +106,13 @@ internal static class ScholarFinderLauncher
         }
     }
 
+    private static string UserSettingsDirectory()
+    {
+        string localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if (String.IsNullOrEmpty(localData)) throw new IOException("Windows did not provide a local application data folder.");
+        return Path.Combine(localData, "ScholarFinder");
+    }
+
     private static bool IsLiveLink(string value)
     {
         return String.Equals(value, LiveLink, StringComparison.OrdinalIgnoreCase) ||
@@ -95,20 +121,22 @@ internal static class ScholarFinderLauncher
 
     private static void RunSetup(string settingsDirectory, bool openBrowser, bool openLive)
     {
-        string settingsRoot = PrepareDirectory(settingsDirectory);
-        string lockPath = Path.Combine(settingsRoot, "setup.lock");
-        RefuseReparsePoint(lockPath);
+        string settingsRoot = openLive ? LocalFolder(settingsDirectory) : PrepareDirectory(settingsDirectory);
 
-        using (FileStream installLock = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        using (FileStream installLock = OpenSetupLock(settingsRoot))
         {
-            string appRoot = ResolveAppRoot(settingsRoot);
+            string appRoot = openLive ? ExistingAppRoot(settingsRoot) : ResolveAppRoot(settingsRoot);
             if (appRoot == null) return;
-            string installs = PrepareDirectory(Path.Combine(appRoot, "releases"));
-            string runtimes = PrepareDirectory(Path.Combine(appRoot, "tools"));
-            string checkout = InstallProject(installs);
-            string powerShell = EnsureTool(runtimes, PowerShellDirectory, PowerShellUrl, PowerShellChecksum, "pwsh.exe");
+            string installs = Path.Combine(appRoot, "releases");
+            string runtimes = Path.Combine(appRoot, "tools");
+            string checkout = openLive ? GetRegisteredCheckout(installs) : InstallProject(PrepareDirectory(installs));
+            RefuseReparsePoint(runtimes);
+            string powerShell = openLive ? InstalledTool(runtimes, PowerShellDirectory, PowerShellChecksum, "pwsh.exe") :
+                EnsureTool(PrepareDirectory(runtimes), PowerShellDirectory, PowerShellUrl, PowerShellChecksum, "pwsh.exe");
             string policyArgument = PowerShellPolicyArgument(powerShell);
-            string node = EnsureTool(runtimes, NodeDirectory, NodeUrl, NodeChecksum, Path.Combine(NodeDirectory, "node.exe"));
+            string nodeEntry = Path.Combine(NodeDirectory, "node.exe");
+            string node = openLive ? InstalledTool(runtimes, NodeDirectory, NodeChecksum, nodeEntry) :
+                EnsureTool(runtimes, NodeDirectory, NodeUrl, NodeChecksum, nodeEntry);
             string nodeHome = Path.GetDirectoryName(node);
             RequireFile(Path.Combine(nodeHome, "npm.cmd"));
 
@@ -136,7 +164,7 @@ internal static class ScholarFinderLauncher
             }
             if (openBrowser)
             {
-                if (!openLive && !TryEnableWebsiteLink(appRoot))
+                if (!openLive && !TryEnableWebsiteLink(appRoot, Path.GetFileName(Path.GetDirectoryName(checkout))))
                     MessageBox.Show("تعذّر تفعيل زر البث في الموقع. يمكنك فتح خريطة المنح باستخدام هذا المشغّل.",
                         "خريطة المنح", MessageBoxButtons.OK, MessageBoxIcon.Information,
                         MessageBoxDefaultButton.Button1, MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
@@ -145,16 +173,122 @@ internal static class ScholarFinderLauncher
         }
     }
 
+    private static FileStream OpenSetupLock(string settingsRoot)
+    {
+        string lockPath = Path.Combine(settingsRoot, "setup.lock");
+        RefuseReparsePoint(lockPath);
+        return new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+    }
+
+    private static string ExistingAppRoot(string settingsRoot)
+    {
+        return ReadConfiguredAppRoot(settingsRoot) ?? LocalFolder(settingsRoot);
+    }
+
+    private static void EnableLiveForExistingInstall(string settingsDirectory)
+    {
+        if (!Directory.Exists(settingsDirectory))
+            throw new IOException("Run the Scholar Finder launcher to finish setup before enabling its Live link.");
+        string settingsRoot = LocalFolder(settingsDirectory);
+        using (FileStream installLock = OpenSetupLock(settingsRoot))
+        {
+            string appRoot = ExistingAppRoot(settingsRoot);
+            string checkout = FindLatestCompletedCheckout(Path.Combine(appRoot, "releases"));
+            if (checkout == null)
+                throw new IOException("Run the Scholar Finder launcher to finish setup before enabling its Live link.");
+            string releaseId = Path.GetFileName(Path.GetDirectoryName(checkout));
+            if (!TryEnableWebsiteLink(appRoot, releaseId))
+                throw new IOException("The website Live link could not be registered for this Windows user.");
+        }
+    }
+
+    private static string GetRegisteredCheckout(string installs)
+    {
+        RefuseReparsePoint(installs);
+        using (RegistryKey protocol = Registry.CurrentUser.OpenSubKey(ProtocolKey))
+        {
+            string releaseId = protocol != null && IsOwnedProtocol(protocol) ?
+                protocol.GetValue(ProtocolReleaseId, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string : null;
+            string checkout = CompletedCheckout(installs, releaseId);
+            if (checkout == null) throw new IOException("The Live link has no completed release. Run the launcher with --enable-live to reconnect it.");
+            return checkout;
+        }
+    }
+
+    private static string FindLatestCompletedCheckout(string installs)
+    {
+        RefuseReparsePoint(installs);
+        if (!Directory.Exists(installs)) return null;
+        string latest = null;
+        DateTime latestSetup = DateTime.MinValue;
+        foreach (string release in Directory.EnumerateDirectories(installs))
+        {
+            string checkout = CompletedCheckout(installs, Path.GetFileName(release));
+            if (checkout == null) continue;
+            DateTime setup = File.GetLastWriteTimeUtc(Path.Combine(checkout, SetupMarker));
+            if (latest == null || setup > latestSetup || (setup == latestSetup && String.CompareOrdinal(checkout, latest) > 0))
+            {
+                latest = checkout;
+                latestSetup = setup;
+            }
+        }
+        return latest;
+    }
+
+    private static bool IsLowerHex(string value, int length)
+    {
+        if (value == null || value.Length != length) return false;
+        foreach (char ch in value)
+            if (!((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))) return false;
+        return true;
+    }
+
+    private static string CompletedCheckout(string installs, string releaseId)
+    {
+        if (!IsLowerHex(releaseId, 20)) return null;
+        string release = Path.Combine(installs, releaseId);
+        try
+        {
+            RefuseReparsePoint(release);
+            string marker = Path.Combine(release, InstallMarker);
+            RequireFile(marker);
+            if (new FileInfo(marker).Length != 64) return null;
+            string hash = File.ReadAllText(marker);
+            if (!IsLowerHex(hash, 64) || !hash.StartsWith(releaseId, StringComparison.Ordinal)) return null;
+
+            string checkout = Path.Combine(release, "scholar-finder");
+            RefuseReparsePoint(checkout);
+            foreach (string relative in new[] { "scripts", ".runtime", "target", "frontend", @"frontend\dist" })
+                RefuseReparsePoint(Path.Combine(checkout, relative));
+            RequireFile(Path.Combine(checkout, SetupMarker));
+            foreach (string relative in new[] { @"scripts\Launch-Local.ps1", @"scripts\Start-LocalServices.ps1",
+                @"scripts\Start-Project.ps1", @"scripts\Invoke-Scala.ps1", @".runtime\java-home.txt",
+                @"target\runtime-classpath.txt", @"frontend\dist\index.html" })
+            {
+                string path = Path.Combine(checkout, relative);
+                RequireFile(path);
+                if (new FileInfo(path).Length == 0) return null;
+            }
+            return checkout;
+        }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
+        catch (SecurityException) { return null; }
+    }
+
     private static string BrowserAddress(bool openLive)
     {
         return openLive ? LocalAddress + "#live" : LocalAddress;
     }
 
-    private static bool TryEnableWebsiteLink(string appRoot)
+    private static bool TryEnableWebsiteLink(string appRoot, string releaseId)
     {
         try
         {
-            if (!CanRegisterProtocol(Registry.CurrentUser) || !CanRegisterProtocol(Registry.LocalMachine))
+            string installs = Path.Combine(appRoot, "releases");
+            RefuseReparsePoint(installs);
+            if (CompletedCheckout(installs, releaseId) == null ||
+                !CanRegisterProtocol(Registry.CurrentUser) || !CanRegisterProtocol(Registry.LocalMachine))
                 return false;
 
             string launcher = PersistProtocolLauncher(appRoot, Assembly.GetExecutingAssembly().Location);
@@ -164,6 +298,7 @@ internal static class ScholarFinderLauncher
                     throw new IOException("The website link is already registered.");
 
                 protocol.SetValue(ProtocolOwner, "1", RegistryValueKind.String);
+                protocol.SetValue(ProtocolReleaseId, releaseId, RegistryValueKind.String);
                 protocol.SetValue("", "URL:Scholar Finder", RegistryValueKind.String);
                 protocol.SetValue("URL Protocol", "", RegistryValueKind.String);
                 using (RegistryKey command = protocol.CreateSubKey(@"shell\open\command"))
@@ -172,6 +307,9 @@ internal static class ScholarFinderLauncher
                     command.SetValue("", ProtocolCommand(launcher), RegistryValueKind.String);
                 }
             }
+            // Invalidate the Shell's cached lookup after adding or updating the association.
+            const int associationsChanged = 0x08000000;
+            SHChangeNotify(associationsChanged, 0, IntPtr.Zero, IntPtr.Zero);
             return true;
         }
         catch (IOException) { return false; }
@@ -199,7 +337,8 @@ internal static class ScholarFinderLauncher
     {
         string hash;
         using (Stream contents = File.OpenRead(source)) hash = Checksum(contents);
-        string launchers = PrepareDirectory(Path.Combine(appRoot, "tools", "launchers"));
+        string tools = PrepareDirectory(Path.Combine(appRoot, "tools"));
+        string launchers = PrepareDirectory(Path.Combine(tools, "launchers"));
         string folder = PrepareDirectory(Path.Combine(launchers, hash));
         string launcher = Path.Combine(folder, "ScholarFinderLauncher.exe");
         RefuseReparsePoint(launcher);
@@ -225,7 +364,7 @@ internal static class ScholarFinderLauncher
                 throw new IOException("The installed website launcher could not be verified.");
     }
 
-    private static string ResolveAppRoot(string settingsRoot)
+    private static string ReadConfiguredAppRoot(string settingsRoot)
     {
         string settings = Path.Combine(settingsRoot, LocationFile);
         RefuseReparsePoint(settings);
@@ -242,7 +381,14 @@ internal static class ScholarFinderLauncher
                 throw new IOException("The saved Scholar Finder folder belongs to a different installation.");
             return root;
         }
+        return null;
+    }
 
+    private static string ResolveAppRoot(string settingsRoot)
+    {
+        string configured = ReadConfiguredAppRoot(settingsRoot);
+        if (configured != null) return configured;
+        string settings = Path.Combine(settingsRoot, LocationFile);
         string releases = Path.Combine(settingsRoot, "releases");
         RefuseReparsePoint(releases);
         if (Directory.Exists(releases) && Directory.GetFileSystemEntries(releases).Length > 0)
@@ -397,6 +543,14 @@ internal static class ScholarFinderLauncher
             }
             finally { if (File.Exists(download)) File.Delete(download); }
         }
+        return InstalledTool(runtimes, name, hash, executable);
+    }
+
+    private static string InstalledTool(string runtimes, string name, string hash, string executable)
+    {
+        string path = Path.Combine(runtimes, name);
+        string parent = Path.GetDirectoryName(executable);
+        if (!String.IsNullOrEmpty(parent)) RefuseReparsePoint(Path.Combine(path, parent));
         CheckInstallation(path, hash, executable);
         return Path.Combine(path, executable);
     }
@@ -471,7 +625,7 @@ internal static class ScholarFinderLauncher
                 }
             }
             RequireFile(Path.Combine(staging, requiredFile));
-            using (var marker = new StreamWriter(new FileStream(Path.Combine(staging, ".scholar-finder-install"), FileMode.CreateNew)))
+            using (var marker = new StreamWriter(new FileStream(Path.Combine(staging, InstallMarker), FileMode.CreateNew)))
                 marker.Write(hash);
             Directory.Move(staging, location);
         }
@@ -502,7 +656,7 @@ internal static class ScholarFinderLauncher
     private static void CheckInstallation(string root, string hash, string requiredFile)
     {
         RefuseReparsePoint(root);
-        string marker = Path.Combine(root, ".scholar-finder-install");
+        string marker = Path.Combine(root, InstallMarker);
         RequireFile(marker);
         if (!File.ReadAllText(marker).Equals(hash, StringComparison.OrdinalIgnoreCase))
             throw new IOException("The Scholar Finder install folder contains different files. Its contents were kept.");
