@@ -1,3 +1,4 @@
+import { CollectionAnalytics } from "./CollectionAnalytics";
 import { MinHashBenchmark } from "./MinHashBenchmark";
 import { useEffect, useState } from "react";
 import { BarChart3, CalendarDays, RefreshCw } from "lucide-react";
@@ -146,6 +147,7 @@ export function Insights({
           </section>
         </>
       )}
+      <CollectionAnalytics />
       <MinHashBenchmark />
     </main>
   );
