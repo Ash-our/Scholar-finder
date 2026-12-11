@@ -2,6 +2,7 @@ param([string]$JavaHome = '')
 $ErrorActionPreference = 'Stop'
 $scholarRoot = Split-Path -Parent $PSScriptRoot
 $scholarRuntime = Join-Path $scholarRoot '.runtime'
+$scholarState = if ($env:SM_LAUNCHER_STATE) { $env:SM_LAUNCHER_STATE } else { $scholarRuntime }
 if (-not $JavaHome) {
     $scholarJavaHomeFile = Join-Path $scholarRuntime 'java-home.txt'
     if (Test-Path -LiteralPath $scholarJavaHomeFile) { $JavaHome = (Get-Content -LiteralPath $scholarJavaHomeFile -Raw).Trim() }
@@ -12,11 +13,11 @@ if (-not $JavaHome) {
 }
 if (-not $JavaHome) { throw 'Java 21 is required. Pass -JavaHome <JDK21 directory>.' }
 $scholarJava = Join-Path $JavaHome 'bin\java.exe'
-$scholarKafka = Join-Path $scholarRuntime 'kafka_2.13-3.9.1'
-$scholarMongo = Get-ChildItem -LiteralPath $scholarRuntime -Directory -Filter 'mongodb-*' | Select-Object -First 1
+$scholarKafka = Join-Path $scholarState 'kafka_2.13-3.9.1'
+$scholarMongo = Get-ChildItem -LiteralPath $scholarState -Directory -Filter 'mongodb-*' | Select-Object -First 1
 if (-not $scholarMongo -or -not (Test-Path -LiteralPath $scholarKafka)) { throw 'Run scripts/Fetch-Runtime.ps1 first.' }
 $scholarLogs = Join-Path $scholarRuntime 'logs'
-$scholarMongoData = Join-Path $scholarRuntime 'mongo-data'
+$scholarMongoData = Join-Path $scholarState 'mongo-data'
 New-Item -ItemType Directory -Force -Path $scholarLogs,$scholarMongoData | Out-Null
 function Test-ScholarPort([int]$Port) {
     $scholarSocket = [System.Net.Sockets.TcpClient]::new()
@@ -30,9 +31,10 @@ if (-not (Test-ScholarPort 27017)) {
     $scholarMongoArgs = @('--dbpath',('"' + $scholarMongoData + '"'),'--bind_ip','127.0.0.1','--port','27017','--wiredTigerCacheSizeGB','0.25','--logpath',('"' + (Join-Path $scholarLogs 'mongo.log') + '"'),'--logappend')
     $scholarMongoProcess = Start-Process -FilePath $scholarMongoExe -ArgumentList $scholarMongoArgs -WindowStyle Hidden -PassThru
     $scholarOwned['mongo'] = $scholarMongoProcess.Id
+    $scholarOwned | ConvertTo-Json | Set-Content -LiteralPath $scholarOwnedPath -Encoding utf8
 }
 if (-not (Test-ScholarPort 9092)) {
-    $scholarKafkaData = (Join-Path $scholarRuntime 'kafka-data').Replace('\','/')
+    $scholarKafkaData = (Join-Path $scholarState 'kafka-data').Replace('\','/')
     # Java Properties reads this file as Latin-1. Preserve Windows profile and folder names.
     $scholarKafkaLogDirProperty = [regex]::Replace($scholarKafkaData, '[^\x20-\x7e]', {
         param($Character)

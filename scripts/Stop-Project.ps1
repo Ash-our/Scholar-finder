@@ -1,8 +1,9 @@
-param([switch]$LocalOnly)
+param([switch]$LocalOnly, [string]$PreviousCheckout)
 $ErrorActionPreference = 'Stop'
-$scholarRoot = Split-Path -Parent $PSScriptRoot
+$scholarRoot = if ($PreviousCheckout) { $PreviousCheckout } else { Split-Path -Parent $PSScriptRoot }
 $scholarPrefix = $scholarRoot.TrimEnd('\') + '\'
-if(-not $LocalOnly -and (Test-Path -LiteralPath (Join-Path $scholarRoot '.runtime\public-preview.json'))){& (Join-Path $PSScriptRoot 'Stop-PublicPreview.ps1')}
+if(-not $LocalOnly -and -not $PreviousCheckout -and (Test-Path -LiteralPath (Join-Path $scholarRoot '.runtime\public-preview.json'))){& (Join-Path $PSScriptRoot 'Stop-PublicPreview.ps1')}
+$scholarMongoData = if ($env:SM_LAUNCHER_STATE) { Join-Path $env:SM_LAUNCHER_STATE 'mongo-data' } else { Join-Path $scholarPrefix '.runtime\mongo-data' }
 function Stop-ScholarTree([int]$ScholarProcessId) {
     # An API-started stop script is itself a child of the project API.
     if ($ScholarProcessId -eq $PID) { return }
@@ -30,7 +31,7 @@ $scholarOwnedProcesses = foreach ($scholarPidFile in @('.runtime\app-processes.j
         $scholarMatch = switch ($scholarEntry.Key) {
             { $_ -in 'api', 'streaming', 'collectors', 'batch' } { 'java.exe', ('@' + (Join-Path $scholarPrefix ".runtime\scala-$_.args")) }
             'kafka' { 'java.exe', (Join-Path $scholarPrefix '.runtime\kafka.properties') }
-            'mongo' { 'mongod.exe', (Join-Path $scholarPrefix '.runtime\mongo-data') }
+            'mongo' { 'mongod.exe', $scholarMongoData }
         }
         if ($scholarMatch -and $scholarProcess.ExecutablePath -and $scholarProcess.CommandLine -and
             [IO.Path]::GetFileName($scholarProcess.ExecutablePath) -eq $scholarMatch[0] -and
@@ -42,7 +43,9 @@ $scholarOwnedProcesses = foreach ($scholarPidFile in @('.runtime\app-processes.j
 if ($LocalOnly -and -not ($scholarOwnedProcesses | Where-Object Name -eq 'api')) {
     throw 'The managed local API could not be identified.'
 }
-foreach ($scholarOwned in ($scholarOwnedProcesses | Sort-Object { $_.Name -eq 'api' })) {
+foreach ($scholarOwned in ($scholarOwnedProcesses | Sort-Object {
+    if ($PreviousCheckout) { $_.Name -in @('mongo', 'kafka') } else { $_.Name -eq 'api' }
+})) {
     Stop-ScholarTree $scholarOwned.Id
     Write-Output ('Stopped project process: ' + $scholarOwned.Name)
 }

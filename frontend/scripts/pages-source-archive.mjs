@@ -78,4 +78,5 @@ export function createSourceArchive(output) {
     ],
     { cwd, stdio: "inherit" },
   );
+  return commit;
 }

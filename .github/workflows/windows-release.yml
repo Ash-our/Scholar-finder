@@ -1,0 +1,98 @@
+name: Publish Scholar Finder for Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scholar-finder-windows-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Ash-our/Scholar-finder' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend test
+      - run: npm --prefix frontend run test:pages
+      - run: npm --prefix frontend run build:pages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-release
+          path: |
+            frontend/dist-pages/downloads/windows-launcher.json
+            frontend/dist-pages/downloads/scholar-finder-windows.exe
+            frontend/dist-pages/downloads/scholar-finder.zip
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-release
+          path: release
+      - name: Verify package and commit
+        shell: bash
+        working-directory: release
+        run: |
+          set -euo pipefail
+          # git archive records the full source commit in the ZIP comment.
+          test "$(tail -c 40 scholar-finder.zip)" = "$GITHUB_SHA"
+          package_sha="$(sha256sum scholar-finder.zip | cut -d ' ' -f1)"
+          launcher_sha="$(sha256sum scholar-finder-windows.exe | cut -d ' ' -f1)"
+          jq -e --arg commit "$GITHUB_SHA" --arg package "$package_sha" --arg launcher "$launcher_sha" '
+            .available == true and .commit == $commit and
+            .packageSha256 == $package and .launcherSha256 == $launcher
+          ' windows-launcher.json
+      - name: Publish this main commit
+        shell: bash
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="windows-$GITHUB_SHA"
+          files=(windows-launcher.json scholar-finder-windows.exe scholar-finder.zip)
+
+          if tag_commit="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null)" &&
+             [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+            echo "The release tag points at a different commit." >&2
+            exit 1
+          fi
+
+          if release="$(gh release view "$tag" --json isDraft,targetCommitish,assets 2>/dev/null)"; then
+            jq -e --arg commit "$GITHUB_SHA" '.targetCommitish == $commit' <<< "$release"
+            if jq -e '.isDraft == false' <<< "$release"; then
+              jq -e '[.assets[].name] | sort == ["scholar-finder-windows.exe", "scholar-finder.zip", "windows-launcher.json"]' <<< "$release"
+              exit
+            fi
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --latest=false \
+              --title "Scholar Finder for Windows (${GITHUB_SHA:0:12})" \
+              --notes "Windows launcher and matching source for commit $GITHUB_SHA."
+          fi
+          gh release upload "$tag" "${files[@]}" --clobber
+          gh release edit "$tag" --draft=false --latest=false

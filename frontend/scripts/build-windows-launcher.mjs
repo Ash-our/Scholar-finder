@@ -13,8 +13,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { maxAssetBytes, repository } from "./pages-catalogue.mjs";
 
-export async function buildWindowsLauncher(projectArchive, outputDirectory) {
-  let available = false;
+export async function buildWindowsLauncher(
+  projectArchive,
+  outputDirectory,
+  commit,
+) {
+  let release = { available: false };
   if (process.platform === "win32") {
     const framework = path.join(
       process.env.SystemRoot || "C:\\Windows",
@@ -28,14 +32,17 @@ export async function buildWindowsLauncher(projectArchive, outputDirectory) {
     const source = fileURLToPath(
       new URL("scripts/windows-launcher/ScholarFinderLauncher.cs", repository),
     );
+    const updater = fileURLToPath(
+      new URL("scripts/windows-launcher/ScholarFinderUpdate.cs", repository),
+    );
     const workRoot = fileURLToPath(new URL(".runtime/", repository));
     await mkdir(workRoot, { recursive: true });
     const work = await mkdtemp(path.join(workRoot, "windows-launcher-"));
     const checksumFile = path.join(work, "payload.sha256");
-    const checksum = createHash("sha256")
+    const packageSha256 = createHash("sha256")
       .update(await readFile(projectArchive))
       .digest("hex");
-    await writeFile(checksumFile, checksum, { encoding: "utf8", flag: "wx" });
+    await writeFile(checksumFile, packageSha256, { encoding: "utf8", flag: "wx" });
     try {
       execFileSync(
         path.join(framework, "csc.exe"),
@@ -48,10 +55,12 @@ export async function buildWindowsLauncher(projectArchive, outputDirectory) {
           "/warnaserror+",
           `/out:${executable}`,
           `/reference:${path.join(framework, "System.IO.Compression.dll")}`,
+          `/reference:${path.join(framework, "System.Runtime.Serialization.dll")}`,
           `/reference:${path.join(framework, "System.Windows.Forms.dll")}`,
           `/resource:${fileURLToPath(projectArchive)},scholar-finder.zip`,
           `/resource:${checksumFile},scholar-finder.zip.sha256`,
           source,
+          updater,
         ],
         { stdio: "inherit" },
       );
@@ -63,11 +72,14 @@ export async function buildWindowsLauncher(projectArchive, outputDirectory) {
       await unlink(checksumFile);
       await rmdir(work);
     }
-    available = true;
+    const launcherSha256 = createHash("sha256")
+      .update(await readFile(executable))
+      .digest("hex");
+    release = { available: true, commit, packageSha256, launcherSha256 };
   }
   await writeFile(
     new URL("windows-launcher.json", outputDirectory),
-    `${JSON.stringify({ available })}\n`,
+    `${JSON.stringify(release)}\n`,
     "utf8",
   );
 }

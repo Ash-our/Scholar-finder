@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-param([switch]$NoBrowser)
+param([switch]$NoBrowser, [string]$PreviousCheckout)
 
 $ErrorActionPreference = 'Stop'
 $scholarRoot = Split-Path -Parent $PSScriptRoot
@@ -7,9 +7,9 @@ $scholarRuntime = Join-Path $scholarRoot '.runtime'
 $scholarAppUrl = 'http://127.0.0.1:8000'
 $scholarPorts = @{ 8000 = 'api'; 9092 = 'kafka'; 9093 = 'kafka'; 27017 = 'mongo' }
 
-function Get-ScholarListenerState {
-    $scholarServiceFile = Join-Path $scholarRuntime 'services.json'
-    $scholarAppFile = Join-Path $scholarRuntime 'app-processes.json'
+function Get-ScholarListenerState([string]$Runtime = $scholarRuntime, [string]$State = $scholarStateDirectory) {
+    $scholarServiceFile = Join-Path $Runtime 'services.json'
+    $scholarAppFile = Join-Path $Runtime 'app-processes.json'
     $scholarOwners = @{}
     if (Test-Path -LiteralPath $scholarServiceFile) {
         $scholarOwners = Get-Content -LiteralPath $scholarServiceFile -Raw | ConvertFrom-Json -AsHashtable
@@ -32,11 +32,11 @@ function Get-ScholarListenerState {
         }
 
         $scholarProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$scholarProcessId"
-        $scholarPrefix = $scholarRuntime.TrimEnd('\') + '\'
+        $scholarPrefix = $State.TrimEnd('\') + '\'
         $scholarCommandHint = switch ($scholarName) {
-            api { Join-Path $scholarRuntime 'scala-api.args' }
-            kafka { Join-Path $scholarRuntime 'kafka.properties' }
-            mongo { Join-Path $scholarRuntime 'mongo-data' }
+            api { Join-Path $Runtime 'scala-api.args' }
+            kafka { Join-Path $Runtime 'kafka.properties' }
+            mongo { Join-Path $State 'mongo-data' }
         }
         if (-not ($scholarProcess.ExecutablePath -and $scholarProcess.CommandLine -and
             $scholarProcess.ExecutablePath.StartsWith($scholarPrefix, [StringComparison]::OrdinalIgnoreCase) -and
@@ -49,9 +49,9 @@ function Get-ScholarListenerState {
 }
 
 function Move-EmptyScholarKafkaPartitions {
-    $scholarData = Get-Item -LiteralPath (Join-Path $scholarRuntime 'kafka-data') -ErrorAction SilentlyContinue
+    $scholarData = Get-Item -LiteralPath (Join-Path $scholarStateDirectory 'kafka-data') -ErrorAction SilentlyContinue
     if (-not $scholarData -or -not $scholarData.PSIsContainer) { return }
-    $scholarRuntimeFolder = Get-Item -LiteralPath $scholarRuntime
+    $scholarRuntimeFolder = Get-Item -LiteralPath $scholarStateDirectory
     if (($scholarData.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
         ($scholarRuntimeFolder.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return }
     $scholarClusterInfo = Get-Item -LiteralPath (Join-Path $scholarData.FullName 'meta.properties') -ErrorAction SilentlyContinue
@@ -88,6 +88,35 @@ function Move-EmptyScholarKafkaPartitions {
     }
 }
 
+function Get-ScholarReleaseRuntime([string]$Release) {
+    if ($Release -cnotmatch '^[a-f0-9]{20}$') { throw 'The Scholar Finder release identifier is invalid.' }
+    $scholarRelease = Join-Path $scholarReleases $Release
+    $scholarCheckout = Join-Path $scholarRelease 'scholar-finder'
+    $scholarFolder = Join-Path $scholarCheckout '.runtime'
+    foreach ($scholarPath in @($scholarReleases, $scholarRelease, $scholarCheckout, $scholarFolder)) {
+        $scholarItem = Get-Item -LiteralPath $scholarPath -Force
+        if (-not $scholarItem.PSIsContainer -or ($scholarItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Scholar Finder cannot reuse state from a linked release folder.'
+        }
+    }
+    $scholarMarker = Join-Path $scholarRelease '.scholar-finder-install'
+    $scholarHash = Get-Item -LiteralPath $scholarMarker -Force
+    if ($scholarHash.PSIsContainer -or ($scholarHash.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        $scholarHash.Length -ne 64 -or [IO.File]::ReadAllText($scholarMarker) -cnotmatch "^$Release[a-f0-9]{44}$") {
+        throw 'Scholar Finder cannot reuse state from an unrecognized release.'
+    }
+    $scholarFolder
+}
+
+function Get-ScholarStateOwner([string]$Runtime) {
+    $scholarStateMarker = Join-Path $Runtime 'launcher-state.txt'
+    $scholarItem = Get-Item -LiteralPath $scholarStateMarker -Force -ErrorAction SilentlyContinue
+    if (-not $scholarItem) { return }
+    if ($scholarItem.PSIsContainer -or ($scholarItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        $scholarItem.Length -ne 20) { throw 'The stored Scholar Finder state location is invalid.' }
+    [IO.File]::ReadAllText($scholarStateMarker)
+}
+
 New-Item -ItemType Directory -Path $scholarRuntime -Force | Out-Null
 try {
     $scholarLock = [IO.File]::Open((Join-Path $scholarRuntime 'launcher.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
@@ -95,28 +124,82 @@ try {
     throw 'Scholar Finder is already starting. Check the first window.'
 }
 
+$scholarPriorLauncherState = $env:SM_LAUNCHER_STATE
 try {
+    $scholarStateDirectory = $scholarRuntime
+    $scholarSwitching = $false
+    $scholarReleases = Split-Path -Parent (Split-Path -Parent $scholarRoot)
+    $scholarStateOwner = Get-ScholarStateOwner $scholarRuntime
+    if ($PreviousCheckout) {
+        $PreviousCheckout = [IO.Path]::GetFullPath($PreviousCheckout)
+        $scholarPriorRelease = Split-Path -Leaf (Split-Path -Parent $PreviousCheckout)
+        $scholarPriorRuntime = Get-ScholarReleaseRuntime $scholarPriorRelease
+        if ((Split-Path -Parent $scholarPriorRuntime) -ne $PreviousCheckout -or $PreviousCheckout -eq $scholarRoot) {
+            throw 'The previous Scholar Finder checkout is outside this installation.'
+        }
+        $scholarPriorOwner = Get-ScholarStateOwner $scholarPriorRuntime
+        if (-not $scholarPriorOwner) { $scholarPriorOwner = $scholarPriorRelease }
+        if ($scholarStateOwner -and $scholarStateOwner -cne $scholarPriorOwner) {
+            throw 'The new release already belongs to different Scholar Finder data.'
+        }
+        if (-not $scholarStateOwner) {
+            foreach ($scholarName in @('mongo-data', 'kafka-data', 'checkpoints')) {
+                if (Test-Path -LiteralPath (Join-Path $scholarRuntime $scholarName)) {
+                    throw 'The new release already contains independent Scholar Finder data.'
+                }
+            }
+            $scholarStateOwner = $scholarPriorOwner
+            $scholarStateDirectory = Get-ScholarReleaseRuntime $scholarStateOwner
+            $scholarTemporary = Join-Path $scholarRuntime ('launcher-state-' + [guid]::NewGuid().ToString('N'))
+            try {
+                [IO.File]::WriteAllText($scholarTemporary, $scholarStateOwner)
+                [IO.File]::Move($scholarTemporary, (Join-Path $scholarRuntime 'launcher-state.txt'))
+            } finally { [IO.File]::Delete($scholarTemporary) }
+        }
+    }
+    if ($scholarStateOwner) { $scholarStateDirectory = Get-ScholarReleaseRuntime $scholarStateOwner }
+    foreach ($scholarName in @('mongo-data', 'kafka-data', 'checkpoints')) {
+        $scholarItem = Get-Item -LiteralPath (Join-Path $scholarStateDirectory $scholarName) -Force -ErrorAction SilentlyContinue
+        if ($scholarItem -and (-not $scholarItem.PSIsContainer -or ($scholarItem.Attributes -band [IO.FileAttributes]::ReparsePoint))) {
+            throw 'Scholar Finder cannot run with linked database or checkpoint folders.'
+        }
+    }
+
     # This launch process owns its configuration even when a shell or .env file points elsewhere.
     $env:SM_ROOT = $scholarRoot
     $env:SM_JAVA_HOME = $null
+    $env:SM_LAUNCHER_STATE = $scholarStateDirectory
     $env:SM_MONGO_URI = 'mongodb://127.0.0.1:27017'
     $env:SM_MONGO_DATABASE = 'scholarshipmap_launcher'
     $env:SM_KAFKA_BOOTSTRAP = '127.0.0.1:9092'
     $env:SM_KAFKA_TOPIC = 'scholarships.launcher.raw'
-    $env:SM_CHECKPOINT_DIR = Join-Path $scholarRuntime 'checkpoints'
+    $env:SM_CHECKPOINT_DIR = Join-Path $scholarStateDirectory 'checkpoints'
     $env:SM_CORS_ORIGINS = $scholarAppUrl
     $env:SM_SPARK_MASTER = 'local[2]'
     $env:SPARK_LOCAL_IP = '127.0.0.1'
 
-    $null = Get-ScholarListenerState
+    if ($PreviousCheckout) {
+        try { $null = Get-ScholarListenerState $scholarPriorRuntime $scholarStateDirectory }
+        catch { $scholarSwitching = (Get-ScholarListenerState).Count -gt 0 }
+    } else { $null = Get-ScholarListenerState }
     $scholarSetupMarker = Join-Path $scholarRuntime 'launcher-setup.complete'
-    if (-not (Test-Path -LiteralPath $scholarSetupMarker) -or
+    $scholarBuildMarker = Join-Path $scholarRuntime 'launcher-build.complete'
+    if ((-not (Test-Path -LiteralPath $scholarSetupMarker) -and -not (Test-Path -LiteralPath $scholarBuildMarker)) -or
         -not (Test-Path -LiteralPath (Join-Path $scholarRoot 'target\runtime-classpath.txt')) -or
         -not (Test-Path -LiteralPath (Join-Path $scholarRoot 'frontend\dist\index.html')) -or
         -not (Test-Path -LiteralPath (Join-Path $scholarRuntime 'java-home.txt'))) {
         Write-Output 'Preparing Scholar Finder. The first setup downloads the runtime and may take several minutes.'
         & (Join-Path $PSScriptRoot 'Setup-Project.ps1')
-        [IO.File]::WriteAllText($scholarSetupMarker, '')
+        [IO.File]::WriteAllText($scholarBuildMarker, '')
+    }
+
+    if ($PreviousCheckout) {
+        Write-Output 'Switching to the updated Scholar Finder release...'
+        if (-not $scholarSwitching) {
+            $null = Get-ScholarListenerState $scholarPriorRuntime $scholarStateDirectory
+            & (Join-Path $PSScriptRoot 'Stop-Project.ps1') -PreviousCheckout $PreviousCheckout
+        }
+        $scholarSwitching = $true
     }
 
     Write-Output 'Starting local services...'
@@ -144,7 +227,7 @@ try {
     $scholarScala = Join-Path $PSScriptRoot 'Invoke-Scala.ps1'
     $scholarState = (& $scholarScala stats) -join "`n" | ConvertFrom-Json
     if ($null -eq $scholarState.catalogue_records) { throw 'Could not read the local catalogue status.' }
-    $scholarSeedPending = Join-Path $scholarRuntime 'launcher-seed.pending'
+    $scholarSeedPending = Join-Path $scholarStateDirectory 'launcher-seed.pending'
     if ($scholarState.catalogue_records -eq 0 -or (Test-Path -LiteralPath $scholarSeedPending)) {
         # Snapshot events have stable IDs, so an interrupted import can resume without duplicates.
         [IO.File]::WriteAllText($scholarSeedPending, '')
@@ -158,8 +241,16 @@ try {
     $scholarHealth = Invoke-RestMethod "$scholarAppUrl/api/health" -NoProxy -TimeoutSec 4
     if ($scholarHealth.application -ne 'scholarship-map' -or $scholarHealth.implementation -ne 'Scala' -or
         $scholarHealth.database -ne $env:SM_MONGO_DATABASE) { throw 'The local website did not return its expected health status.' }
+    if (-not (Test-Path -LiteralPath $scholarSetupMarker)) { [IO.File]::WriteAllText($scholarSetupMarker, '') }
     Write-Output "Scholar Finder is ready at $scholarAppUrl"
     if (-not $NoBrowser) { Start-Process -FilePath $scholarAppUrl }
+} catch {
+    if ($scholarSwitching) {
+        try { & (Join-Path $PSScriptRoot 'Stop-Project.ps1') -PreviousCheckout $scholarRoot }
+        catch { Write-Warning "Could not stop the release that failed to start. $($_.Exception.Message)" }
+    }
+    throw
 } finally {
+    $env:SM_LAUNCHER_STATE = $scholarPriorLauncherState
     $scholarLock.Dispose()
 }

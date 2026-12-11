@@ -1,7 +1,8 @@
 param([ValidateSet('java','mongo','kafka','hadoop','cloudflared')][string[]]$Components = @('java','mongo','kafka','hadoop'))
 $ErrorActionPreference='Stop'
 $scholarRoot=Split-Path -Parent $PSScriptRoot
-$scholarRuntime=Join-Path $scholarRoot '.runtime'
+$scholarCheckoutRuntime = Join-Path $scholarRoot '.runtime'
+$scholarRuntime = if ($env:SM_LAUNCHER_STATE) { $env:SM_LAUNCHER_STATE } else { $scholarCheckoutRuntime }
 $scholarDownloads=Join-Path $scholarRuntime 'downloads'
 New-Item -ItemType Directory -Force -Path $scholarDownloads|Out-Null
 function Get-ScholarArchive([string]$Url,[string]$File,[string]$Digest,[string]$Algorithm='SHA256'){
@@ -70,7 +71,12 @@ foreach($scholarComponent in $Components){
     switch($scholarComponent){
         java {
             $scholarHomeFile=Join-Path $scholarRuntime 'java-home.txt'
-            if((Test-Path -LiteralPath $scholarHomeFile) -and (Test-Path -LiteralPath (Join-Path ((Get-Content -LiteralPath $scholarHomeFile -Raw).Trim()) 'bin\javac.exe'))){Write-Output 'Java already available.';continue}
+            $scholarCheckoutHome = Join-Path $scholarCheckoutRuntime 'java-home.txt'
+            if((Test-Path -LiteralPath $scholarHomeFile) -and (Test-Path -LiteralPath (Join-Path ((Get-Content -LiteralPath $scholarHomeFile -Raw).Trim()) 'bin\javac.exe'))){
+                if ($scholarCheckoutHome -ne $scholarHomeFile) { Copy-Item -LiteralPath $scholarHomeFile -Destination $scholarCheckoutHome }
+                Write-Output 'Java already available.'
+                continue
+            }
             $scholarRelease=Invoke-RestMethod 'https://api.github.com/repos/adoptium/temurin21-binaries/releases/latest' -Headers @{'User-Agent'='ScholarshipMapCourseProject'}
             $scholarAsset=$scholarRelease.assets|Where-Object {$_.name -like 'OpenJDK21U-jdk_x64_windows_hotspot_*.zip'}|Select-Object -First 1
             if(-not $scholarAsset){throw 'Official Java21 Windows JDK not found.'}
@@ -85,6 +91,7 @@ foreach($scholarComponent in $Components){
             try{$scholarTop=($scholarZip.Entries[0].FullName -split '/')[0]}finally{$scholarZip.Dispose()}
             Expand-ScholarZip $scholarFile
             [IO.File]::WriteAllText($scholarHomeFile,(Join-Path $scholarRuntime $scholarTop),[Text.UTF8Encoding]::new($false))
+            if ($scholarCheckoutHome -ne $scholarHomeFile) { Copy-Item -LiteralPath $scholarHomeFile -Destination $scholarCheckoutHome }
             Write-Output 'Verified portable Java21 JDK.'
         }
         mongo {
