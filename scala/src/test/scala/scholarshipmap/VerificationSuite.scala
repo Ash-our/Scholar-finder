@@ -1,8 +1,8 @@
 package scholarshipmap
 
 import java.nio.file.Paths
-import java.time.Instant
-import scholarshipmap.collectors.{Adapters, Json, Verification}
+import java.time.{Instant, OffsetDateTime}
+import scholarshipmap.collectors.{Adapters, Json, PageClient, Verification}
 import ujson.{Arr, Null, Obj, Str}
 
 class VerificationSuite extends munit.FunSuite {
@@ -54,5 +54,78 @@ class VerificationSuite extends munit.FunSuite {
     assertEquals(records.size, 1); assert(records.head("official_verified_at") != Null); assertEquals(records.head("open_evidence"), Str("accepting_applications"))
     val broken = Json.copy(rule); broken("patterns") = Arr()
     assertEquals(Verification.fromHtml(seed, broken, html, now)("official_verified_at"), Null)
+  }
+
+  private val reviewTime = Instant.parse("2026-12-10T12:00:00Z")
+  private val known = Verification.rules(Paths.get(""))
+  private def listing(id: String, title: String): Obj = Domain.scholarship(Obj(
+    "id" -> id, "source_id" -> "finder", "source_record_id" -> id, "title" -> title,
+    "source_url" -> ("https://example.org/" + id), "fetched_at" -> reviewTime.toString))
+  private def read(record: Obj, url: String, page: String, rules: Obj = known, at: Instant = reviewTime): Obj = {
+    val client = new PageClient { def get(target: String): String = { assertEquals(target, url); page } }
+    Verification.verifyOne(record, rules, client, (_, _) => (), at)
+  }
+
+  private val mopgaTitle = "French Government MOPGA 2027 Visiting Fellowship for Early Career Researchers (Make Our Planet Great Again)"
+  private val form = "https://campusfrance.smapply.io/prog/mopga_2027/"
+  private def mopga = Json.merge(listing("finder-5208", mopgaTitle), Obj("official_url" -> "https://www.campusfrance.org/en/mopga-2027",
+    "cycle" -> "2026 application cycle", "deadline" -> "2026-12-15", "deadline_confidence" -> "confirmed"))
+  private val dates = """<div class="sma-profile-profile-card-dates"><div>Opens<h5 class="sma-automation-open-date">15 Sep 2026 06:00 (CEST)</h5></div>
+    <div>Deadline<h5 class="sma-automation-deadline">15 Dec 2026 23:59 (CET)</h5></div></div>"""
+  private val portalHtml = "<h2>MOPGA 2027: Visiting Fellowship Program for Early Career Researchers</h2>" + dates
+
+  test("an unlisted grant verifies directly against its award portal and keeps the provider's exact cutoffs") {
+    val verified = read(mopga, form, portalHtml)
+    assertEquals(Catalog.applicationState(verified, reviewTime), "open")
+    assertEquals(verified("source_url"), mopga("source_url"))
+    assertEquals(verified("official_url"), Str(form))
+    assertEquals(OffsetDateTime.parse(verified("deadline").str).toInstant, Instant.parse("2026-12-15T22:59:00Z"))
+    assertEquals(Catalog.applicationState(verified, Instant.parse("2026-12-15T22:59:01Z")), "closed")
+    val before = Instant.parse("2026-09-15T03:59:59Z")
+    val early = read(mopga, form, portalHtml, at = before)
+    assertEquals(Catalog.applicationState(early, before), "upcoming")
+    assertEquals(Catalog.applicationState(early, before.plusSeconds(1)), "open")
+    assertEquals(read(verified, form, portalHtml), verified)
+  }
+
+  test("portal proof requires the same award, year and one consistent official funding window") {
+    val wrongDeadline = Json.merge(mopga, Obj("deadline" -> "2026-12-16"))
+    assertEquals(read(wrongDeadline, form, portalHtml)("official_verified_at"), Null)
+    for (page <- Seq(portalHtml.replace("MOPGA 2027", "MOPGA 2025"), portalHtml.replace("MOPGA", "Different"),
+      portalHtml.replace("Visiting Fellowship", "Degree Admission"), portalHtml.replace("(CET)", "(CEST)"),
+      portalHtml + dates.replace("23:59", "12:00"), portalHtml + "<p>Admissions open. No scholarships are available.</p>")) {
+      assertEquals(Catalog.applicationState(read(mopga, form, page), reviewTime), "unverified")
+    }
+    val oldCycle = Json.merge(mopga, Obj("cycle" -> "2025 application cycle"))
+    assertEquals(read(oldCycle, form, portalHtml)("official_verified_at"), Null)
+    val differentHost = Json.merge(mopga, Obj("official_url" -> "https://elsewhere.example/prog/mopga_2027/"))
+    val noRead = new PageClient { def get(target: String): String = fail("Unexpected request to " + target) }
+    assertEquals(Verification.verifyOne(differentHost, known, noRead, (_, _) => (), reviewTime), differentHost)
+  }
+
+  test("Finder and ScholarPal listings for the same GLOBE intake use one reviewed official call") {
+    val call = known("globe-call-2027")
+    val first = Json.merge(listing("finder-5895", call("listings")(0)("title").str),
+      Obj("cycle" -> "2027 application cycle", "deadline" -> "2027-01-04"))
+    val second = Json.merge(listing("scholarpal-copy", call("listings")(1)("title").str), Obj("source_id" -> "scholarpal"))
+    val page = "<main>GLOBE Master programme. 3rd Edition (2027-2029) is Now OPEN! 28th September 2026 until 4th January 2027. (EMJM) scholarships are available.</main>"
+    val url = call("url").str
+    for (original <- Seq(first, second)) {
+      val verified = read(original, url, page)
+      assertEquals(Catalog.applicationState(verified, reviewTime), "open")
+      assertEquals(verified("deadline"), Str("2027-01-04"))
+      assertEquals(verified("id"), original("id"))
+      assertEquals(read(verified, url, page), verified)
+      assertEquals(read(verified, url, page.replace("scholarships are available", "admissions are open"))("official_verified_at"), Null)
+      assertEquals(read(verified, url, page + " Erasmus Mundus Scholarships (EMS) will not be offered.")("official_verified_at"), Null)
+    }
+    val stale = Json.merge(first, Obj("cycle" -> "2026 application cycle"))
+    val noRead = new PageClient { def get(target: String): String = fail("Unexpected request to " + target) }
+    assertEquals(Verification.verifyOne(stale, known, noRead, (_, _) => (), reviewTime), stale)
+    val ambiguous = Obj("first" -> call, "second" -> call)
+    assertEquals(Verification.verifyOne(first, ambiguous, noRead, (_, _) => (), reviewTime), first)
+    val query = Verification.candidateQuery(known)("$or").arr
+    assert(query.exists(_.obj.get("title").exists(_("$in").arr.contains(second("title")))))
+    assert(query.exists(_.obj.get("official_url").exists(v => mopga("official_url").str.matches(v("$regex").str))))
   }
 }

@@ -1,6 +1,5 @@
 package scholarshipmap
 
-import java.net.URI
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Paths}
 import java.time.Instant
@@ -49,7 +48,7 @@ object Collectors {
       repo.ensureIndexes()
       producer = if (sink == "kafka") Some(new KafkaPublisher(config)) else None
       val enricher = new LocationEnricher(config.root)
-      collectUsing(config, selected, limit, sink, snapshot, new MongoStore(repo), producer, source => new PublicClient(Adapters.hosts(source, config.root), config.requestDelay), () => new PublicClient(Verification.rules(config.root).obj.values.map(v => URI.create(str(v, "url")).getHost).toSeq.distinct, config.requestDelay), record => enricher.enrich(record)._1)
+      collectUsing(config, selected, limit, sink, snapshot, new MongoStore(repo), producer, source => new PublicClient(Adapters.hosts(source, config.root), config.requestDelay), () => new PublicClient(Verification.hosts(Verification.rules(config.root)), config.requestDelay), record => enricher.enrich(record)._1)
     } finally { try producer.foreach(_.close()) finally repo.close() }
   }
   /** Stable orchestration seam for fixture collection and durable-ack regression tests. */
@@ -100,15 +99,15 @@ object Collectors {
 
   def verify(config: Settings): Value = {
     val known = Verification.rules(config.root); val repo = new MongoRepository(config)
-    val client = new PublicClient(known.obj.values.map(rule => URI.create(str(rule, "url")).getHost).toSeq.distinct, config.requestDelay)
+    val client = new PublicClient(Verification.hosts(known), config.requestDelay)
     var producer: Option[KafkaPublisher] = None
     val errors = mutable.ArrayBuffer.empty[Obj]; var published = 0
     try {
       producer = Some(new KafkaPublisher(config)); val store = new MongoStore(repo)
-      repo.records(Obj("id" -> Obj("$in" -> strings(known.obj.keys)))).foreach { record =>
+      repo.records(Verification.candidateQuery(known)).foreach { record =>
         val checkedAt = Instant.now()
         val verified = Verification.verifyOne(record, known, client, (url, error) => errors += Obj("url" -> url, "error" -> Option(error.getMessage).getOrElse(error.toString).take(200)), checkedAt)
-        if (verified("official_verified_at") != record("official_verified_at") || verified("reported_status") != record("reported_status") || verified("open_evidence") != record("open_evidence")) {
+        if (verified != record) {
           producer.get.publish(str(verified, "id"), Events.make(verified, checkedAt, "updated", "live"))
           store.saveHash(str(record, "source_id") + ":" + str(record, "source_record_id"), Events.contentHash(verified), checkedAt); published += 1
         }
