@@ -1,10 +1,12 @@
 # Scholar Finder on Cloudflare Pages
 
-The Pages build serves a saved catalogue and a ZIP of the project source from the same site. Explore, Insights, and Sources use the saved data. The separate saved catalogue button starts with all listing statuses. Live opens the visitor's local app, where the original live stream and personalization run.
+The Pages build serves a saved catalogue and a ZIP of the project source from the same site. Explore, Insights, and Sources use the saved data. The separate saved catalogue button starts with all listing statuses. The Live page opens the installed Windows app, where the original live stream and personalization run.
 
 ## Run locally from the site
 
 Open **حمّل وشغّل محليًا** and download the Windows launcher. Open it and confirm setup. It downloads verified portable dependencies for the current user, starts the services on loopback, then opens the local application in the default browser. The first setup requires internet access. The launcher is unsigned, so Windows may block it on some machines. The download page also has the source ZIP and manual setup for Windows and Docker Compose.
+
+After running the current launcher once, click **افتح البث على جهازك** on the website to start the installed app and open Live when it is ready. This also works after a restart. Allow the browser to open Scholar Finder if prompted. The launcher keeps an installed copy and registers the `scholarfinder://live` link for the current Windows user. If you already downloaded an older launcher, download the current one and run it once to enable the link.
 
 The launcher uses `%LOCALAPPDATA%\ScholarFinder` by default. If there is too little space for a new setup, it asks the visitor to choose a local folder on a drive with at least 4 GiB available. Fresh MongoDB installs keep the server and license files. Each release has its own checkout, so previously collected data stays in the release that wrote it.
 

@@ -4,8 +4,10 @@ using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Reflection;
+using System.Security;
 using System.Security.Cryptography;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Scholar Finder Launcher")]
 [assembly: AssemblyProduct("Scholar Finder")]
@@ -30,6 +32,10 @@ internal static class ScholarFinderLauncher
     private const long MinimumSetupSpace = MinimumSetupGiB * 1024L * 1024 * 1024;
     private const string LocationFile = "install-location.txt";
     private const string OwnerMarker = ".scholar-finder-root";
+    private const string LiveLink = "scholarfinder://live";
+    private const string LocalAddress = "http://127.0.0.1:8000/";
+    private const string ProtocolKey = @"Software\Classes\scholarfinder";
+    private const string ProtocolOwner = "ScholarFinderLauncher";
 
     [STAThread]
     private static int Main(string[] args)
@@ -48,13 +54,15 @@ internal static class ScholarFinderLauncher
                 return 1;
             }
         }
-        if (args.Length != 0) return 2;
+        bool openLive = args.Length == 1 && IsLiveLink(args[0]);
+        if (args.Length != 0 && !openLive) return 2;
 
         if (!Console.IsOutputRedirected) Console.Title = "Scholar Finder";
         DialogResult consent = MessageBox.Show(
-            "تشغيل خريطة المنح على هذا الجهاز؟\n\n" +
-            "في المرة الأولى، ننزّل أدوات التشغيل ونحفظها في مجلد المستخدم. " +
-            "قد يستغرق ذلك عدة دقائق. ثم تفتح النسخة المحلية في المتصفح.",
+            openLive ? "تشغيل البث المباشر على هذا الجهاز؟" :
+                "تشغيل خريطة المنح على هذا الجهاز؟\n\n" +
+                "في المرة الأولى، ننزّل أدوات التشغيل وقد يستغرق ذلك عدة دقائق. " +
+                "بعد الإعداد، يمكنك فتح البث من زر الموقع.",
             "خريطة المنح", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2, MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
         if (consent != DialogResult.Yes) return 0;
@@ -66,7 +74,7 @@ internal static class ScholarFinderLauncher
         {
             string localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if (String.IsNullOrEmpty(localData)) throw new IOException("Windows did not provide a local application data folder.");
-            RunSetup(Path.Combine(localData, "ScholarFinder"), true);
+            RunSetup(Path.Combine(localData, "ScholarFinder"), true, openLive);
             return 0;
         }
         catch (Exception error)
@@ -79,7 +87,13 @@ internal static class ScholarFinderLauncher
         }
     }
 
-    private static void RunSetup(string settingsDirectory, bool openBrowser)
+    private static bool IsLiveLink(string value)
+    {
+        return String.Equals(value, LiveLink, StringComparison.OrdinalIgnoreCase) ||
+            String.Equals(value, LiveLink + "/", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void RunSetup(string settingsDirectory, bool openBrowser, bool openLive)
     {
         string settingsRoot = PrepareDirectory(settingsDirectory);
         string lockPath = Path.Combine(settingsRoot, "setup.lock");
@@ -99,8 +113,7 @@ internal static class ScholarFinderLauncher
             RequireFile(Path.Combine(nodeHome, "npm.cmd"));
 
             Console.WriteLine("Starting Scholar Finder on this computer...");
-            string scriptArgument = "-File \"" + Path.Combine(checkout, "scripts", "Launch-Local.ps1") + "\"";
-            if (!openBrowser) scriptArgument += " -NoBrowser";
+            string scriptArgument = "-File \"" + Path.Combine(checkout, "scripts", "Launch-Local.ps1") + "\" -NoBrowser";
             var start = new ProcessStartInfo(powerShell, "-NoProfile " + policyArgument + scriptArgument);
             start.UseShellExecute = false;
             start.WorkingDirectory = checkout;
@@ -121,7 +134,95 @@ internal static class ScholarFinderLauncher
                 if (process.ExitCode != 0)
                     throw new IOException("The local setup stopped. See the message above, then open Scholar Finder again.");
             }
+            if (openBrowser)
+            {
+                if (!openLive && !TryEnableWebsiteLink(appRoot))
+                    MessageBox.Show("تعذّر تفعيل زر البث في الموقع. يمكنك فتح خريطة المنح باستخدام هذا المشغّل.",
+                        "خريطة المنح", MessageBoxButtons.OK, MessageBoxIcon.Information,
+                        MessageBoxDefaultButton.Button1, MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
+                using (Process browser = Process.Start(new ProcessStartInfo(BrowserAddress(openLive)) { UseShellExecute = true })) { }
+            }
         }
+    }
+
+    private static string BrowserAddress(bool openLive)
+    {
+        return openLive ? LocalAddress + "#live" : LocalAddress;
+    }
+
+    private static bool TryEnableWebsiteLink(string appRoot)
+    {
+        try
+        {
+            if (!CanRegisterProtocol(Registry.CurrentUser) || !CanRegisterProtocol(Registry.LocalMachine))
+                return false;
+
+            string launcher = PersistProtocolLauncher(appRoot, Assembly.GetExecutingAssembly().Location);
+            using (RegistryKey protocol = Registry.CurrentUser.CreateSubKey(ProtocolKey))
+            {
+                if (protocol == null || (!IsOwnedProtocol(protocol) && (protocol.ValueCount != 0 || protocol.SubKeyCount != 0)))
+                    throw new IOException("The website link is already registered.");
+
+                protocol.SetValue(ProtocolOwner, "1", RegistryValueKind.String);
+                protocol.SetValue("", "URL:Scholar Finder", RegistryValueKind.String);
+                protocol.SetValue("URL Protocol", "", RegistryValueKind.String);
+                using (RegistryKey command = protocol.CreateSubKey(@"shell\open\command"))
+                {
+                    if (command == null) return false;
+                    command.SetValue("", ProtocolCommand(launcher), RegistryValueKind.String);
+                }
+            }
+            return true;
+        }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+        catch (SecurityException) { return false; }
+    }
+
+    private static bool CanRegisterProtocol(RegistryKey hive)
+    {
+        using (RegistryKey existing = hive.OpenSubKey(ProtocolKey))
+            return existing == null || IsOwnedProtocol(existing);
+    }
+
+    private static bool IsOwnedProtocol(RegistryKey key)
+    {
+        return Object.Equals(key.GetValue(ProtocolOwner), "1");
+    }
+
+    private static string ProtocolCommand(string launcher)
+    {
+        return "\"" + launcher + "\" \"%1\"";
+    }
+
+    private static string PersistProtocolLauncher(string appRoot, string source)
+    {
+        string hash;
+        using (Stream contents = File.OpenRead(source)) hash = Checksum(contents);
+        string launchers = PrepareDirectory(Path.Combine(appRoot, "tools", "launchers"));
+        string folder = PrepareDirectory(Path.Combine(launchers, hash));
+        string launcher = Path.Combine(folder, "ScholarFinderLauncher.exe");
+        RefuseReparsePoint(launcher);
+        if (!File.Exists(launcher))
+        {
+            string staging = Path.Combine(folder, ".launcher-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                File.Copy(source, staging);
+                VerifyLauncherCopy(staging, hash);
+                File.Move(staging, launcher);
+            }
+            finally { if (File.Exists(staging)) File.Delete(staging); }
+        }
+        VerifyLauncherCopy(launcher, hash);
+        return launcher;
+    }
+
+    private static void VerifyLauncherCopy(string path, string hash)
+    {
+        using (Stream copy = File.OpenRead(path))
+            if (!String.Equals(Checksum(copy), hash, StringComparison.Ordinal))
+                throw new IOException("The installed website launcher could not be verified.");
     }
 
     private static string ResolveAppRoot(string settingsRoot)

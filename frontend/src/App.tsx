@@ -29,6 +29,7 @@ import { ScholarshipDetail } from "./components/ScholarshipDetail";
 import { Insights } from "./components/Insights";
 import { SourceActivity } from "./components/SourceActivity";
 import { LiveActivity } from "./components/LiveActivity";
+import { HostedLive } from "./components/HostedLive";
 import { LocalSetup } from "./components/LocalSetup";
 import { LocalStopButton } from "./components/LocalStopButton";
 
@@ -463,24 +464,7 @@ export default function App() {
         <Insights onOpen={setSelectedId} filters={filters} profile={profile} />
       ) : tab === "live" ? (
         isSavedCatalogue ? (
-          <main className="secondary-page live-page">
-            <div className="page-heading">
-              <h1>البث المباشر للمنح</h1>
-            </div>
-            <div className="catalogue-actions live-actions">
-              <a className="button primary" href="#download">
-                تحميل المشغّل
-              </a>
-              <a
-                className="button outline"
-                href="http://127.0.0.1:8000/#live"
-                target="_blank"
-                rel="noreferrer"
-              >
-                افتح البث على جهازك
-              </a>
-            </div>
-          </main>
+          <HostedLive />
         ) : (
           <LiveActivity onOpen={setSelectedId} />
         )
