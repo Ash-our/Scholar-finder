@@ -1,14 +1,18 @@
 # Scholar Finder on Cloudflare Pages
 
-The Pages build serves a saved catalogue and a ZIP of the project source from the same site. Explore, Insights, and Sources use the saved data. The separate saved catalogue button starts with all listing statuses. Live opens the visitor's local app, where the original live stream and personalization run.
+The Pages build serves a saved catalogue and a ZIP of the project source from the same site. Explore, Insights, and Sources use the saved data. The separate saved catalogue button starts with all listing statuses. The Live page opens the installed Windows app, where the original live stream and personalization run.
 
 ## Run locally from the site
 
 Open **حمّل وشغّل محليًا** and download the Windows launcher. Open it and confirm setup. It downloads verified portable dependencies for the current user, starts the services on loopback, then opens the local application in the default browser. The first setup requires internet access. The launcher is unsigned, so Windows may block it on some machines. The download page also has the source ZIP and manual setup for Windows and Docker Compose.
 
-The launcher uses `%LOCALAPPDATA%\ScholarFinder` by default. If there is too little space for a new setup, it asks the visitor to choose a local folder on a drive with at least 4 GiB available. Fresh MongoDB installs keep the server and license files. Each release has its own checkout, so previously collected data stays in the release that wrote it.
+After running the current launcher once, click **افتح البث على جهازك** on the website to start the installed app and open Live when it is ready. This also works after a restart. Allow the browser to open Scholar Finder if prompted. If you installed an older launcher, run the current one once to enable automatic updates and connect the website button.
 
-To stop the running Windows app, click **إيقاف** in the local site's header and confirm. The collected data and checkpoints stay on disk. For a release installed before this button was added, open PowerShell in that release's `scholar-finder` directory and run `.\scripts\Stop-Project.ps1` before starting the new launcher.
+The launcher checks GitHub's `main` branch at startup. GitHub Actions publishes a Windows build tied to each commit. When an update is ready, the launcher verifies its checksums, prepares it alongside the installed copy, then switches local services to the new release. If GitHub is unreachable or the build is pending, the installed release opens and the launcher checks again on the next launch. The Windows build and its update checks use the public GitHub repository and the Scholar Finder Pages download. They require no Cloudflare credentials.
+
+To reconnect the website button without starting services, run `.\scholar-finder-windows.exe --enable-live` in PowerShell. To update and start an existing installation without opening a browser tab, run `.\scholar-finder-windows.exe --update-installed`.
+
+The launcher uses `%LOCALAPPDATA%\ScholarFinder` by default. If there is too little space for a new setup, it asks the visitor to choose a local folder on a drive with at least 4 GiB available. Updates reuse the existing data and runtime tools while keeping separate source checkouts. To stop the running Windows app, click **إيقاف** in the local site's header and confirm. The collected data and checkpoints stay on disk.
 
 ## Deploy the site
 

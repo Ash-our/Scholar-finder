@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $scholarRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'Scala-Environment.ps1')
 $scholarVersion = ((Get-Content -LiteralPath (Join-Path $scholarRoot 'project\build.properties') -Raw).Trim() -split '=',2)[1]
-$scholarLauncher = Join-Path $scholarRoot ".runtime\sbt-launch-$scholarVersion.jar"
+$scholarLauncher = Join-Path $scholarNativeRuntime "sbt-launch-$scholarVersion.jar"
 if (-not (Test-Path -LiteralPath $scholarLauncher)) {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $scholarLauncher) | Out-Null
     $scholarUrl = "https://repo.maven.apache.org/maven2/org/scala-sbt/sbt-launch/$scholarVersion/sbt-launch-$scholarVersion.jar"

@@ -17,16 +17,26 @@ await mkdir(new URL("data/", output), { recursive: true });
 const downloads = new URL("downloads/", output);
 await mkdir(downloads, { recursive: true });
 const archive = new URL("scholar-finder.zip", downloads);
-createSourceArchive(archive);
+const commit = createSourceArchive(archive);
 if ((await stat(archive)).size > maxAssetBytes)
   throw new Error("Project ZIP exceeds the Pages asset limit of 25 MiB");
-await buildWindowsLauncher(archive, downloads);
+await buildWindowsLauncher(archive, downloads, commit);
 
 await Promise.all([
   writeFile(new URL("data/catalogue.json", output), catalogue, "utf8"),
   writeFile(
     new URL("_headers", output),
-    '/data/catalogue.json\n  Cache-Control: no-cache\n/downloads/windows-launcher.json\n  Cache-Control: no-cache\n/downloads/scholar-finder-windows.exe\n  Cache-Control: no-cache\n  Content-Disposition: attachment; filename="scholar-finder-windows.exe"\n/downloads/scholar-finder.zip\n  Cache-Control: no-cache\n  Content-Disposition: attachment; filename="scholar-finder.zip"\n',
+    `/data/catalogue.json
+  Cache-Control: no-cache
+/downloads/windows-launcher.json
+  Cache-Control: no-store
+/downloads/scholar-finder-windows.exe
+  Cache-Control: no-store
+  Content-Disposition: attachment; filename="scholar-finder-windows.exe"
+/downloads/scholar-finder.zip
+  Cache-Control: no-cache
+  Content-Disposition: attachment; filename="scholar-finder.zip"
+`,
     "utf8",
   ),
 ]);
