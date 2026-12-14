@@ -1,36 +1,50 @@
 import { useRef, useState } from "react";
 import { Power } from "lucide-react";
 
+export type CatalogueStatus =
+  | "published"
+  | "saved"
+  | "failed"
+  | "pending"
+  | "skipped";
+
 async function waitForLocalStop() {
-  const deadline = Date.now() + 75_000;
+  const deadline = Date.now() + 30_000;
   let unreachable = 0;
   while (Date.now() < deadline) {
     await new Promise((resolve) => window.setTimeout(resolve, 500));
+    const signal = AbortSignal.timeout(5_000);
     try {
-      await fetch("/api/meta", {
+      await fetch("/api/health", {
         cache: "no-store",
         mode: "same-origin",
-        signal: AbortSignal.timeout(2000),
+        signal,
       });
       unreachable = 0;
-    } catch (reason) {
-      if (reason instanceof TypeError && ++unreachable === 2) return true;
-      if (!(reason instanceof TypeError)) unreachable = 0;
+    } catch {
+      // A slow response is not proof that the API has stopped.
+      unreachable = signal.aborted ? 0 : unreachable + 1;
+      if (unreachable === 2) return true;
     }
   }
   return false;
 }
 
-export function LocalStopButton({ onStopped }: { onStopped: () => void }) {
+export function LocalStopButton({
+  onStopped,
+}: {
+  onStopped: (catalogue: CatalogueStatus, device?: string) => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const requestInProgress = useRef(false);
-  const [stopping, setStopping] = useState(false);
+  const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
 
   async function stop() {
     if (requestInProgress.current) return;
     requestInProgress.current = true;
-    setStopping(true);
+    dialog.current?.close();
+    setProgress("جارٍ الحفظ…");
     setError("");
     try {
       const response = await fetch("/api/local/stop", {
@@ -38,18 +52,23 @@ export function LocalStopButton({ onStopped }: { onStopped: () => void }) {
         headers: { "X-ScholarFinder-Action": "stop" },
         mode: "same-origin",
         cache: "no-store",
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(20_000),
       });
-      if (response.status !== 202 || !(await waitForLocalStop())) {
+      if (response.status !== 202) {
         setError("تعذّر إيقاف النسخة المحلية. حاول مرة أخرى.");
-      } else {
-        onStopped();
+        dialog.current?.showModal();
+        return;
       }
+      setProgress("جارٍ الإيقاف…");
+      const { catalogue = "skipped", device } = await response.json();
+      if (await waitForLocalStop()) onStopped(catalogue, device);
+      else setError("لم نتمكّن من تأكيد الإيقاف. حاول مرة أخرى.");
     } catch {
       setError("تعذّر تأكيد إيقاف النسخة المحلية. حاول مرة أخرى.");
+      dialog.current?.showModal();
     } finally {
       requestInProgress.current = false;
-      setStopping(false);
+      setProgress("");
     }
   }
 
@@ -58,27 +77,28 @@ export function LocalStopButton({ onStopped }: { onStopped: () => void }) {
       <button
         className="button local-stop-button"
         type="button"
-        aria-label="إيقاف النسخة المحلية"
-        onClick={() => {
-          setError("");
-          dialog.current?.showModal();
-        }}
+        aria-label={
+          progress || (error ? "إعادة المحاولة" : "إيقاف النسخة المحلية")
+        }
+        disabled={!!progress}
+        title={error || undefined}
+        onClick={() => dialog.current?.showModal()}
       >
         <Power size={18} aria-hidden="true" />
-        إيقاف
+        <span role="status">
+          {progress || (error ? "إعادة المحاولة" : "إيقاف")}
+        </span>
       </button>
       <dialog
         ref={dialog}
         className="local-stop-dialog"
         aria-labelledby="local-stop-title"
         aria-describedby="local-stop-description"
-        onCancel={(event) => {
-          if (stopping) event.preventDefault();
-        }}
       >
         <h2 id="local-stop-title">إيقاف النسخة المحلية؟</h2>
         <p id="local-stop-description">
-          سيتوقّف جمع المنح والبث على هذا الجهاز.
+          سنحفظ الفهرس على جهازك قبل الإيقاف. إذا كان جهازك معتمدًا، سنحدّث
+          الفهرس العام ونشاط المصادر للجميع. لن نرسل ملفّك الشخصي.
         </p>
         {error && (
           <p className="error-copy" role="alert">
@@ -89,7 +109,6 @@ export function LocalStopButton({ onStopped }: { onStopped: () => void }) {
           <button
             className="button outline"
             type="button"
-            disabled={stopping}
             onClick={() => dialog.current?.close()}
           >
             إلغاء
@@ -98,16 +117,11 @@ export function LocalStopButton({ onStopped }: { onStopped: () => void }) {
             className="button local-stop-confirm"
             type="button"
             onClick={stop}
-            disabled={stopping}
+            disabled={!!progress}
           >
-            {stopping ? "جارٍ الإيقاف…" : "إيقاف النسخة المحلية"}
+            حفظ وإيقاف
           </button>
         </div>
-        {stopping && (
-          <span className="sr-only" role="status">
-            جارٍ الإيقاف
-          </span>
-        )}
       </dialog>
     </>
   );

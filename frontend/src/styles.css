@@ -2322,6 +2322,19 @@ legend .muted {
   padding: 20px;
   text-align: center;
 }
+.local-stopped label {
+  display: grid;
+  width: min(100%, 650px);
+  gap: 8px;
+}
+.local-stopped input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
 @media (max-width: 780px) {
   .local-header-actions {
     grid-column: 2;

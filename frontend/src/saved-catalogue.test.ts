@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   savedApplicationState,
   savedInsights,
   savedSources,
+  requestSaved,
+  refreshSavedCatalogue,
   searchSavedCatalogue,
 } from "./saved-catalogue";
 import type { Scholarship } from "./types";
@@ -77,6 +79,29 @@ const snapshot = {
 const now = Date.parse(snapshot.generated_at);
 
 describe("saved catalogue", () => {
+  it("falls back to the static snapshot and refreshes listings and source activity together", async () => {
+    const newer = {
+      ...snapshot,
+      generated_at: "2026-12-14T12:00:00Z",
+      items: [...snapshot.items, { ...listing, id: "new" }],
+      activity: { streaming: null, sources: [], schedule: null },
+    };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(Response.json(snapshot))
+      .mockResolvedValueOnce(Response.json(newer))
+      .mockResolvedValueOnce(Response.json(snapshot));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      expect(await requestSaved("/scholarships?status=all")).toMatchObject({total: 3});
+      expect(await refreshSavedCatalogue()).toBe(true);
+      expect(await refreshSavedCatalogue()).toBe(false);
+      expect(await requestSaved("/scholarships?status=all")).toMatchObject({total: 4});
+      expect(await requestSaved("/sources")).toEqual({...newer.activity, saved_at: newer.generated_at});
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("filters and paginates the listings without limiting the map to the current page", () => {
     const all = searchSavedCatalogue(
       snapshot,

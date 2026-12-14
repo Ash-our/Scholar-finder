@@ -31,7 +31,7 @@ import { SourceActivity } from "./components/SourceActivity";
 import { LiveActivity } from "./components/LiveActivity";
 import { HostedLive } from "./components/HostedLive";
 import { LocalSetup } from "./components/LocalSetup";
-import { LocalStopButton } from "./components/LocalStopButton";
+import { LocalStopButton, type CatalogueStatus } from "./components/LocalStopButton";
 
 const ScholarshipMap = lazy(() => import("./components/ScholarshipMap"));
 const mainTabs = [
@@ -78,7 +78,10 @@ export default function App() {
     isSavedCatalogue ? null : readProfile(),
   );
   const [metadata, setMetadata] = useState<Metadata | null>(null);
-  const [localStopped, setLocalStopped] = useState(false);
+  const [localStopped, setLocalStopped] = useState<{
+    catalogue: CatalogueStatus;
+    device?: string;
+  } | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -102,6 +105,28 @@ export default function App() {
     isSavedCatalogue ? refresh : 0,
     browsing && !localStopped,
   );
+  useEffect(() => {
+    if (!isSavedCatalogue) return;
+    let checking = false;
+    async function check() {
+      if (checking || document.hidden) return;
+      checking = true;
+      try {
+        const { refreshSavedCatalogue } = await import("./saved-catalogue");
+        if (await refreshSavedCatalogue()) setRefresh((value) => value + 1);
+      } catch {
+        // Keep the displayed snapshot when offline.
+      } finally {
+        checking = false;
+      }
+    }
+    window.addEventListener("focus", check);
+    window.addEventListener("hashchange", check);
+    return () => {
+      window.removeEventListener("focus", check);
+      window.removeEventListener("hashchange", check);
+    };
+  }, []);
   useEffect(() => {
     const updateTab = () => {
       setTab(readTab());
@@ -189,6 +214,21 @@ export default function App() {
     return (
       <main className="local-stopped" dir="rtl">
         <h1>تم إيقاف النسخة المحلية</h1>
+        <p role="status">
+          {{
+            published: "حُفظ الفهرس على جهازك وحُدّث الفهرس العام ونشاط المصادر للجميع.",
+            saved: "حُفظ الفهرس على جهازك فقط. أرسل رمز الجهاز لمالك المشروع لاعتماده، ثم احفظ مجددًا.",
+            pending: "حُفظ الفهرس على جهازك. تعذّر تأكيد النشر، أعد المحاولة عند الإيقاف القادم.",
+            failed: "تعذّر حفظ نسخة جديدة من الفهرس. بياناتك المحلية ما زالت محفوظة.",
+            skipped: "بياناتك محفوظة على جهازك. حدّث المشغّل لتفعيل النشر.",
+          }[localStopped.catalogue]}
+        </p>
+        {localStopped.device && (
+          <label>
+            رمز اعتماد الجهاز
+            <input readOnly dir="ltr" value={localStopped.device} onFocus={(event) => event.target.select()} />
+          </label>
+        )}
         <a
           className="button primary"
           href="https://scholar-finder.pages.dev/#saved"
@@ -260,7 +300,7 @@ export default function App() {
               {profile ? "تعديل معلوماتي" : "خصص فرصك"}
             </button>
             {canStopLocal && (
-              <LocalStopButton onStopped={() => setLocalStopped(true)} />
+              <LocalStopButton onStopped={(catalogue, device) => setLocalStopped({ catalogue, device })} />
             )}
           </div>
         )}
@@ -286,8 +326,7 @@ export default function App() {
                 )}
               </div>
               <p>
-                تحقّق من الموعد والشروط لدى الجهة المانحة. استخدم النسخة المحلية
-                لجمع بيانات جديدة وتشغيل البث المباشر.
+                يتحدّث الفهرس عند اختيار «حفظ وإيقاف» من جهاز معتمد. تحقّق من الموعد والشروط لدى الجهة المانحة.
               </p>
             </section>
           )}
@@ -466,7 +505,7 @@ export default function App() {
       ) : tab === "download" ? (
         <LocalSetup />
       ) : tab === "insights" ? (
-        <Insights onOpen={setSelectedId} filters={filters} profile={profile} />
+        <Insights key={refresh} onOpen={setSelectedId} filters={filters} profile={profile} />
       ) : tab === "live" ? (
         isSavedCatalogue ? (
           <HostedLive />
@@ -474,7 +513,7 @@ export default function App() {
           <LiveActivity onOpen={setSelectedId} />
         )
       ) : (
-        <SourceActivity />
+        <SourceActivity key={refresh} />
       )}
       {profileOpen && (
         <ProfileForm

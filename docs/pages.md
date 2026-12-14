@@ -14,6 +14,20 @@ To reconnect the website button without starting services, run `.\scholar-finder
 
 The launcher uses `%LOCALAPPDATA%\ScholarFinder` by default. If there is too little space for a new setup, it asks the visitor to choose a local folder on a drive with at least 4 GiB available. Updates reuse the existing data and runtime tools while keeping separate source checkouts. To stop the running Windows app, click **إيقاف** in the local site's header and confirm. The collected data and checkpoints stay on disk.
 
+## Save and stop
+
+Choose **إيقاف** then **حفظ وإيقاف** in the local Windows app. Closing a browser tab leaves the services running. The confirmation closes immediately. Wait for the final screen to see whether the save reached Pages.
+
+The API reads the unfiltered catalogue twice and checks the two reads agree. It saves the public fields and source activity as `saved-catalogue.json` in the launcher's persistent state directory. An approved PC can publish that snapshot. The shared catalogue keeps newer listings and IDs absent from the upload. Source counts and windows describe a recorded collection on one PC. Reload the hosted page or switch back to its tab to see changes. If publication fails, save again on the next run. A save failure does not delete the database or checkpoints.
+
+### Approve a teammate
+
+1. Have the teammate run the updated Windows app and choose **حفظ وإيقاف**. They send you only the **رمز اعتماد الجهاز** shown on the final screen. Verify it with them directly.
+2. As owner, open the **scholar-finder-catalogue** database in Cloudflare D1. In the **publishers** table, add one row with that 64-character code in the **device** column. To revoke a device, delete only its row. There is no need to redeploy.
+3. On the next save the approved device can update the catalogue for everyone. Approve only trusted people who can edit the public listing data.
+
+The code is a SHA-256 fingerprint. The random device secret stays encrypted for the Windows user in `catalogue.device` and is used only for authenticated requests to the Scholar Finder endpoint. Never share that file or Cloudflare credentials. The upload excludes profiles, raw errors, service configuration, private event fields and long source excerpts.
+
 ## Deploy the site
 
 Build from the reviewed Git commit with Node.js 24 and Git installed. Build on x64 Windows with the .NET Framework compiler to include the launcher. On other platforms the download page offers the source ZIP and manual setup.
@@ -24,11 +38,19 @@ npm --prefix frontend run test:pages
 npm --prefix frontend run build:pages
 ```
 
-The Cloudflare account owner can create a dedicated Pages project using [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) and upload `frontend/dist-pages`. For updates, upload a new production deployment to the same project. GitHub collaborators submit changes through pull requests. The owner builds and uploads from their own session, so collaborators need access only to the repository.
+Deploy from the repository root so Wrangler includes `functions/api/catalogue.js`. For a fresh project, create a dedicated D1 database, apply `scripts/catalogue.sql` once, and bind it to production as `CATALOGUE`. Keep account settings and the real database ID in your private deployment configuration. Use the existing project binding for subsequent releases.
+
+```powershell
+npx wrangler pages deploy frontend/dist-pages --project-name scholar-finder --branch main
+```
+
+Only `/api/catalogue` uses a Pages Function. It checks publisher approval before uploads and again when replacing a revision. Concurrent changes cause a conflict instead of a lost update. The single public document has a 1,850,000-byte limit. If it grows past that limit, split storage into smaller records before publishing more. A Pages rollback does not revert D1.
 
 The Pages build writes to `frontend/dist-pages` and produces `/data/catalogue.json`, `/downloads/scholar-finder.zip`, and, on Windows, `/downloads/scholar-finder-windows.exe`. It checks the Pages size limit and verifies the release embedded in the launcher. The ZIP uses the Git commit being built and skips runtime directories, `.env` files other than the root `.env.example`, and common credential and private-key filenames. The regular `npm run build` writes `frontend/dist` for the local Scala server.
 
-## Refresh the public catalogue
+## Refresh the static fallback
+
+The published service reads D1 first. The following manual process updates the fallback when the shared service is unavailable.
 
 1. Run the ordinary [local project](operations.md) with its live Scala catalogue. Let the collector finish and then confirm Spark has stored its updates. The local API must be healthy and serving the intended catalogue.
 2. Export the public fields from the repository root.
@@ -39,6 +61,6 @@ The Pages build writes to `frontend/dist-pages` and produces `/data/catalogue.js
 
    Pass a different loopback API origin after `--` when running locally on another port. For the default Docker Compose setup, that's `npm --prefix frontend run catalogue:export -- http://127.0.0.1:8080`.
 3. Review `data/pages-catalogue.json` before committing it. Check the listing count, source coverage, and changes to official links and deadlines. The exporter reads only the healthy local live Scala API, compares two full paginated reads, and replaces the candidate only after both agree. It retains source links, dated evidence, and factual listing fields. Long source excerpts, profile data, and internal event metadata are excluded.
-4. Open a GitHub pull request with the refreshed file. After it is reviewed and merged, the Cloudflare account owner runs `npm --prefix frontend run build:pages` from that commit and uploads `frontend/dist-pages` from their private Cloudflare session. Check the updated date, a listing detail, and the download on the deployed site. To undo a bad refresh, roll back from the Pages deployments screen and revert the catalogue commit on GitHub.
+4. Open a GitHub pull request with the refreshed file. After it is reviewed and merged, the Cloudflare account owner runs `npm --prefix frontend run build:pages` from that commit and deploys from the repository root as described above. Check the updated date, a listing detail, and the download on the deployed site. To undo a bad refresh, roll back from the Pages deployments screen and revert the catalogue commit on GitHub.
 
 Until the first reviewed refresh, the Pages build verifies `data/sample.jsonl` against its historical manifest and uses that snapshot. Refreshes use `data/pages-catalogue.json` and its recorded SHA-256. The historical inputs remain available for replay and reproducible benchmark runs.

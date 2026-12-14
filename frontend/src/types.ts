@@ -185,6 +185,7 @@ export interface StreamWindow {
   updated_at: string;
 }
 export interface SourceResponse {
+  saved_at?: string;
   schedule?: CollectionSchedule | null;
   sources: SourceInfo[];
   streaming: {

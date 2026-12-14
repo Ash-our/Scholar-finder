@@ -18,6 +18,7 @@ interface SavedCatalogue {
   version: 1;
   generated_at: string;
   items: Scholarship[];
+  activity?: SourceResponse;
 }
 
 const statuses: Status[] = ["open", "upcoming", "unverified", "closed"];
@@ -401,25 +402,39 @@ export function savedSources(
 
 let savedCatalogue: Promise<SavedCatalogue> | undefined;
 
+async function loadSnapshot(path: string) {
+  const response = await fetch(path, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (response.status !== 200) throw new Error();
+  const snapshot: SavedCatalogue = await response.json();
+  if (
+    snapshot.version !== 1 ||
+    !Number.isFinite(Date.parse(snapshot.generated_at)) ||
+    !Array.isArray(snapshot.items) ||
+    !snapshot.items.length
+  ) throw new Error();
+  return snapshot;
+}
+
 function getSavedCatalogue() {
-  savedCatalogue ??= fetch("/data/catalogue.json")
-    .then(async (response) => {
-      if (!response.ok) throw new Error();
-      const snapshot: SavedCatalogue = await response.json();
-      if (
-        snapshot.version !== 1 ||
-        !Number.isFinite(Date.parse(snapshot.generated_at)) ||
-        !Array.isArray(snapshot.items) ||
-        !snapshot.items.length
-      )
-        throw new Error();
-      return snapshot;
-    })
+  savedCatalogue ??= loadSnapshot("/api/catalogue")
+    .catch(() => loadSnapshot("/data/catalogue.json"))
     .catch(() => {
       savedCatalogue = undefined;
       throw new Error("تعذر تحميل الفهرس المحفوظ. حاول مجددًا.");
     });
   return savedCatalogue;
+}
+
+export async function refreshSavedCatalogue() {
+  if (!savedCatalogue) return false;
+  const before = await savedCatalogue;
+  const next = await loadSnapshot("/api/catalogue");
+  if (Date.parse(next.generated_at) <= Date.parse(before.generated_at)) return false;
+  savedCatalogue = Promise.resolve(next);
+  return true;
 }
 
 export async function requestSaved<T>(path: string): Promise<T> {
@@ -456,6 +471,10 @@ export async function requestSaved<T>(path: string): Promise<T> {
       data: savedInsights(snapshot, new URLSearchParams(search)),
     } as T;
   }
-  if (route === "/sources") return savedSources(snapshot) as T;
+  if (route === "/sources") {
+    return (snapshot.activity
+      ? { ...snapshot.activity, saved_at: snapshot.generated_at }
+      : savedSources(snapshot)) as T;
+  }
   throw new Error("هذه الخدمة متاحة في النسخة المحلية");
 }
