@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { Download, ExternalLink, Terminal } from "lucide-react";
+import { dockerUrl, isLinuxDesktop } from "../localPlatform";
 
 export function LocalSetup() {
+  const [linux, setLinux] = useState(isLinuxDesktop);
   const [launcherAvailable, setLauncherAvailable] = useState<boolean | null>(
     null,
   );
   useEffect(() => {
+    if (linux || launcherAvailable !== null) return;
     const controller = new AbortController();
     fetch("/downloads/windows-launcher.json", { signal: controller.signal })
       .then(async (response) => {
@@ -20,12 +23,46 @@ export function LocalSetup() {
         if (!controller.signal.aborted) setLauncherAvailable(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [linux, launcherAvailable]);
 
   return (
     <main className="local-setup" id="download">
       <h1>شغّل خريطة المنح على جهازك</h1>
-      {launcherAvailable ? (
+      <div className="local-platform" role="group" aria-label="نظام التشغيل">
+        <button type="button" aria-pressed={!linux} onClick={() => setLinux(false)}>
+          Windows
+        </button>
+        <button type="button" aria-pressed={linux} onClick={() => setLinux(true)}>
+          Linux
+        </button>
+      </div>
+      {linux ? (
+        <>
+          <p>
+            تحتاج إلى Python 3 وDocker مع Compose v2. شغّل Docker، ثم نزّل المشغّل.
+          </p>
+          <a
+            className="button primary"
+            href="/downloads/scholar-finder-linux.py"
+            download
+          >
+            <Download size={19} />
+            تحميل مشغّل Linux
+          </a>
+          <p className="local-setup-note">افتح الطرفية في مجلد التنزيل وشغّل الأمر التالي.</p>
+          <pre className="local-command" dir="ltr">
+            <code>python3 scholar-finder-linux.py</code>
+          </pre>
+          <p className="local-setup-note">
+            قد يستغرق الإعداد الأول عدة دقائق. يفتح التطبيق تلقائيًا عند جاهزيته.
+            استخدم الأمر نفسه لاحقًا للتحقق من التحديثات والتشغيل.
+          </p>
+          <p className="local-setup-note">
+            اضغط Enter في الطرفية لإيقاف الخدمات. تبقى البيانات في Docker على
+            جهازك ولا تُنشر في الفهرس العام.
+          </p>
+        </>
+      ) : launcherAvailable ? (
         <>
           <p>
             نزّل المشغّل وافتحه، ثم وافق على بدء الإعداد. سيفتح التطبيق تلقائيًا
@@ -54,18 +91,20 @@ export function LocalSetup() {
       ) : (
         <p>يمكنك تنزيل ملفات المشروع واتباع خطوات التشغيل اليدوي على جهازك.</p>
       )}
-      <p className="local-setup-note">
-        عند الانتهاء اختر «حفظ وإيقاف» لحفظ الفهرس. تنشر الأجهزة المعتمدة
-        المنح ونشاط المصادر للجميع. إغلاق التبويب وحده لا يوقف الخدمات.
-      </p>
+      {!linux && launcherAvailable && (
+        <p className="local-setup-note">
+          عند الانتهاء اختر «حفظ وإيقاف» لحفظ الفهرس. تنشر الأجهزة المعتمدة
+          المنح ونشاط المصادر للجميع. إغلاق التبويب وحده لا يوقف الخدمات.
+        </p>
+      )}
       <p className="local-open">
-        <a href="http://127.0.0.1:8000/" target="_blank" rel="noreferrer">
+        <a href={linux ? dockerUrl : "http://127.0.0.1:8000/"} target="_blank" rel="noreferrer">
           افتح التطبيق إذا كان يعمل بالفعل <ExternalLink size={15} />
         </a>
       </p>
       <details
         className="local-advanced"
-        open={launcherAvailable === false ? true : undefined}
+        open={!linux && launcherAvailable === false}
       >
         <summary>التشغيل اليدوي والملفات المصدرية</summary>
         <a
@@ -105,7 +144,7 @@ export function LocalSetup() {
             <pre dir="ltr">
               <code>docker compose up --build -d</code>
             </pre>
-            <a href="http://127.0.0.1:8080/" target="_blank" rel="noreferrer">
+            <a href={dockerUrl} target="_blank" rel="noreferrer">
               افتح نسخة Docker بعد التشغيل <ExternalLink size={15} />
             </a>
           </div>

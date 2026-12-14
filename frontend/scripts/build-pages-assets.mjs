@@ -1,4 +1,5 @@
-import { mkdir, stat, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import {
   maxAssetBytes,
   readPagesCatalogue,
@@ -21,8 +22,14 @@ const commit = createSourceArchive(archive);
 if ((await stat(archive)).size > maxAssetBytes)
   throw new Error("Project ZIP exceeds the Pages asset limit of 25 MiB");
 await buildWindowsLauncher(archive, downloads, commit);
+const sha256 = createHash("sha256").update(await readFile(archive)).digest("hex");
 
 await Promise.all([
+  copyFile(
+    new URL("scripts/scholar-finder-linux.py", repository),
+    new URL("scholar-finder-linux.py", downloads),
+  ),
+  writeFile(new URL("linux-launcher.json", downloads), JSON.stringify({ commit, sha256 })),
   writeFile(new URL("_routes.json", output), JSON.stringify({
     version: 1, include: ["/api/catalogue"], exclude: [],
   })),
@@ -36,6 +43,12 @@ await Promise.all([
 /downloads/scholar-finder-windows.exe
   Cache-Control: no-store
   Content-Disposition: attachment; filename="scholar-finder-windows.exe"
+/downloads/linux-launcher.json
+  Cache-Control: no-store
+/downloads/scholar-finder-linux.py
+  Cache-Control: no-store
+  Content-Type: text/x-python; charset=utf-8
+  Content-Disposition: attachment; filename="scholar-finder-linux.py"
 /downloads/scholar-finder.zip
   Cache-Control: no-cache
   Content-Disposition: attachment; filename="scholar-finder.zip"

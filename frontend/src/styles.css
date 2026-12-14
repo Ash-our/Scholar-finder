@@ -1799,6 +1799,36 @@ legend .muted {
   margin: 0;
 }
 
+.local-platform {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-block: 1rem;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  background: #f6f3fc;
+}
+
+.local-platform button {
+  padding: 0.45rem 1.15rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.local-platform button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #35227426;
+  color: var(--accent-dark);
+}
+
+.local-command {
+  width: fit-content;
+  max-width: 100%;
+  user-select: all;
+}
+
 .local-setup-note {
   max-inline-size: 38rem;
   margin-block: 0.5rem;
@@ -1851,7 +1881,7 @@ legend .muted {
   font-size: 1.05rem;
 }
 
-.local-steps pre {
+.local-steps pre, .local-command {
   overflow-x: auto;
   padding: 0.8rem;
   border-radius: 0.5rem;

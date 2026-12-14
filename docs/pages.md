@@ -1,8 +1,22 @@
 # Scholar Finder on Cloudflare Pages
 
-The Pages build serves a saved catalogue and a ZIP of the project source from the same site. Explore, Insights, and Sources use the saved data. The separate saved catalogue button starts with all listing statuses. The Live page opens the installed Windows app, where the original live stream and personalization run.
+The Pages build serves a saved catalogue and a ZIP of the project source from the same site. Explore, Insights, and Sources use the saved data. The separate saved catalogue button starts with all listing statuses. Live opens the installed Windows app or connects to a running Linux app.
 
 ## Run locally from the site
+
+### Linux
+
+Install Python 3 and Docker with Compose v2. Make sure your user can run Docker locally. Select **Linux** on **حمّل وشغّل محليًا**, download the launcher and open a terminal in the download folder.
+
+```sh
+python3 scholar-finder-linux.py
+```
+
+The first launch verifies the project ZIP against the SHA-256 digest published on Pages, builds the containers and opens [Scholar Finder](http://127.0.0.1:8080/) when the API responds. Run the same command again to check for a new Pages release. An unchanged release reuses the local files and Docker images. If the update check fails, the launcher tries the previous installation. The website's Live link opens the running app on port 8080.
+
+Press **Enter** in the terminal to stop, or run `python3 scholar-finder-linux.py --stop` from a second terminal. Docker keeps MongoDB, Kafka and checkpoints in volumes for the `scholar-finder-linux` project. This installation stores its data locally. Publishing the shared catalogue requires an approved Windows installation. Logs are in `~/.local/share/scholar-finder/` or `$XDG_DATA_HOME/scholar-finder/`.
+
+### Windows
 
 Open **حمّل وشغّل محليًا** and download the Windows launcher. Open it and confirm setup. It downloads verified portable dependencies for the current user, starts the services on loopback, then opens the local application in the default browser. The first setup requires internet access. The launcher is unsigned, so Windows may block it on some machines. The download page also has the source ZIP and manual setup for Windows and Docker Compose.
 
@@ -30,7 +44,7 @@ The code is a SHA-256 fingerprint. The random device secret stays encrypted for 
 
 ## Deploy the site
 
-Build from the reviewed Git commit with Node.js 24 and Git installed. Build on x64 Windows with the .NET Framework compiler to include the launcher. On other platforms the download page offers the source ZIP and manual setup.
+Build from the reviewed Git commit with Node.js 24 and Git installed. All platforms include the Linux launcher, its checksum manifest and the source ZIP. Build on x64 Windows with the .NET Framework compiler to include the Windows launcher.
 
 ```powershell
 npm --prefix frontend ci
