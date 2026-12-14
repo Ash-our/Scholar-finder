@@ -1,0 +1,439 @@
+{
+  "status": "passed",
+  "mode": "explicit_scala_replay_integration_scenario",
+  "run_id": "b1dfe49afbcf",
+  "database": "scholarshipmap_b1dfe49afbcf_scala_test_demo",
+  "topic": "scholarships.scala.scenario.b1dfe49afbcf.demo",
+  "spark_version": "4.0.3",
+  "producer_to_storage_seconds": 10.5329726,
+  "windows": {
+    "width": "5 minutes",
+    "delay": "10 minutes",
+    "watermark": "2026-12-14T13:25:30.000Z",
+    "latest_observed_at": "2026-12-14T13:35:30Z",
+    "accepted_observed_at": "2026-12-14T13:27:30Z",
+    "accepted_count": 1,
+    "excluded_observed_at": "2026-12-14T12:55:30Z",
+    "dropped": 1
+  },
+  "restart": {
+    "checkpoint": ".runtime/scenarios/scala-b1dfe49afbcf/checkpoints/scala/demo",
+    "previous_spark_app_id": "local-1797254358675",
+    "resumed_spark_app_id": "local-1797254370614",
+    "queries": {
+      "scholarship_catalogue": {
+        "query_id": "b7941938-5f4f-4b1b-af3b-e58c4aa765b8",
+        "previous_query_id": "b7941938-5f4f-4b1b-af3b-e58c4aa765b8",
+        "previous_run_id": "0ad904be-2319-4b88-a7f6-0365183a41f4",
+        "resumed_run_id": "3bdb3132-2d67-4a3f-9403-0e28c55929f4",
+        "previous_end_offsets": {
+          "scholarships.scala.scenario.b1dfe49afbcf.demo": {
+            "0": 0,
+            "1": 3,
+            "2": 1
+          }
+        },
+        "resumed_start_offsets": {
+          "scholarships.scala.scenario.b1dfe49afbcf.demo": {
+            "0": 0,
+            "1": 3,
+            "2": 1
+          }
+        },
+        "resumed_end_offsets": {
+          "scholarships.scala.scenario.b1dfe49afbcf.demo": {
+            "0": 0,
+            "1": 4,
+            "2": 1
+          }
+        }
+      },
+      "source_observation_windows": {
+        "query_id": "e01d99be-801e-43b4-a17c-143a1dce8f42",
+        "previous_query_id": "e01d99be-801e-43b4-a17c-143a1dce8f42",
+        "previous_run_id": "086610e9-d800-421f-a7fa-fbd7862a5568",
+        "resumed_run_id": "7789a541-5106-44d0-9c0b-a8e20bcd2f70",
+        "previous_end_offsets": {
+          "scholarships.scala.scenario.b1dfe49afbcf.demo": {
+            "0": 0,
+            "1": 3,
+            "2": 1
+          }
+        },
+        "resumed_start_offsets": {
+          "scholarships.scala.scenario.b1dfe49afbcf.demo": {
+            "0": 0,
+            "1": 3,
+            "2": 1
+          }
+        },
+        "resumed_end_offsets": {
+          "scholarships.scala.scenario.b1dfe49afbcf.demo": {
+            "0": 0,
+            "1": 4,
+            "2": 1
+          }
+        }
+      }
+    },
+    "new_audit_id": "b51a71bd6d10670c7d506b13236b9d7753e616873b478ebcfde279c19036d710",
+    "unique_audits_before": 1,
+    "unique_audits_after": 2,
+    "window_start": "2026-12-14T13:15:00.000Z",
+    "window_count_before": 2,
+    "window_count_after": 3
+  },
+  "catalogue_records": 2,
+  "streamed_unique_events_before_snapshot": 5,
+  "invalid_records": 2,
+  "rows_dropped_by_watermark": 1,
+  "snapshot_run_id": "9370b462e029471089472616c195b162",
+  "checks": [
+    "real Kafka input",
+    "duplicate idempotency",
+    "invalid JSON and schema quarantine",
+    "update ordering",
+    "immutable added_at",
+    "eight-minute delay counted with numeric time",
+    "late catalogue preservation",
+    "late metric exclusion",
+    "real Mongo sink",
+    "Spark SQL Mongo read",
+    "immutable personalized source snapshot",
+    "deterministic replay retry",
+    "replay run hash/rate verification",
+    "runtime heartbeat",
+    "Kafka offsets and query identity restored after Spark restart",
+    "window count preserved after Spark restart",
+    "observation-to-confirmed-storage latency measured for 30 events"
+  ],
+  "observation_to_confirmed_storage": {
+    "sample_count": 30,
+    "median_seconds": 4.927518,
+    "p95_seconds": 5.5880201,
+    "topic": "scholarships.scala.scenario.b1dfe49afbcf_latency.demo",
+    "database": "scholarshipmap_b1dfe49afbcf_latency_scala_test_demo",
+    "p95_method": "nearest rank",
+    "poll_interval_ms": 25,
+    "measurement": "Elapsed time from event observation to first MongoDB read confirming an applied audit after catalogue writes",
+    "samples": [
+      {
+        "event_id": "a3bc9fc3bea731881a8108ca19ecbbcee535b0431bf4cf651490b901afa9ba0b",
+        "observed_at": "2026-12-14T13:20:01.049721900Z",
+        "confirmed_at": "2026-12-14T13:20:06.084408500Z",
+        "seconds": 5.0345606
+      },
+      {
+        "event_id": "0cbffe68c7ae805763230974abc07b4bd74906a86fac6848ef90e6cc1c54a23a",
+        "observed_at": "2026-12-14T13:20:01.053223Z",
+        "confirmed_at": "2026-12-14T13:20:06.644545200Z",
+        "seconds": 5.5912535
+      },
+      {
+        "event_id": "d2ad14cff018097da69fc5f652474aa8a71546a6c9952d0cd92c42d7932b5b27",
+        "observed_at": "2026-12-14T13:20:01.056728500Z",
+        "confirmed_at": "2026-12-14T13:20:06.644545200Z",
+        "seconds": 5.5880201
+      },
+      {
+        "event_id": "f8caa76a12321129165bbc244109541f9547093811f9bb421e7bd179c977bce2",
+        "observed_at": "2026-12-14T13:20:01.058728900Z",
+        "confirmed_at": "2026-12-14T13:20:06.644545200Z",
+        "seconds": 5.5855611
+      },
+      {
+        "event_id": "badfefe3f3d3ccad4c351ffa82ea7e2fd3792b3cdc53895c75c3180567e1f1ea",
+        "observed_at": "2026-12-14T13:20:01.061228400Z",
+        "confirmed_at": "2026-12-14T13:20:06.084408500Z",
+        "seconds": 5.0231045
+      },
+      {
+        "event_id": "6a271c95240518fd445b2b0c5317d53f42bcfe849d8c9a309f6dee5ab98721f4",
+        "observed_at": "2026-12-14T13:20:01.064228400Z",
+        "confirmed_at": "2026-12-14T13:20:06.084408500Z",
+        "seconds": 5.0202947
+      },
+      {
+        "event_id": "678ad1310761f346b30b911a958102244c290bb95720d574744e44768197236b",
+        "observed_at": "2026-12-14T13:20:01.066729300Z",
+        "confirmed_at": "2026-12-14T13:20:06.084408500Z",
+        "seconds": 5.0176156
+      },
+      {
+        "event_id": "8d2a7896e2c76f9b8d2f3e7ee519e3bdeaa5baf8508f9975ef5314bbbf7abf83",
+        "observed_at": "2026-12-14T13:20:01.069728700Z",
+        "confirmed_at": "2026-12-14T13:20:06.084408500Z",
+        "seconds": 5.014883
+      },
+      {
+        "event_id": "77e7ca32e593262b450fac87147acfe5cf29f0e6158ffe9a34d89edb25fe7c1b",
+        "observed_at": "2026-12-14T13:20:01.073228600Z",
+        "confirmed_at": "2026-12-14T13:20:06.084408500Z",
+        "seconds": 5.0110665
+      },
+      {
+        "event_id": "5c4c7a1482dd46b710dbfcd21f54e4c6cbb123f91e904fbca5399148d1f6ee54",
+        "observed_at": "2026-12-14T13:20:01.076231700Z",
+        "confirmed_at": "2026-12-14T13:20:06.111431100Z",
+        "seconds": 5.034869
+      },
+      {
+        "event_id": "4d3f8c47f20f85df3860f2c6405508e225280b2117ad5528d3bbcea9387b7b29",
+        "observed_at": "2026-12-14T13:20:06.645545200Z",
+        "confirmed_at": "2026-12-14T13:20:11.052272300Z",
+        "seconds": 4.4069082
+      },
+      {
+        "event_id": "80af0d5fc15130f362fd3f2ab9ed598683605381e88b239ea549c6b762660020",
+        "observed_at": "2026-12-14T13:20:06.649045600Z",
+        "confirmed_at": "2026-12-14T13:20:11.585352400Z",
+        "seconds": 4.9362892
+      },
+      {
+        "event_id": "47b17ddc483d173b6ab79ccd69772208d181395b2e3e168e6e3e94d091b8053c",
+        "observed_at": "2026-12-14T13:20:06.651545300Z",
+        "confirmed_at": "2026-12-14T13:20:11.052272300Z",
+        "seconds": 4.4011692
+      },
+      {
+        "event_id": "eff779ca90e11a8f2963f49ef8a28f81384317baf225375846bb750b6a325147",
+        "observed_at": "2026-12-14T13:20:06.653545200Z",
+        "confirmed_at": "2026-12-14T13:20:11.585352400Z",
+        "seconds": 4.9313751
+      },
+      {
+        "event_id": "74b34aa6bdb8b634b0f2bd6058e3c8534938440f2a7ab27edb06cf3eeb841ceb",
+        "observed_at": "2026-12-14T13:20:06.656546Z",
+        "confirmed_at": "2026-12-14T13:20:11.052772100Z",
+        "seconds": 4.3960478
+      },
+      {
+        "event_id": "7601bc2949a4f3fbd02e5a98f609667633b37edd4f14cb131d67d32b3daf0638",
+        "observed_at": "2026-12-14T13:20:06.659045400Z",
+        "confirmed_at": "2026-12-14T13:20:11.052772100Z",
+        "seconds": 4.3932707
+      },
+      {
+        "event_id": "0e228a93bd429c6b168993054550f27fa7384429a1316ddc88eddfb1feb956fe",
+        "observed_at": "2026-12-14T13:20:06.661546200Z",
+        "confirmed_at": "2026-12-14T13:20:11.585352400Z",
+        "seconds": 4.9236609
+      },
+      {
+        "event_id": "48c3be29bf2f416329d7e2dacb2b02ba6d36267a40f2809992c25ffa63482373",
+        "observed_at": "2026-12-14T13:20:06.663045300Z",
+        "confirmed_at": "2026-12-14T13:20:11.052272300Z",
+        "seconds": 4.3892271
+      },
+      {
+        "event_id": "00bc531670f2bf402208d0b93c52b2b73476dfeedbdbd6eec53ceedc10fa316c",
+        "observed_at": "2026-12-14T13:20:06.665545600Z",
+        "confirmed_at": "2026-12-14T13:20:11.584852400Z",
+        "seconds": 4.9197012
+      },
+      {
+        "event_id": "b2d6c45a3479012a816964071dd8dd32862b17391aa8591c7b72c00552264ca3",
+        "observed_at": "2026-12-14T13:20:06.667546100Z",
+        "confirmed_at": "2026-12-14T13:20:11.052772100Z",
+        "seconds": 4.3848991
+      },
+      {
+        "event_id": "e2027b1fda15c51965465bd6b2353f1992ac36fd185e77891b8407c58bf22c19",
+        "observed_at": "2026-12-14T13:20:11.586352300Z",
+        "confirmed_at": "2026-12-14T13:20:16.552755500Z",
+        "seconds": 4.9664524
+      },
+      {
+        "event_id": "f78ee0161790d9bdb6ef68d1712e88e4f7573c491d201a030c8ec1e84f674ac0",
+        "observed_at": "2026-12-14T13:20:11.589356800Z",
+        "confirmed_at": "2026-12-14T13:20:16.017820Z",
+        "seconds": 4.4287902
+      },
+      {
+        "event_id": "024d8539069e46a46e4046b8f044c13165b97b52aae1f33d59e2101e90abd63d",
+        "observed_at": "2026-12-14T13:20:11.591856800Z",
+        "confirmed_at": "2026-12-14T13:20:16.552755500Z",
+        "seconds": 4.9607247
+      },
+      {
+        "event_id": "b4ee763fe85b8de122dcc5dac13a4df0ddceed4e35c9f0c926fc29ec48bf5d9a",
+        "observed_at": "2026-12-14T13:20:11.593863900Z",
+        "confirmed_at": "2026-12-14T13:20:16.017820Z",
+        "seconds": 4.4240835
+      },
+      {
+        "event_id": "dff3570f89243d06a5e19d1d285ff24d610bc563ace39563c041c32e8034e16d",
+        "observed_at": "2026-12-14T13:20:11.596856700Z",
+        "confirmed_at": "2026-12-14T13:20:16.045850700Z",
+        "seconds": 4.4485697
+      },
+      {
+        "event_id": "1279cc1bc8c3c470817aebeb732bee58da42fd58e44884df7d94c5c8650bb776",
+        "observed_at": "2026-12-14T13:20:11.609867600Z",
+        "confirmed_at": "2026-12-14T13:20:16.045350800Z",
+        "seconds": 4.4358761
+      },
+      {
+        "event_id": "95ce451da4ee5a2ec91e5c3b86f48a6941484ffab957edcf4d68a08134f99bff",
+        "observed_at": "2026-12-14T13:20:11.614366900Z",
+        "confirmed_at": "2026-12-14T13:20:16.045350800Z",
+        "seconds": 4.4314761
+      },
+      {
+        "event_id": "4bcea7f581ebd608a40acc9be32a1ab3d7f95758e0e5b44cc874cda38397d331",
+        "observed_at": "2026-12-14T13:20:11.616866900Z",
+        "confirmed_at": "2026-12-14T13:20:16.017820Z",
+        "seconds": 4.4011418
+      },
+      {
+        "event_id": "94fb4946ac81d02c6ef25bec9bad374f3f72a34b0141e279aa1f4c41a845f5ba",
+        "observed_at": "2026-12-14T13:20:11.618872100Z",
+        "confirmed_at": "2026-12-14T13:20:16.552755500Z",
+        "seconds": 4.9335191
+      },
+      {
+        "event_id": "680f82960aacfe042bd38c30cd6860e7ea3b6a92a5b2547cc35b12672d6029ed",
+        "observed_at": "2026-12-14T13:20:11.622371500Z",
+        "confirmed_at": "2026-12-14T13:20:16.045350800Z",
+        "seconds": 4.4231364
+      }
+    ]
+  },
+  "completed_at": "2026-12-14T13:20:16.994736800Z",
+  "verification": {
+    "revision": "07de3c2cb24b198eb9064ebd82288b205c5f1832",
+    "date": "2026-12-14",
+    "environment": "Windows, D drive, Java 21.0.13, Scala 2.13.16, Spark 4.0.3 local[2], Kafka 3.9.1, MongoDB 8.0.38",
+    "scala_tests": {
+      "total": 117,
+      "passed": 116,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reason": "Optional SM_LEGACY_HASH_FIXTURES corpus unavailable"
+    },
+    "upgrade": {
+      "method": "Separate driver JVMs on the same isolated topic, database and checkpoints. Published two copies before stopping and one new observation after.",
+      "baseline_commit": "3a3ecf9",
+      "refactor_commit": "f9e4134",
+      "before": {
+        "spark": "4.0.3",
+        "queries": {
+          "scholarship_catalogue": {
+            "id": "285e4ce2-fbb2-4d17-a849-558e7325b44a",
+            "run": "e575ff4c-5da1-434a-98b3-87cd82ded1c6",
+            "end": {
+              "sf.upgrade.demo": {
+                "0": 0,
+                "1": 2,
+                "2": 0
+              }
+            }
+          },
+          "source_observation_windows": {
+            "id": "67934aca-fe2a-422c-8522-9a8a0fa58719",
+            "run": "f1297404-3a41-4319-aa64-e5fdb4e3effd",
+            "end": {
+              "sf.upgrade.demo": {
+                "0": 0,
+                "1": 2,
+                "2": 0
+              }
+            }
+          }
+        },
+        "count": 2,
+        "audits": 1,
+        "replicas": [
+          1,
+          1,
+          1
+        ]
+      },
+      "after": {
+        "spark": "4.0.3",
+        "queries": {
+          "scholarship_catalogue": {
+            "id": "285e4ce2-fbb2-4d17-a849-558e7325b44a",
+            "run": "2a3ce7a7-0b21-4beb-910c-e91f950e0c87",
+            "end": {
+              "sf.upgrade.demo": {
+                "0": 0,
+                "1": 3,
+                "2": 0
+              }
+            },
+            "start": {
+              "sf.upgrade.demo": {
+                "0": 0,
+                "1": 2,
+                "2": 0
+              }
+            }
+          },
+          "source_observation_windows": {
+            "id": "67934aca-fe2a-422c-8522-9a8a0fa58719",
+            "run": "b111b979-beef-43b2-ac29-cc0cedf649e7",
+            "end": {
+              "sf.upgrade.demo": {
+                "0": 0,
+                "1": 3,
+                "2": 0
+              }
+            },
+            "start": {
+              "sf.upgrade.demo": {
+                "0": 0,
+                "1": 2,
+                "2": 0
+              }
+            }
+          }
+        },
+        "count": 3,
+        "audits": 2,
+        "replicas": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "normal_trigger_api": {
+      "health": "ok",
+      "connected": true,
+      "queries": [
+        "scholarship_catalogue",
+        "source_observation_windows"
+      ],
+      "event_count": 1,
+      "window_count": 1,
+      "topic": "sf.smoke.demo"
+    },
+    "latency_runs": [
+      {
+        "id": "2412644c9f13",
+        "revision": "3a3ecf9",
+        "workload": "Repaired baseline with shared recovery and timing state",
+        "n": 30,
+        "median_seconds": 4.3221742,
+        "p95_seconds": 5.0569063
+      },
+      {
+        "id": "96d2ea0a19b1",
+        "revision": "intermediate",
+        "workload": "Refactored, isolated timing",
+        "n": 30,
+        "median_seconds": 4.978044499999999,
+        "p95_seconds": 5.4838238
+      },
+      {
+        "id": "b1dfe49afbcf",
+        "revision": "07de3c2",
+        "workload": "Verified, isolated timing",
+        "n": 30,
+        "median_seconds": 4.927518,
+        "p95_seconds": 5.5880201
+      }
+    ]
+  }
+}

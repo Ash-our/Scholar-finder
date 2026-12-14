@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Two Spark queries · Scholar Finder study guide</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17243e;--muted:#51607a;--line:#d9e0eb;--purple:#5939af;--teal:#00695d;--gold:#a3440b}
+body{margin:0;background:#f6f7fb;color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1010px;margin:auto;padding:36px 28px 48px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:13px}
+header strong{color:var(--purple)}small,footer{color:var(--muted);font-size:14px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4.3vw,48px);letter-spacing:-.045em;line-height:1.13;margin:25px 0 10px}
+h2{font-size:23px;line-height:1.22;letter-spacing:-.02em}
+p{max-width:75ch;color:var(--muted)}h2+p,details p{margin-top:8px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);margin:23px 0 12px;gap:8px}
+button{border:1px solid var(--line);border-radius:10px;background:#fff;min-height:46px;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--purple)}button[aria-pressed=true]{background:var(--purple);color:white;border-color:var(--purple)}
+:focus-visible{outline:3px solid #13847b;outline-offset:3px}
+section{background:#fff;border:1px solid var(--line);border-radius:17px;padding:25px 28px;margin:13px 0 22px}
+#scene{min-height:100px}#scene p{max-width:92ch}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 28px}
+.stat{border-left:3px solid #c7b6ef;padding-left:14px}
+.stat:nth-child(3){border-color:#57b0a1}.stat:nth-child(4){border-color:#e7a885}
+.stat span{display:block;font-size:14px;color:var(--muted)}.stat b{font-size:29px;line-height:1.3}
+#ruler{display:grid;position:relative;grid-template-columns:repeat(9,1fr);margin:12px 1px 6px;height:62px}
+#ruler span{background:#f1f0f9;display:grid;place-items:center;border-right:2px solid white;font-size:18px;font-weight:700;color:var(--purple)}
+#ruler .past{background:#e6e9ef;color:#4d5771}#ruler .late{background:#fff0e6;color:var(--gold)}
+#ruler .count{background:#d8f4ee;color:var(--teal)}
+#ruler::after{content:"";position:absolute;left:var(--mark);inset-block:-4px;border-left:3px dashed var(--purple)}
+.labels{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.chart-note{font-size:14px;margin-top:13px;display:block}
+#mark{color:var(--purple);font-weight:600}
+#annotation{border-top:1px solid var(--line);margin-top:17px;padding-top:13px;color:var(--teal);font-weight:600;max-width:none}
+#bars{display:flex;gap:4px;align-items:end;height:108px;border-bottom:1px solid #a1afc5;margin-top:22px}
+#bars span{flex:1;background:#d4c9ee;border-radius:3px 3px 0 0}
+#bars .median{background:var(--teal)}#bars .tail{background:var(--gold)}
+#bars .selected{outline:2px solid var(--ink);outline-offset:1px}
+input{width:100%;margin:13px 0 6px;accent-color:var(--purple);cursor:pointer}
+output{color:var(--purple);font-weight:700}.legend{color:var(--teal);font-weight:600}.legend b{color:var(--gold)}
+label{display:block;margin-top:16px;font-weight:600}
+details{border-top:1px solid var(--line);padding:14px 0}details:first-of-type{margin-top:15px}details:last-child{padding-bottom:0}
+summary{cursor:pointer;font-weight:600}summary::marker{color:var(--purple)}
+footer{font-size:13px}footer span{overflow-wrap:anywhere}
+@media(max-width:760px){
+ main{padding:16px 14px 32px}section{padding:19px 16px}nav,.stats{grid-template-columns:repeat(2,1fr)}nav button:last-child{grid-column:1/-1}
+ header{gap:3px}h1{margin-top:20px}h2{font-size:21px}.stat{padding-left:10px}.stat span{font-size:13px}
+ .stat b{font-size:25px}.stats{margin:16px 0 20px}.row{gap:3px}.labels{font-size:11px}
+ #ruler{height:46px}.chart-note{font-size:13px}#bars{gap:2px}.legend{font-size:14px}
+}
+</style>
+<main>
+<header><strong>Scholar Finder &nbsp; / &nbsp; Spark</strong><small>14 Dec 2026 &nbsp; · &nbsp; Recorded experiment</small></header>
+<h1>One event, two different counts</h1>
+<p>Follow a synthetic scholarship through Kafka and Spark. Select a stage to see what the catalogue keeps and which messages the windows count. All times are UTC.</p>
+<nav aria-label="Experiment stages">
+<button aria-pressed="true">1 &nbsp; Duplicate</button>
+<button aria-pressed="false">2 &nbsp; Restart</button>
+<button aria-pressed="false">3 &nbsp; Update</button>
+<button aria-pressed="false">4 &nbsp; 8 min late</button>
+<button aria-pressed="false">5 &nbsp; 40 min late</button>
+</nav>
+<noscript>Enable JavaScript to step through the recorded example, or use the table in section 5 of the study guide.</noscript>
+<section aria-live="polite" aria-atomic="true">
+<div id="scene"><h2 id="heading"></h2><p id="what"></p></div>
+<div class="stats">
+<div class="stat"><span>Scholarships</span><b id="scholarships"></b></div>
+<div class="stat"><span>Unique audits</span><b id="audits"></b></div>
+<div class="stat"><span>13:15 discoveries</span><b id="count"></b></div>
+<div class="stat"><span>Invalid messages</span><b>2</b></div>
+</div>
+<div class="row"><strong>Five-minute windows</strong><small id="mark"></small></div>
+<div id="ruler" aria-hidden="true"></div>
+<div class="labels" aria-hidden="true"><span>12:55</span><span>13:10</span><span>13:25</span><span>13:40</span></div>
+<small class="chart-note" id="note"></small>
+<p id="annotation"></p>
+</section>
+<section>
+<div class="row"><h2>How long did storage take?</h2><small>30 observations · shortest to longest</small></div>
+<p>Each bar shows the time until a MongoDB read confirmed an applied audit. The chart starts at zero. Slide across the sample to find the middle and the slower end.</p>
+<div id="bars" aria-hidden="true"></div>
+<label for="rank">Sorted position &nbsp; <output id="value" for="rank"></output></label>
+<input type="range" id="rank" min="1" max="30" value="29" step="1">
+<div class="row legend"><span>Median &nbsp; 4.928 s &nbsp; · &nbsp; ranks 15 and 16</span><b>p95 &nbsp; 5.588 s &nbsp; · &nbsp; rank 29</b></div>
+</section>
+<section>
+<h2>Practice before you answer</h2>
+<details><summary>Why use ten minutes when the windows are only five minutes long?</summary><p>Five minutes sets the reporting interval. Ten minutes lets slower sources arrive up to two intervals behind. Our 13:27:30 update arrived after 13:35:30. At a ten-minute delay the watermark was 13:25:30, so its 13:25–13:30 window was open. At five minutes the watermark could reach 13:30:30 and close it. Longer delays keep more state. To tune this choice, measure real arrival disorder.</p></details>
+<details><summary>Why does Spark keep two checkpoints?</summary><p>The catalogue and the window query advance independently. Each needs its own Kafka positions. The window query must also recover its partial counts.</p></details>
+<details><summary>What do five seconds, five minutes and ten minutes control?</summary><p>Five seconds schedules normal micro-batches. Five minutes is the width of each group. Ten minutes is the delay subtracted from progressing event time to estimate the watermark.</p></details>
+<details><summary>If no data arrives for an hour, does the watermark advance by an hour?</summary><p>No. It follows the largest observation time Spark has processed. Idle wall-clock time does not supply a newer observation.</p></details>
+<details><summary>Why can an old scholarship be saved after its window closes?</summary><p>Only the counting query applies the watermark. The catalogue independently checks identity and ordering. A new scholarship can enter even if its observation is too old for analytics.</p></details>
+<details><summary>Does a p95 below five seconds guarantee the website refreshes in five seconds?</summary><p>No. These were warmed synthetic messages and the timer stopped at the confirming database read. Source collection, rendering and browser refresh were outside that measurement.</p></details>
+</section>
+<footer><span>Based on scala-streaming-2026-12-14.json &nbsp; · &nbsp; run b1dfe49afbcf</span><span>Offline study example</span></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const buttons = [...document.querySelectorAll("nav button")]
+const stages = [
+  ["A arrives twice at 13:15:30", "Two Kafka offsets carry the same valid discovery. Spark saves scholarship A once and counts both deliveries. It quarantines two more messages for malformed JSON and a mismatched source.", 1, 1, 2, "13:05:30", "One scholarship, one event ID, two deliveries. Only the window counts both deliveries."],
+  ["A second observation waits during restart", "Kafka holds the 13:15:31 observation of A while Spark is stopped. Both queries resume at [0, 3, 1] and finish at [0, 4, 1]. The original audit stays unchanged.", 1, 2, 3, "13:05:31", "One new input moves the saved count from 2 to 3. The checkpoint restored the earlier 2."],
+  ["A new title is observed at 13:35:30", "The update belongs to the 13:35 window and a different event type. The watermark advances beyond the end of the 13:15 window. Its saved count remains in MongoDB.", 1, 3, 3, "13:25:30", "The latest event time moved forward by twenty minutes. The test did not need to wait twenty minutes."],
+  ["An update arrives eight minutes late", "The update was observed at 13:27:30, inside the 13:25–13:30 window. Its count increases to one. A newer title is already saved, so the catalogue keeps it.", 1, 4, 3, "13:25:30", "A five-minute delay could already close this window. A ten-minute delay kept it open."],
+  ["B arrives last, observed at 12:55:30", "The 12:55–13:00 window is already behind the watermark. Spark drops one metric row. B is a new scholarship, so the catalogue query still saves it.", 2, 5, 3, "13:25:30", "The watermark limits old counting state. It does not delete the scholarship or the saved totals."]
+]
+function show(index) {
+  const [title, what, scholarships, audits, count, time, lesson] = stages[index]
+  buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(index === i)))
+  const fields = {heading:title, what, scholarships, audits, count, annotation:lesson, mark:"Watermark ≈ " + time}
+  for (const [key, value] of Object.entries(fields)) byId(key).textContent = value
+  const advanced = index >= 2
+  const cut = advanced ? 6 : 2
+  const ruler = byId("ruler")
+  ruler.style.setProperty("--mark", ((cut + 0.1 + (index === 1 ? 1/300 : 0)) / 9 * 100) + "%")
+  ruler.replaceChildren()
+  for (let i=0; i<9; i++) {
+    const cell = document.createElement("span")
+    if (i<cut) cell.className="past"
+    if (i===4) cell.textContent=count
+    if (i===4 && !advanced) cell.className="count"
+    if ((i===8 && advanced) || (i===6 && index>=3)) { cell.className="count"; cell.textContent="1" }
+    if (i===0 && index===4) { cell.className="late"; cell.textContent="×" }
+    ruler.append(cell)
+  }
+  byId("note").textContent = "Dashed line ≈ latest event time minus 10 minutes. " +
+    (advanced ? "Gray 3 is the saved discovery count. Each green 1 marks an update." : "Green counts deliveries in the 13:15–13:20 window.") +
+    (index===4 ? " × marks the excluded arrival." : "")
+}
+buttons.forEach((button, i) => button.addEventListener("click", () => show(i)))
+show(0)
+const seconds = [4.3848991,4.3892271,4.3932707,4.3960478,4.4011418,4.4011692,4.4069082,4.4231364,4.4240835,4.4287902,4.4314761,4.4358761,4.4485697,4.9197012,4.9236609,4.9313751,4.9335191,4.9362892,4.9607247,4.9664524,5.0110665,5.014883,5.0176156,5.0202947,5.0231045,5.0345606,5.034869,5.5855611,5.5880201,5.5912535]
+const rank = byId("rank")
+const bars = seconds.map((duration, i) => {
+  const bar = document.createElement("span")
+  bar.style.height = duration / 6 * 100 + "%"
+  if (i===14 || i===15) bar.className="median"
+  if (i===28) bar.className="tail"
+  byId("bars").append(bar)
+  return bar
+})
+function selectSample() {
+  const n = Number(rank.value)
+  bars.forEach((bar,i) => bar.classList.toggle("selected", i===n-1))
+  const text=n+" of 30 · "+seconds[n-1].toFixed(7)+" s"
+  byId("value").textContent=text
+  rank.setAttribute("aria-valuetext",text)
+}
+rank.addEventListener("input",selectSample)
+selectSample()
+</script>
+</html>
