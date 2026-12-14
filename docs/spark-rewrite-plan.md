@@ -1,6 +1,6 @@
 # Scholar Finder • Streaming implementation plan
 
-**Completed on the local task branch.** See the [study report](spark-streaming-report.md), [interactive example](spark-walkthrough.html) and [recorded verification](../benchmarks/results/scala-streaming-2026-12-14.json). The checks below passed for the two streaming queries. One optional historical migration test lacked an external fixture. Abrupt hardware or process failure testing remains an extension.
+**Completed on the local task branch.** See the [illustrated guide](../output/pdf/scholar-finder-streaming.pdf), [study report](spark-streaming-report.md), [interactive example](spark-walkthrough.html) and [recorded verification](../benchmarks/results/scala-streaming-simplified-2026-12-14.json). The checks below passed for the two streaming queries. One optional historical migration test lacked an external fixture. Abrupt hardware or process failure testing remains an extension.
 
 **14 December 2026 · Revised around the team diagram.** Use one Scala application. Each red box has a clear responsibility, and the two Spark paths can be read side by side. Keep decoding, health reporting and testing helpers next to the work they support. Avoid additional processes, network APIs and one-method services.
 

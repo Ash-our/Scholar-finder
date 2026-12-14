@@ -62,18 +62,18 @@ footer{font-size:13px}footer span{overflow-wrap:anywhere}
 <button aria-pressed="false">4 &nbsp; 8 min late</button>
 <button aria-pressed="false">5 &nbsp; 40 min late</button>
 </nav>
-<noscript>Enable JavaScript to step through the recorded example, or use the table in section 5 of the study guide.</noscript>
+<noscript>Enable JavaScript to step through the recorded example, or use the worked example on page 3 of the PDF.</noscript>
 <section aria-live="polite" aria-atomic="true">
 <div id="scene"><h2 id="heading"></h2><p id="what"></p></div>
 <div class="stats">
 <div class="stat"><span>Scholarships</span><b id="scholarships"></b></div>
 <div class="stat"><span>Unique audits</span><b id="audits"></b></div>
-<div class="stat"><span>13:15 discoveries</span><b id="count"></b></div>
+<div class="stat"><span>13:40 discoveries</span><b id="count"></b></div>
 <div class="stat"><span>Invalid messages</span><b>2</b></div>
 </div>
 <div class="row"><strong>Five-minute windows</strong><small id="mark"></small></div>
 <div id="ruler" aria-hidden="true"></div>
-<div class="labels" aria-hidden="true"><span>12:55</span><span>13:10</span><span>13:25</span><span>13:40</span></div>
+<div class="labels" aria-hidden="true"><span>13:20</span><span>13:35</span><span>13:50</span><span>14:05</span></div>
 <small class="chart-note" id="note"></small>
 <p id="annotation"></p>
 </section>
@@ -83,28 +83,28 @@ footer{font-size:13px}footer span{overflow-wrap:anywhere}
 <div id="bars" aria-hidden="true"></div>
 <label for="rank">Sorted position &nbsp; <output id="value" for="rank"></output></label>
 <input type="range" id="rank" min="1" max="30" value="29" step="1">
-<div class="row legend"><span>Median &nbsp; 4.928 s &nbsp; · &nbsp; ranks 15 and 16</span><b>p95 &nbsp; 5.588 s &nbsp; · &nbsp; rank 29</b></div>
+<div class="row legend"><span>Median &nbsp; 4.837 s &nbsp; · &nbsp; ranks 15 and 16</span><b>p95 &nbsp; 5.528 s &nbsp; · &nbsp; rank 29</b></div>
 </section>
 <section>
 <h2>Practice before you answer</h2>
-<details><summary>Why use ten minutes when the windows are only five minutes long?</summary><p>Five minutes sets the reporting interval. Ten minutes lets slower sources arrive up to two intervals behind. Our 13:27:30 update arrived after 13:35:30. At a ten-minute delay the watermark was 13:25:30, so its 13:25–13:30 window was open. At five minutes the watermark could reach 13:30:30 and close it. Longer delays keep more state. To tune this choice, measure real arrival disorder.</p></details>
+<details><summary>Why use ten minutes when the windows are only five minutes long?</summary><p>Five minutes sets the reporting interval. Ten minutes lets slower sources arrive up to two intervals behind. Our 13:52:30 update arrived after 14:00:30. At a ten-minute delay the watermark was 13:50:30, so its 13:50–13:55 window was open. At five minutes the watermark could reach 13:55:30 and close it. Longer delays keep more state. To tune this choice, measure real arrival disorder.</p></details>
 <details><summary>Why does Spark keep two checkpoints?</summary><p>The catalogue and the window query advance independently. Each needs its own Kafka positions. The window query must also recover its partial counts.</p></details>
 <details><summary>What do five seconds, five minutes and ten minutes control?</summary><p>Five seconds schedules normal micro-batches. Five minutes is the width of each group. Ten minutes is the delay subtracted from progressing event time to estimate the watermark.</p></details>
 <details><summary>If no data arrives for an hour, does the watermark advance by an hour?</summary><p>No. It follows the largest observation time Spark has processed. Idle wall-clock time does not supply a newer observation.</p></details>
 <details><summary>Why can an old scholarship be saved after its window closes?</summary><p>Only the counting query applies the watermark. The catalogue independently checks identity and ordering. A new scholarship can enter even if its observation is too old for analytics.</p></details>
-<details><summary>Does a p95 below five seconds guarantee the website refreshes in five seconds?</summary><p>No. These were warmed synthetic messages and the timer stopped at the confirming database read. Source collection, rendering and browser refresh were outside that measurement.</p></details>
+<details><summary>Does the five-second trigger guarantee a save within five seconds?</summary><p>No. Seven of the thirty samples took longer than five seconds. The timer included waiting for the next batch, writing to MongoDB and confirming the audit. Source polling and browser rendering were outside this measurement.</p></details>
 </section>
-<footer><span>Based on scala-streaming-2026-12-14.json &nbsp; · &nbsp; run b1dfe49afbcf</span><span>Offline study example</span></footer>
+<footer><span>Based on scala-streaming-simplified-2026-12-14.json &nbsp; · &nbsp; run 6cf03539f49a</span><span>Offline study example</span></footer>
 </main>
 <script>
 const byId = id => document.getElementById(id)
 const buttons = [...document.querySelectorAll("nav button")]
 const stages = [
-  ["A arrives twice at 13:15:30", "Two Kafka offsets carry the same valid discovery. Spark saves scholarship A once and counts both deliveries. It quarantines two more messages for malformed JSON and a mismatched source.", 1, 1, 2, "13:05:30", "One scholarship, one event ID, two deliveries. Only the window counts both deliveries."],
-  ["A second observation waits during restart", "Kafka holds the 13:15:31 observation of A while Spark is stopped. Both queries resume at [0, 3, 1] and finish at [0, 4, 1]. The original audit stays unchanged.", 1, 2, 3, "13:05:31", "One new input moves the saved count from 2 to 3. The checkpoint restored the earlier 2."],
-  ["A new title is observed at 13:35:30", "The update belongs to the 13:35 window and a different event type. The watermark advances beyond the end of the 13:15 window. Its saved count remains in MongoDB.", 1, 3, 3, "13:25:30", "The latest event time moved forward by twenty minutes. The test did not need to wait twenty minutes."],
-  ["An update arrives eight minutes late", "The update was observed at 13:27:30, inside the 13:25–13:30 window. Its count increases to one. A newer title is already saved, so the catalogue keeps it.", 1, 4, 3, "13:25:30", "A five-minute delay could already close this window. A ten-minute delay kept it open."],
-  ["B arrives last, observed at 12:55:30", "The 12:55–13:00 window is already behind the watermark. Spark drops one metric row. B is a new scholarship, so the catalogue query still saves it.", 2, 5, 3, "13:25:30", "The watermark limits old counting state. It does not delete the scholarship or the saved totals."]
+  ["A arrives twice at 13:40:30", "Two Kafka offsets carry the same valid discovery. Spark saves scholarship A once and counts both deliveries. It quarantines two more messages for malformed JSON and a mismatched source.", 1, 1, 2, "13:30:30", "One scholarship, one event ID, two deliveries. Only the window counts both deliveries."],
+  ["A second observation waits during restart", "Kafka holds the 13:40:31 observation of A while Spark is stopped. Both queries resume at [0, 3, 1] and finish at [0, 4, 1]. The original audit stays unchanged.", 1, 2, 3, "13:30:31", "One new input moves the saved count from 2 to 3. The checkpoint restored the earlier 2."],
+  ["A new title is observed at 14:00:30", "The update belongs to the 14:00 window and a different event type. The watermark advances beyond the end of the 13:40 window. Its saved count remains in MongoDB.", 1, 3, 3, "13:50:30", "The latest event time moved forward by twenty minutes. The test did not need to wait twenty minutes."],
+  ["An update arrives eight minutes late", "The update was observed at 13:52:30, inside the 13:50–13:55 window. Its count increases to one. A newer title is already saved, so the catalogue keeps it.", 1, 4, 3, "13:50:30", "A five-minute delay could already close this window. A ten-minute delay kept it open."],
+  ["B arrives last, observed at 13:20:30", "The 13:20–13:25 window is already behind the watermark. Spark drops one metric row. B is a new scholarship, so the catalogue query still saves it.", 2, 5, 3, "13:50:30", "The watermark limits old counting state. It does not delete the scholarship or the saved totals."]
 ]
 function show(index) {
   const [title, what, scholarships, audits, count, time, lesson] = stages[index]
@@ -126,12 +126,12 @@ function show(index) {
     ruler.append(cell)
   }
   byId("note").textContent = "Dashed line ≈ latest event time minus 10 minutes. " +
-    (advanced ? "Gray 3 is the saved discovery count. Each green 1 marks an update." : "Green counts deliveries in the 13:15–13:20 window.") +
+    (advanced ? "Gray 3 is the saved discovery count. Each green 1 marks an update." : "Green counts deliveries in the 13:40–13:45 window.") +
     (index===4 ? " × marks the excluded arrival." : "")
 }
 buttons.forEach((button, i) => button.addEventListener("click", () => show(i)))
 show(0)
-const seconds = [4.3848991,4.3892271,4.3932707,4.3960478,4.4011418,4.4011692,4.4069082,4.4231364,4.4240835,4.4287902,4.4314761,4.4358761,4.4485697,4.9197012,4.9236609,4.9313751,4.9335191,4.9362892,4.9607247,4.9664524,5.0110665,5.014883,5.0176156,5.0202947,5.0231045,5.0345606,5.034869,5.5855611,5.5880201,5.5912535]
+const seconds = [4.5073487,4.5105101,4.516656,4.5197138,4.5219274,4.5242985,4.5269617,4.5295289,4.531787,4.5412085,4.8204671,4.825935,4.8305861,4.8336428,4.8362046,4.838466,4.8411897,4.8441173,4.8501768,4.9537038,4.9746619,4.9882195,4.9910326,5.0046497,5.3879317,5.5151955,5.5235758,5.5267923,5.5282663,5.5391797]
 const rank = byId("rank")
 const bars = seconds.map((duration, i) => {
   const bar = document.createElement("span")

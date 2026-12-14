@@ -1,0 +1,411 @@
+{
+  "date": "2026-12-14",
+  "code_commit": "486fa34",
+  "scope": "Synthetic inputs, real local services, isolated test namespaces. A clean stop and restart, with the upgrade check in separate JVMs.",
+  "suite": {
+    "passed": 117,
+    "failed": 0,
+    "skipped": 1,
+    "skipped_reason": "Optional legacy migration corpus not supplied"
+  },
+  "checkpoint_upgrade": {
+    "from": "1ddfaa4",
+    "to": "486fa34",
+    "before": {
+      "spark": "4.0.3",
+      "queries": {
+        "scholarship_catalogue": {
+          "id": "862c4baa-99d2-42ba-b8bd-7db5c46b40e1",
+          "run": "e95d9411-dd3b-4eaf-a56a-edc8d582c9cc",
+          "end": {
+            "sf.upgrade.demo": {
+              "0": 0,
+              "1": 2,
+              "2": 0
+            }
+          }
+        },
+        "source_observation_windows": {
+          "id": "af54517b-1ff8-4194-9119-046c2772a7b9",
+          "run": "fbd351f2-1e63-483a-8058-df74c309d41f",
+          "end": {
+            "sf.upgrade.demo": {
+              "0": 0,
+              "1": 2,
+              "2": 0
+            }
+          }
+        }
+      },
+      "count": 2,
+      "audits": 1,
+      "replicas": [
+        1,
+        1,
+        1
+      ]
+    },
+    "after": {
+      "spark": "4.0.3",
+      "queries": {
+        "scholarship_catalogue": {
+          "id": "862c4baa-99d2-42ba-b8bd-7db5c46b40e1",
+          "run": "91cc9745-61b3-4e1e-92c9-41c66063695a",
+          "end": {
+            "sf.upgrade.demo": {
+              "0": 0,
+              "1": 3,
+              "2": 0
+            }
+          },
+          "start": {
+            "sf.upgrade.demo": {
+              "0": 0,
+              "1": 2,
+              "2": 0
+            }
+          }
+        },
+        "source_observation_windows": {
+          "id": "af54517b-1ff8-4194-9119-046c2772a7b9",
+          "run": "402ae0bc-763c-4708-b9b6-a1a1237f3d12",
+          "end": {
+            "sf.upgrade.demo": {
+              "0": 0,
+              "1": 3,
+              "2": 0
+            }
+          },
+          "start": {
+            "sf.upgrade.demo": {
+              "0": 0,
+              "1": 2,
+              "2": 0
+            }
+          }
+        }
+      },
+      "count": 3,
+      "audits": 2,
+      "replicas": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "stream_api": {
+    "health": "ok",
+    "connected": true,
+    "queries": [
+      "scholarship_catalogue",
+      "source_observation_windows"
+    ],
+    "event_count": 1,
+    "window_count": 1,
+    "topic": "sf.smoke.demo"
+  },
+  "experiment": {
+    "status": "passed",
+    "mode": "explicit_scala_replay_integration_scenario",
+    "run_id": "6cf03539f49a",
+    "database": "scholarshipmap_6cf03539f49a_scala_test_demo",
+    "topic": "scholarships.scala.scenario.6cf03539f49a.demo",
+    "spark_version": "4.0.3",
+    "producer_to_storage_seconds": 10.1068017,
+    "windows": {
+      "width": "5 minutes",
+      "delay": "10 minutes",
+      "watermark": "2026-12-14T13:50:30.000Z",
+      "latest_observed_at": "2026-12-14T14:00:30Z",
+      "accepted_observed_at": "2026-12-14T13:52:30Z",
+      "accepted_count": 1,
+      "excluded_observed_at": "2026-12-14T13:20:30Z",
+      "dropped": 1
+    },
+    "restart": {
+      "checkpoint": ".runtime/scenarios/scala-6cf03539f49a/checkpoints/scala/demo",
+      "previous_spark_app_id": "local-1797255605083",
+      "resumed_spark_app_id": "local-1797255616425",
+      "queries": {
+        "scholarship_catalogue": {
+          "query_id": "c90871b6-08e6-43c4-a5ce-9dd1269f9a7a",
+          "previous_query_id": "c90871b6-08e6-43c4-a5ce-9dd1269f9a7a",
+          "previous_run_id": "75e6b1b4-264f-4931-a7f7-8bdf95bd5bf6",
+          "resumed_run_id": "35ef1c29-61ef-478e-a042-37107716c863",
+          "previous_end_offsets": {
+            "scholarships.scala.scenario.6cf03539f49a.demo": {
+              "0": 0,
+              "1": 3,
+              "2": 1
+            }
+          },
+          "resumed_start_offsets": {
+            "scholarships.scala.scenario.6cf03539f49a.demo": {
+              "0": 0,
+              "1": 3,
+              "2": 1
+            }
+          },
+          "resumed_end_offsets": {
+            "scholarships.scala.scenario.6cf03539f49a.demo": {
+              "0": 0,
+              "1": 4,
+              "2": 1
+            }
+          }
+        },
+        "source_observation_windows": {
+          "query_id": "e426a1a2-6a31-4eb9-9abd-17968bdff479",
+          "previous_query_id": "e426a1a2-6a31-4eb9-9abd-17968bdff479",
+          "previous_run_id": "aa257999-b514-4021-ac31-17e29421f03a",
+          "resumed_run_id": "86a70f61-9ef2-4104-8f0e-0ec3f05a1c22",
+          "previous_end_offsets": {
+            "scholarships.scala.scenario.6cf03539f49a.demo": {
+              "0": 0,
+              "1": 3,
+              "2": 1
+            }
+          },
+          "resumed_start_offsets": {
+            "scholarships.scala.scenario.6cf03539f49a.demo": {
+              "0": 0,
+              "1": 3,
+              "2": 1
+            }
+          },
+          "resumed_end_offsets": {
+            "scholarships.scala.scenario.6cf03539f49a.demo": {
+              "0": 0,
+              "1": 4,
+              "2": 1
+            }
+          }
+        }
+      },
+      "new_audit_id": "5213c345d2f3432829e26d9d27703783dd6137106c0b770a35f741c359c15018",
+      "unique_audits_before": 1,
+      "unique_audits_after": 2,
+      "window_start": "2026-12-14T13:40:00.000Z",
+      "window_count_before": 2,
+      "window_count_after": 3
+    },
+    "catalogue_records": 2,
+    "streamed_unique_events_before_snapshot": 5,
+    "invalid_records": 2,
+    "rows_dropped_by_watermark": 1,
+    "snapshot_run_id": "0f860f79091241ae8e11b4dd1fcd3598",
+    "checks": [
+      "real Kafka input",
+      "duplicate idempotency",
+      "invalid JSON and schema quarantine",
+      "update ordering",
+      "immutable added_at",
+      "eight-minute delay counted with numeric time",
+      "late catalogue preservation",
+      "late metric exclusion",
+      "real Mongo sink",
+      "Spark SQL Mongo read",
+      "immutable personalized source snapshot",
+      "deterministic replay retry",
+      "replay run hash/rate verification",
+      "runtime heartbeat",
+      "Kafka offsets and query identity restored after Spark restart",
+      "window count preserved after Spark restart",
+      "observation-to-confirmed-storage latency measured for 30 events"
+    ],
+    "observation_to_confirmed_storage": {
+      "sample_count": 30,
+      "median_seconds": 4.8373353,
+      "p95_seconds": 5.5282663,
+      "topic": "scholarships.scala.scenario.6cf03539f49a_latency.demo",
+      "database": "scholarshipmap_6cf03539f49a_latency_scala_test_demo",
+      "p95_method": "nearest rank",
+      "poll_interval_ms": 25,
+      "measurement": "Elapsed time from event observation to first MongoDB read confirming an applied audit after catalogue writes",
+      "samples": [
+        {
+          "event_id": "51475cf1128c652c97902ded844e6d0e7824bb6e11db5f32f5f847f40619a137",
+          "observed_at": "2026-12-14T13:40:46.026912600Z",
+          "confirmed_at": "2026-12-14T13:40:51.553306100Z",
+          "seconds": 5.5267923
+        },
+        {
+          "event_id": "76cd1c5d9b00e3d0e2917b86f5910ce00cc07a902eff59eed6ee43042ac7b237",
+          "observed_at": "2026-12-14T13:40:46.029419500Z",
+          "confirmed_at": "2026-12-14T13:40:51.553306100Z",
+          "seconds": 5.5235758
+        },
+        {
+          "event_id": "c1b43c94ac51aaee17ec8d58cf1dff54368230782c4eaaf136aef21bf3c88e4a",
+          "observed_at": "2026-12-14T13:40:46.032440700Z",
+          "confirmed_at": "2026-12-14T13:40:51.023507500Z",
+          "seconds": 4.9910326
+        },
+        {
+          "event_id": "d09c18cf07071f423d8bc5b901133d74433bea963089356e6ef1cd20cf7cf8ef",
+          "observed_at": "2026-12-14T13:40:46.035440900Z",
+          "confirmed_at": "2026-12-14T13:40:51.023507500Z",
+          "seconds": 4.9882195
+        },
+        {
+          "event_id": "84e2c4b47f29d4d7e9270ba7f71cc10ed294bec9fd8ad4d37e8b53a234a6be61",
+          "observed_at": "2026-12-14T13:40:46.038440800Z",
+          "confirmed_at": "2026-12-14T13:40:51.553306100Z",
+          "seconds": 5.5151955
+        },
+        {
+          "event_id": "25b23eb9f55ae1d107b7e6dc9b48c23e9253b3178ce694a9b0b962d4f0c801f0",
+          "observed_at": "2026-12-14T13:40:46.040442800Z",
+          "confirmed_at": "2026-12-14T13:40:51.579824400Z",
+          "seconds": 5.5391797
+        },
+        {
+          "event_id": "d9ffaab2354db8c556dc1c5f8e3d7865df291ed99d9e69d9a6f21923e80c3a13",
+          "observed_at": "2026-12-14T13:40:46.043443100Z",
+          "confirmed_at": "2026-12-14T13:40:50.996991700Z",
+          "seconds": 4.9537038
+        },
+        {
+          "event_id": "48cafe4930e78cb1a04783fa863b6bebe258ec95c2e595bf47076ea30e953c37",
+          "observed_at": "2026-12-14T13:40:46.045942900Z",
+          "confirmed_at": "2026-12-14T13:40:51.050549300Z",
+          "seconds": 5.0046497
+        },
+        {
+          "event_id": "bfe89d0f831e266694306ffee1ce2914670bffbc3bc25a7992c92b515384939d",
+          "observed_at": "2026-12-14T13:40:46.048943500Z",
+          "confirmed_at": "2026-12-14T13:40:51.023507500Z",
+          "seconds": 4.9746619
+        },
+        {
+          "event_id": "612ffea918fc1a6d13d80c67c327513ee32a29f8dda1403566119b7d209dfc7a",
+          "observed_at": "2026-12-14T13:40:46.051443300Z",
+          "confirmed_at": "2026-12-14T13:40:51.579824400Z",
+          "seconds": 5.5282663
+        },
+        {
+          "event_id": "07e6d0fa936d4999c3dd08e1836b0d8c9cc5cdb39e7ed648182dd133bb1f1306",
+          "observed_at": "2026-12-14T13:40:51.580824200Z",
+          "confirmed_at": "2026-12-14T13:40:56.091458Z",
+          "seconds": 4.5105101
+        },
+        {
+          "event_id": "47bb9ea7707bf3ec1bf564d1c06dea96ba36aea20f0981af8c14d7102adcf45a",
+          "observed_at": "2026-12-14T13:40:51.583832Z",
+          "confirmed_at": "2026-12-14T13:40:56.091458Z",
+          "seconds": 4.5073487
+        },
+        {
+          "event_id": "5f497f98f366c0d7f0231406f2285deae0742907d41233e42f6474fe1d10393b",
+          "observed_at": "2026-12-14T13:40:51.585850300Z",
+          "confirmed_at": "2026-12-14T13:40:56.117961100Z",
+          "seconds": 4.531787
+        },
+        {
+          "event_id": "9e945918a80d9716c08a25af309bd031b084a60aeeb118053cb24ea41aad5f48",
+          "observed_at": "2026-12-14T13:40:51.588365900Z",
+          "confirmed_at": "2026-12-14T13:40:56.117961100Z",
+          "seconds": 4.5295289
+        },
+        {
+          "event_id": "284f35b6531e19076c07c7479054be452009335fb1f69e80f8165439acaeda6e",
+          "observed_at": "2026-12-14T13:40:51.590866Z",
+          "confirmed_at": "2026-12-14T13:40:56.117961100Z",
+          "seconds": 4.5269617
+        },
+        {
+          "event_id": "fdcd808ad011b62e2b0555d70e6d9aecc931910dd9fd217e8d23f22fbf6266ee",
+          "observed_at": "2026-12-14T13:40:51.593882800Z",
+          "confirmed_at": "2026-12-14T13:40:56.117961100Z",
+          "seconds": 4.5242985
+        },
+        {
+          "event_id": "c119d6608fb984f3e8f9a53b0de1fdc50853474c729b2f009b6f74c3116af6bc",
+          "observed_at": "2026-12-14T13:40:51.595882800Z",
+          "confirmed_at": "2026-12-14T13:40:56.117961100Z",
+          "seconds": 4.5219274
+        },
+        {
+          "event_id": "bffbda505769948eb0e8b0a08532a711932618ce25d0b894016f79d349d10119",
+          "observed_at": "2026-12-14T13:40:51.598383100Z",
+          "confirmed_at": "2026-12-14T13:40:56.117961100Z",
+          "seconds": 4.5197138
+        },
+        {
+          "event_id": "084108460fd712f9e08957001438eeaef0cb5c0c229c66e67c42bc39b308588a",
+          "observed_at": "2026-12-14T13:40:51.601383Z",
+          "confirmed_at": "2026-12-14T13:40:56.117961100Z",
+          "seconds": 4.516656
+        },
+        {
+          "event_id": "5b062b785fc3d427a8170f571604f17e5517b553dcff27d4034c8eea4672468f",
+          "observed_at": "2026-12-14T13:40:51.603885400Z",
+          "confirmed_at": "2026-12-14T13:40:56.145004100Z",
+          "seconds": 4.5412085
+        },
+        {
+          "event_id": "5370febbc1d8d025c809e17cc690acb4639832b1b93ad099b70ef5b0c646ba0b",
+          "observed_at": "2026-12-14T13:40:56.146003600Z",
+          "confirmed_at": "2026-12-14T13:41:01.534109900Z",
+          "seconds": 5.3879317
+        },
+        {
+          "event_id": "6aa0fdf9a8303ef8196a33c6305ad4927d0e77fe21d8bc23ec35659ac7eb6d60",
+          "observed_at": "2026-12-14T13:40:56.149504300Z",
+          "confirmed_at": "2026-12-14T13:41:00.975307800Z",
+          "seconds": 4.825935
+        },
+        {
+          "event_id": "0882cc885a2ff2a4b23a70f227c56deabbf8562dfdbf6a78a1b447250aca8f5b",
+          "observed_at": "2026-12-14T13:40:56.151504400Z",
+          "confirmed_at": "2026-12-14T13:41:01.001828200Z",
+          "seconds": 4.8501768
+        },
+        {
+          "event_id": "1d042d37b3c67a153843e1ab4b8c03580e218535639d1159e86875c808b17851",
+          "observed_at": "2026-12-14T13:40:56.155006400Z",
+          "confirmed_at": "2026-12-14T13:41:00.975307800Z",
+          "seconds": 4.8204671
+        },
+        {
+          "event_id": "c19897aa649c69183dcc46d19663ca8da58719ac8430bd7648736e20bd737509",
+          "observed_at": "2026-12-14T13:40:56.158006900Z",
+          "confirmed_at": "2026-12-14T13:41:01.001828200Z",
+          "seconds": 4.8441173
+        },
+        {
+          "event_id": "38073f9af30bb0d4e1608185abd54af2a3ddbdba07b8d8422c5805eae0960064",
+          "observed_at": "2026-12-14T13:40:56.161006900Z",
+          "confirmed_at": "2026-12-14T13:41:01.001828200Z",
+          "seconds": 4.8411897
+        },
+        {
+          "event_id": "75bf38a2412bd4e474623a9a5a5673bf703580cdf6a3b78f69f5dd9224890dc5",
+          "observed_at": "2026-12-14T13:40:56.163506400Z",
+          "confirmed_at": "2026-12-14T13:41:01.001828200Z",
+          "seconds": 4.838466
+        },
+        {
+          "event_id": "f45d20cad21349b0e44391c16ac168130a6720101605e813444a895a901f6204",
+          "observed_at": "2026-12-14T13:40:56.166006600Z",
+          "confirmed_at": "2026-12-14T13:41:01.001828200Z",
+          "seconds": 4.8362046
+        },
+        {
+          "event_id": "28d12a21280118f8834f78398d8d740fded7f4f6cd23fed323baeda86789a583",
+          "observed_at": "2026-12-14T13:40:56.168506900Z",
+          "confirmed_at": "2026-12-14T13:41:01.001828200Z",
+          "seconds": 4.8336428
+        },
+        {
+          "event_id": "2752c0b8659b8b17a25c421cfa2fc236d52a027ac6b948f4345832adf3b95583",
+          "observed_at": "2026-12-14T13:40:56.171523800Z",
+          "confirmed_at": "2026-12-14T13:41:01.001828200Z",
+          "seconds": 4.8305861
+        }
+      ]
+    },
+    "completed_at": "2026-12-14T13:41:01.940786300Z"
+  }
+}
