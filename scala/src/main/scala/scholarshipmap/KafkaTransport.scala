@@ -29,7 +29,10 @@ private[scholarshipmap] object KafkaTransport {
     } finally admin.close(Duration.ofSeconds(5))
   }
 
-  def producer(config: Settings): KafkaProducer[String, String] = {
+  def producer(config: Settings): KafkaProducer[String, String] =
+    new KafkaProducer[String, String](producerSettings(config))
+
+  def producerSettings(config: Settings): Properties = {
     val properties = new Properties()
     properties.setProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, config.kafkaBootstrap)
     properties.setProperty(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, classOf[StringSerializer].getName)
@@ -39,7 +42,7 @@ private[scholarshipmap] object KafkaTransport {
     properties.setProperty(ProducerConfig.MAX_BLOCK_MS_CONFIG, "15000")
     properties.setProperty(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, "15000")
     properties.setProperty(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, "30000")
-    new KafkaProducer[String, String](properties)
+    properties
   }
 
   def publish(producer: Producer[String, String], topic: String, key: String, value: String): RecordMetadata =

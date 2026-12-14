@@ -1,6 +1,13 @@
 package scholarshipmap
 
 class SparkJobsSuite extends munit.FunSuite {
+  test("collector and replay producers require acknowledgements and idempotent Kafka retries") {
+    import org.apache.kafka.clients.producer.ProducerConfig
+    val settings = KafkaTransport.producerSettings(Settings.load())
+    assertEquals(settings.getProperty(ProducerConfig.ACKS_CONFIG), "all")
+    assertEquals(settings.getProperty(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG), "true")
+  }
+
   test("replay has a dedicated topic, database and checkpoint; repeated selection is stable") {
     val base = Settings.load().copy(mongoDatabase = "catalogue", kafkaTopic = "scholarships.raw", checkpointDir = "test-checkpoints")
     val demo = SparkRuntime.demoConfig(base)
@@ -71,6 +78,13 @@ class SparkJobsSuite extends munit.FunSuite {
     val memory = new Benchmark.PeakMemory
     try { assert(memory.baseline > 0); assert(memory.peak >= memory.baseline) }
     finally memory.close()
+  }
+
+  test("latency uses a sorted median and nearest-rank p95") {
+    intercept[IllegalArgumentException](StreamingLatency.percentiles(Seq.empty))
+    assertEquals(StreamingLatency.percentiles(Seq(7.0)), (7.0, 7.0))
+    assertEquals(StreamingLatency.percentiles(Seq(9.0, 1.0, 3.0)), (3.0, 9.0))
+    assertEquals(StreamingLatency.percentiles((1 to 30).reverse.map(_.toDouble)), (15.5, 29.0))
   }
 
   test("a valid replay envelope is excluded from both queries outside demo transport") {
