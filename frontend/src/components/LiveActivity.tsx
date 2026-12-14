@@ -1,5 +1,11 @@
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpToLine, RefreshCw } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpToLine,
+  ChevronDown,
+  RefreshCw,
+} from "lucide-react";
 import { request } from "../api";
 import type { ActivityResponse, StreamEvent } from "../types";
 import { formatDate, number } from "../labels";
@@ -26,15 +32,64 @@ const eventNames: Record<StreamEvent["event_type"], string> = {
   updated: "تحديث",
   closed: "إغلاق",
 };
+const eventClock = new Intl.DateTimeFormat("ar-PS-u-nu-latn", {
+  timeStyle: "medium",
+});
 
 function EventTime({ label, value }: { label: string; value: string }) {
+  const date = new Date(value);
   return (
     <td className="live-event-time">
       <span className="live-time-label" aria-hidden="true">
         {label}
       </span>
-      <time dateTime={value}>{formatDate(value, true, true)}</time>
+      <time dateTime={value}>
+        {formatDate(value)}{" "}
+        {value && Number.isFinite(date.getTime()) && (
+          <span>في {eventClock.format(date)}</span>
+        )}
+      </time>
     </td>
+  );
+}
+
+function ProcessingDetails({
+  transport,
+}: {
+  transport: NonNullable<StreamEvent["transport"]>;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="live-event-details">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((current) => !current)}
+      >
+        تفاصيل المعالجة
+        <ChevronDown size={15} aria-hidden="true" />
+      </button>
+      <div className="live-event-panel" id={id} aria-hidden={!open}>
+        <div>
+          <dl lang="en" dir="ltr">
+            <div>
+              <dt>Kafka topic</dt>
+              <dd>{transport.topic}</dd>
+            </div>
+            <div>
+              <dt>Partition</dt>
+              <dd>{transport.partition}</dd>
+            </div>
+            <div>
+              <dt>Offset</dt>
+              <dd>{transport.offset}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -61,15 +116,7 @@ function EventRow({
           {event.mode === "replay" && <span>إعادة بث</span>}
           {event.applied === false && <span>نسخة أقدم</span>}
         </div>
-        {event.transport && (
-          <details className="live-event-details">
-            <summary>تفاصيل المعالجة</summary>
-            <code dir="ltr">
-              {event.transport.topic} · partition {event.transport.partition} ·
-              offset {event.transport.offset}
-            </code>
-          </details>
-        )}
+        {event.transport && <ProcessingDetails transport={event.transport} />}
       </th>
       <td className="live-event-type">
         <span className={"live-event-kind " + event.event_type}>
