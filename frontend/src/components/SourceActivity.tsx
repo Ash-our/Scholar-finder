@@ -7,6 +7,10 @@ import { formatDate, number } from "../labels";
 export function SourceActivity() {
   const [data, setData] = useState<SourceResponse | null>(null);
   const [error, setError] = useState("");
+  const savedAt = isSavedCatalogue ? data?.saved_at : undefined;
+  const savedSchedule = savedAt ? data?.schedule : null;
+  const summaryOnly = isSavedCatalogue && !savedAt;
+  const streaming = summaryOnly ? null : data?.streaming;
   useEffect(() => {
     const controller = new AbortController();
     const load = () =>
@@ -32,9 +36,11 @@ export function SourceActivity() {
       <div className="page-heading">
         <h1>نشاط المصادر</h1>
         <p>
-          {isSavedCatalogue
-            ? "مصادر الإعلانات المدرجة في الفهرس المحفوظ. تابع الجمع والمعالجة في النسخة المحلية."
-            : "تعرّف على مصادر الإعلانات وآخر عمليات الجمع والمعالجة المسجلة."}
+          {savedAt
+            ? `نشاط محفوظ بتاريخ ${formatDate(savedAt, true)}. يعرض آخر حالة مسجّلة قبل الإيقاف.`
+            : summaryOnly
+              ? "مصادر الإعلانات المدرجة في الفهرس المحفوظ. تابع الجمع والمعالجة في النسخة المحلية."
+              : "تعرّف على مصادر الإعلانات وآخر عمليات الجمع والمعالجة المسجلة."}
         </p>
       </div>
       {error && (
@@ -42,31 +48,43 @@ export function SourceActivity() {
           {error}
         </p>
       )}
-      {data?.streaming && (
+      {streaming && (
         <section className="stream-summary">
           <Activity size={25} />
           <div>
             <h2>المعالجة المتدفقة</h2>
             <p>
-              {number(data.streaming.processed_events)} حدثًا محفوظًا ·{" "}
-              {number(data.streaming.invalid_events)} سجلًا غير صالح
+              {number(streaming.processed_events)} حدثًا محفوظًا ·{" "}
+              {number(streaming.invalid_events)} سجلًا غير صالح
             </p>
           </div>
           <span>
-            {data.streaming.windows.length
+            {streaming.windows.length
               ? "نوافذ معالجة مسجلة"
-              : "بانتظار أول نافذة معالجة"}
+              : savedAt
+                ? "لا توجد نوافذ مسجّلة"
+                : "بانتظار أول نافذة معالجة"}
           </span>
         </section>
       )}
-      {!isSavedCatalogue && (
+      {(!isSavedCatalogue || savedSchedule) && (
         <section className="collection-timing">
-          <h2>متى يجمع التطبيق البيانات؟</h2>
-          <p>
-            يبدأ الجمع مع تشغيل خدمات المشروع، ثم يتكرر كل{" "}
-            {number((data?.schedule?.interval_seconds || 21600) / 3600)} ساعات.
-            يحتاج بقاء الجهاز والخدمات شغّالة.
-          </p>
+          <h2>
+            {savedSchedule ? "جدول الجمع المحفوظ" : "متى يجمع التطبيق البيانات؟"}
+          </h2>
+          {savedSchedule ? (
+            <p>
+              فاصل الجمع أثناء التشغيل المحلي{" "}
+              {number(savedSchedule.interval_seconds / 3600)} ساعات. يتوقف الجمع
+              عند إيقاف النسخة المحلية.
+            </p>
+          ) : (
+            <p>
+              يبدأ الجمع مع تشغيل خدمات المشروع، ثم يتكرر كل{" "}
+              {number((data?.schedule?.interval_seconds || 21600) / 3600)} ساعات.
+              يحتاج بقاء الجهاز والخدمات شغّالة.
+            </p>
+          )}
           <div>
             <span>
               آخر بدء جمع:{" "}
@@ -75,11 +93,13 @@ export function SourceActivity() {
               </strong>
             </span>
             <span>
-              الجمع التالي المتوقع:{" "}
+              {savedSchedule ? "آخر انتهاء للجمع" : "الجمع التالي المتوقع"}:{" "}
               <strong>
-                {data?.schedule?.scheduler_connected
-                  ? formatDate(data?.schedule?.next_run_at, true)
-                  : "الجمع الدوري غير متصل حاليًا"}
+                {savedSchedule
+                  ? formatDate(savedSchedule.last_finished_at, true)
+                  : data?.schedule?.scheduler_connected
+                    ? formatDate(data.schedule.next_run_at, true)
+                    : "الجمع الدوري غير متصل حاليًا"}
               </strong>
             </span>
           </div>
@@ -90,10 +110,12 @@ export function SourceActivity() {
           <thead>
             <tr>
               <th>المصدر</th>
-              {!isSavedCatalogue && <th>حالة الربط</th>}
-              <th>{isSavedCatalogue ? "آخر رصد محفوظ" : "آخر جمع ناجح"}</th>
+              {!summaryOnly && (
+                <th>{savedAt ? "الحالة عند الحفظ" : "حالة الربط"}</th>
+              )}
+              <th>{summaryOnly ? "آخر رصد محفوظ" : "آخر جمع ناجح"}</th>
               <th>
-                {isSavedCatalogue
+                {summaryOnly
                   ? "الإعلانات المحفوظة"
                   : "الإعلانات في آخر جمع"}
               </th>
@@ -109,7 +131,7 @@ export function SourceActivity() {
                   </a>
                   {source.note && <small>{source.note}</small>}
                 </td>
-                {!isSavedCatalogue && (
+                {!summaryOnly && (
                   <td>
                     <span
                       className={`source-state ${source.last_run?.status || "planned"}`}
@@ -126,20 +148,21 @@ export function SourceActivity() {
                                 ? "جمع جزئي"
                                 : "تعذر الجمع"}
                     </span>
-                    {source.last_run?.error && (
+                    {!isSavedCatalogue && source.last_run?.error && (
                       <small>{source.last_run.error}</small>
                     )}
                   </td>
                 )}
                 <td>
                   {formatDate(
-                    source.snapshot?.last_fetched_at ??
-                      source.last_run?.last_success_at,
+                    summaryOnly
+                      ? source.snapshot?.last_fetched_at
+                      : source.last_run?.last_success_at,
                     true,
                   )}
                 </td>
                 <td>
-                  {source.snapshot
+                  {summaryOnly && source.snapshot
                     ? number(source.snapshot.count)
                     : source.last_run?.records !== undefined
                       ? number(source.last_run.records)
@@ -150,7 +173,7 @@ export function SourceActivity() {
           </tbody>
         </table>
       </div>
-      {data?.streaming && data.streaming.windows.length > 0 && (
+      {streaming && streaming.windows.length > 0 && (
         <section className="window-panel">
           <h2>الأحداث حسب نوافذ زمنية</h2>
           <p className="muted">
@@ -158,7 +181,7 @@ export function SourceActivity() {
             تمثل عدد منح فريدة.
           </p>
           <div className="window-rows">
-            {data.streaming.windows.slice(0, 12).map((window, index) => (
+            {streaming.windows.slice(0, 12).map((window, index) => (
               <div key={`${window.source_id}-${window.window_start}-${index}`}>
                 <strong>{window.source_id}</strong>
                 <span>{formatDate(window.window_start, true)}</span>
