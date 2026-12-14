@@ -32,14 +32,12 @@ class SparkJobsSuite extends munit.FunSuite {
   }
 
   test("window identity is deterministic and isolated by source, kind and start") {
-    val a = Streaming.windowKey("finder", "discovered", "2026-01-01T00:00:00.000Z")
+    val a = ObservationWindows.key("finder", "discovered", "2026-01-01T00:00:00.000Z")
     assertEquals(a.length, 64)
-    assertEquals(a, Streaming.windowKey("finder", "discovered", "2026-01-01T00:00:00.000Z"))
-    assert(a != Streaming.windowKey("finder", "updated", "2026-01-01T00:00:00.000Z"))
-    assert(a != Streaming.windowKey("iefa", "discovered", "2026-01-01T00:00:00.000Z"))
-    assert(a != Streaming.windowKey("finder", "discovered", "2026-01-01T00:05:00.000Z"))
-    assert(!Streaming.validEventJson("{malformed"))
-    assert(!Streaming.validEventJson("{}"))
+    assertEquals(a, ObservationWindows.key("finder", "discovered", "2026-01-01T00:00:00.000Z"))
+    assert(a != ObservationWindows.key("finder", "updated", "2026-01-01T00:00:00.000Z"))
+    assert(a != ObservationWindows.key("iefa", "discovered", "2026-01-01T00:00:00.000Z"))
+    assert(a != ObservationWindows.key("finder", "discovered", "2026-01-01T00:05:00.000Z"))
   }
 
   test("Spark groups normalized UTC times, keeps deliveries and separates boundaries, sources and kinds") {
@@ -87,15 +85,21 @@ class SparkJobsSuite extends munit.FunSuite {
     assertEquals(StreamingLatency.percentiles((1 to 30).reverse.map(_.toDouble)), (15.5, 29.0))
   }
 
+  test("decoding rejects malformed JSON and missing event fields") {
+    assert(Streaming.decode("{malformed", "scholarships.raw", "scholarshipmap").isFailure)
+    assert(Streaming.decode("{}", "scholarships.raw", "scholarshipmap").isFailure)
+  }
+
   test("a valid replay envelope is excluded from both queries outside demo transport") {
     val record = Domain.scholarship(ujson.Obj("id" -> "route-check", "source_id" -> "official",
       "source_record_id" -> "route-check", "title" -> "Explicit replay routing check", "source_url" -> "https://example.org/award"))
     val event = Events.make(record, java.time.Instant.parse("2026-11-29T00:00:00Z"), mode = "replay", runId = Some("route-test"))
-    assert(Streaming.validEventJson(event.render()))
-    assert(!Streaming.validEventForRoute(event.render(), "scholarships.raw", "scholarshipmap"))
-    assert(!Streaming.validEventForRoute(event.render(), "scholarships.raw", "scholarshipmap_demo"))
-    assert(!Streaming.validEventForRoute(event.render(), "scholarships.raw.demo", "scholarshipmap"))
-    assert(Streaming.validEventForRoute(event.render(), "scholarships.raw.demo", "scholarshipmap_demo"))
+    val raw = event.render()
+    assertEquals(Domain.event(ujson.read(raw))("event_id"), event("event_id"))
+    assert(Streaming.decode(raw, "scholarships.raw", "scholarshipmap").isFailure)
+    assert(Streaming.decode(raw, "scholarships.raw", "scholarshipmap_demo").isFailure)
+    assert(Streaming.decode(raw, "scholarships.raw.demo", "scholarshipmap").isFailure)
+    assert(Streaming.decode(raw, "scholarships.raw.demo", "scholarshipmap_demo").isSuccess)
   }
 
   test("replay timestamp cadence retains legacy microsecond rounding") {

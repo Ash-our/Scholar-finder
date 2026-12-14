@@ -20,9 +20,10 @@ private[scholarshipmap] object KafkaTransport {
       val existing = admin.listTopics().names().get().asScala
       val missing = topics.distinct.filterNot(existing.contains)
       if (missing.nonEmpty) {
-        val created = admin.createTopics(missing.map(new NewTopic(_, 3, 1.toShort)).asJava)
-        missing.foreach { topic =>
-          try created.values().get(topic).get()
+        val requests = missing.map(new NewTopic(_, 3, 1.toShort))
+        val results = admin.createTopics(requests.asJava).values().asScala
+        results.values.foreach { result =>
+          try result.get()
           catch { case failure: ExecutionException if failure.getCause.isInstanceOf[TopicExistsException] => () }
         }
       }
@@ -46,7 +47,5 @@ private[scholarshipmap] object KafkaTransport {
   }
 
   def publish(producer: Producer[String, String], topic: String, key: String, value: String): RecordMetadata =
-    // Kafka's delivery deadline covers retries and broker acknowledgment. A
-    // separate Future timeout can cause the caller to give up on a pending send.
     producer.send(new ProducerRecord[String, String](topic, key, value)).get()
 }

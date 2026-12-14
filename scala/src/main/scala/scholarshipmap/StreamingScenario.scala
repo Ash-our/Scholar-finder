@@ -1,7 +1,6 @@
 package scholarshipmap
 
-import java.nio.charset.StandardCharsets
-import java.nio.file.Files
+import java.nio.file.{Files, Path}
 import java.time.{Instant, ZoneOffset}
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -12,7 +11,6 @@ import org.bson.Document
 import scala.jdk.CollectionConverters._
 import scala.util.Using
 
-/** Explicit synthetic integration scenario. Each experiment gets its own retained demo namespace. */
 object StreamingScenario {
   def main(args: Array[String]): Unit = println(run(Settings.load()).render(indent = 2))
 
@@ -45,108 +43,108 @@ object StreamingScenario {
       "resumed_start_offsets" -> resumedStart, "resumed_end_offsets" -> resumedEnd)
   }
 
-  private def phase(spark: SparkSession, config: Settings): Map[String, StreamingQueryProgress] = {
-    val queries = Streaming.buildQueries(spark, config, availableNow = true)
-    try {
-      queries.foreach(q => require(q.awaitTermination(180000), s"Query ${q.name} timed out"))
-      queries.flatMap(q => q.recentProgress.filter(_.numInputRows > 0).lastOption.map(q.name -> _)).toMap
-    } finally queries.filter(_.isActive).foreach(_.stop())
-  }
-
   private def formatStart(time: Instant): String =
     DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC).format(time)
-
-  private def withServices[A](config: Settings)(body: (MongoRepository, KafkaProducer[String, String]) => A): A = {
-    require(config.kafkaTopic.endsWith(".demo") && config.mongoDatabase.endsWith("_demo"))
-    KafkaTransport.ensureTopics(config, Seq(config.kafkaTopic))
-    Using.resources(new MongoRepository(config), KafkaTransport.producer(config)) { (repo, kafka) =>
-      repo.ensureIndexes()
-      body(repo, kafka)
-    }
-  }
 
   def run(baseConfig: Settings): ujson.Value = {
     val token = UUID.randomUUID().toString.replace("-", "").take(12)
     val directory = baseConfig.root.resolve(s".runtime/scenarios/scala-$token")
-    def isolated(id: String, checkpoints: String): Settings = baseConfig.copy(
-      mongoDatabase = s"scholarshipmap_${id}_scala_test_demo", kafkaTopic = s"scholarships.scala.scenario.$id.demo",
-      checkpointDir = directory.resolve(checkpoints).toString)
-
-    val config = isolated(token, "checkpoints")
     val sample = Replay.snapshotRecords(baseConfig.root.resolve("data/sample.jsonl").toString)._2.head
-    val report = withServices(config) { (repo, kafka) =>
+
+    def experiment(id: String, checkpoints: String)
+                  (run: (Settings, MongoRepository, KafkaProducer[String, String]) => ujson.Obj): ujson.Obj = {
+      val config = baseConfig.copy(mongoDatabase = s"scholarshipmap_${id}_scala_test_demo",
+        kafkaTopic = s"scholarships.scala.scenario.$id.demo", checkpointDir = directory.resolve(checkpoints).toString)
+      require(config.kafkaTopic.endsWith(".demo") && config.mongoDatabase.endsWith("_demo"))
+      KafkaTransport.ensureTopics(config, Seq(config.kafkaTopic))
+      Using.resources(new MongoRepository(config), KafkaTransport.producer(config)) { (repo, kafka) =>
+        repo.ensureIndexes()
+        run(config, repo, kafka)
+      }
+    }
+
+    val report = experiment(token, "checkpoints") { (config, repo, kafka) =>
       new StreamingScenario(config, repo, kafka, token, sample).verify()
     }
-
-    // The watermark test jumps 20 minutes into the future. Time the live trigger against fresh state.
-    val timing = isolated(token + "_latency", "latency-checkpoints")
-    report("observation_to_confirmed_storage") = withServices(timing) { (repo, kafka) =>
-      StreamingLatency.measure(timing, repo, kafka, sample, token)
+    report("observation_to_confirmed_storage") = experiment(token + "_latency", "latency-checkpoints") {
+      (config, repo, kafka) => StreamingLatency.measure(config, repo, kafka, sample, token)
     }
     report("completed_at") = Instant.now().toString
-    Files.writeString(directory.resolve("report.json"), report.render(indent = 2), StandardCharsets.UTF_8)
+    Files.writeString(directory.resolve("report.json"), report.render(indent = 2))
     report
   }
 }
 
-/** One isolated fixture shared by the duplicate, restart, lateness and replay checks. */
 private final class StreamingScenario(config: Settings, repo: MongoRepository,
     kafka: KafkaProducer[String, String], token: String, sample: ujson.Obj) {
-  import StreamingScenario.{formatStart, phase, publish, verifyAppliedAudit, verifyResumedOffsets}
+  import StreamingScenario.{formatStart, verifyAppliedAudit, verifyResumedOffsets}
+
+  private type Progress = Map[String, StreamingQueryProgress]
+  private def phase(spark: SparkSession): Progress = {
+    val queries = Streaming.buildQueries(spark, config, availableNow = true)
+    try queries.map { query =>
+      require(query.awaitTermination(180000), s"Query ${query.name} timed out")
+      val latest = query.recentProgress.findLast(_.numInputRows > 0)
+      query.name -> latest.getOrElse(throw new IllegalStateException(s"No input for ${query.name}"))
+    }.toMap
+    finally queries.filter(_.isActive).foreach(_.stop())
+  }
 
   private def fixture(suffix: String, title: String): ujson.Obj = {
     val id = s"scala-scenario-$token-$suffix"
     ujson.Obj.from(sample.obj.toSeq ++ Seq("id" -> ujson.Str(id), "source_record_id" -> ujson.Str(id), "title" -> ujson.Str(title)))
   }
 
-  private val main = fixture("main", "Explicit Scala replay scenario: original")
+  private val award = fixture("main", "Explicit Scala replay scenario: original")
   private val updated = fixture("main", "Explicit Scala replay scenario: updated")
-  private val lateRecord = fixture("late", main("title").str)
+  private val lateRecord = fixture("late", award("title").str)
   private val windowStart = Instant.ofEpochSecond(Instant.now().getEpochSecond / 300 * 300)
   private val base = windowStart.plusSeconds(30)
   private val windows = repo.db.getCollection("stream_windows")
   private val audits = repo.db.getCollection("ingest_events")
-  private def stored = repo.get(main("id").str).get
+  private def stored = repo.get(award("id").str).get
 
   private def event(award: ujson.Obj, seconds: Long, kind: String = "discovered"): ujson.Obj =
     Events.make(award, base.plusSeconds(seconds), kind, "replay", Some(token))
 
   private def windowDoc(kind: String, start: Instant): Option[Document] = {
-    val key = Streaming.windowKey(main("source_id").str, kind, formatStart(start))
+    val key = ObservationWindows.key(award("source_id").str, kind, formatStart(start))
     Option(windows.find(new Document("_id", key)).first())
   }
 
-  private val first = event(main, 0)
-  private val originalAuditKey = new Document("_id", first("event_id").str)
+  private val first = event(award, 0)
+  private def send(event: ujson.Obj) = StreamingScenario.publish(kafka, config.kafkaTopic, event)
+  private def audit(event: ujson.Obj) = audits.find(new Document("_id", event("event_id").str)).first()
+  private def scholarshipCount = repo.db.getCollection("scholarships").countDocuments()
   private def discoveryCount = windowDoc("discovered", windowStart).get.getLong("count")
 
-  private def seed(spark: SparkSession): Map[String, StreamingQueryProgress] = {
-    val original = publish(kafka, config.kafkaTopic, first)
-    publish(kafka, config.kafkaTopic, first)
+  private def seed(spark: SparkSession): Progress = {
+    val original = send(first)
+    send(first)
     KafkaTransport.publish(kafka, config.kafkaTopic, "invalid-json", "{malformed-json")
-    val mismatch = ujson.read(first.render())
+    val mismatch = ujson.Obj.from(first.obj)
     mismatch("source_id") = "source-mismatch"
     KafkaTransport.publish(kafka, config.kafkaTopic, "invalid-schema", mismatch.render())
-    val progress = phase(spark, config)
-    require(repo.db.getCollection("scholarships").countDocuments() == 1 && audits.countDocuments() == 1)
+    val progress = phase(spark)
+    require(scholarshipCount == 1 && audits.countDocuments() == 1)
     require(repo.db.getCollection("invalid_events").countDocuments() == 2, "Expected two quarantined messages")
-    verifyAppliedAudit(audits.find(originalAuditKey).first(), original)
+    verifyAppliedAudit(audit(first), original)
     require(discoveryCount == 2L, "Both valid deliveries must count")
     progress
   }
 
-  private def recover(spark: SparkSession, previousApp: String, before: Map[String, StreamingQueryProgress],
+  private def recover(spark: SparkSession, previousApp: String, before: Progress,
                       resumed: ujson.Obj, position: RecordMetadata): ujson.Obj = {
-    val originalAudit = audits.find(originalAuditKey).first()
+    val originalAudit = audit(first)
     val addedAt = stored("added_at")
-    val after = phase(spark, config)
+    val after = phase(spark)
     require(before.size == 2 && after.keySet == before.keySet, "Both queries must report progress")
     val offsets = ujson.Obj.from(before.toSeq.sortBy(_._1).map { case (name, previous) =>
       name -> verifyResumedOffsets(previous, after(name), position)
     })
-    require(audits.countDocuments() == 2 && audits.find(originalAuditKey).first() == originalAudit)
-    verifyAppliedAudit(audits.find(new Document("_id", resumed("event_id").str)).first(), position)
-    require(repo.db.getCollection("scholarships").countDocuments() == 1 &&
+    require(audits.countDocuments() == 2 && audit(first) == originalAudit)
+    verifyAppliedAudit(audit(resumed), position)
+    require(scholarshipCount == 1 &&
       stored("last_event_id") == resumed("event_id") && stored("added_at") == addedAt)
     require(discoveryCount == 3L, "The checkpoint must restore two observations before counting the new one")
     val checkpoint = config.root.toAbsolutePath.normalize().relativize(Streaming.checkpointPath(config)).toString.replace('\\', '/')
@@ -158,31 +156,29 @@ private final class StreamingScenario(config: Settings, repo: MongoRepository,
 
   private def verifyWatermark(spark: SparkSession): ujson.Obj = {
     val addedAt = stored("added_at")
-    publish(kafka, config.kafkaTopic, event(updated, 1200, "updated"))
-    phase(spark, config)
+    send(event(updated, 1200, "updated"))
+    phase(spark)
     require(stored("title") == updated("title") && stored("added_at") == addedAt)
 
-    // A separate batch arrives eight event-time minutes behind the newest observation.
-    val delayed = event(main, 720, "updated")
+    val delayed = event(award, 720, "updated")
     delayed("observed_at") = ujson.Num(base.plusSeconds(720).getEpochSecond.toDouble)
-    publish(kafka, config.kafkaTopic, delayed)
-    val open = phase(spark, config)("source_observation_windows")
+    send(delayed)
+    val open = phase(spark)("source_observation_windows")
     val eligible = windowDoc("updated", windowStart.plusSeconds(600))
       .getOrElse(throw new IllegalStateException("The eight-minute-late update should still count"))
     require(eligible.getLong("count") == 1 && open.stateOperators.forall(_.numRowsDroppedByWatermark == 0))
     require(stored("title") == updated("title"), "An older title overwrote a newer observation")
-    require(audits.find(new Document("_id", delayed("event_id").str)).first().getBoolean("applied") == false)
+    require(audit(delayed).getBoolean("applied") == false)
 
-    // A different scholarship is forty minutes behind. Only its metric should be lost.
-    publish(kafka, config.kafkaTopic, event(lateRecord, -1200))
-    val expired = phase(spark, config)("source_observation_windows")
+    send(event(lateRecord, -1200))
+    val expired = phase(spark)("source_observation_windows")
     val dropped = expired.stateOperators.map(_.numRowsDroppedByWatermark).sum
     val watermark = expired.eventTime.get("watermark")
     require(Instant.parse(watermark) == base.plusSeconds(600), "Expected max observation time minus ten minutes")
     require(dropped == 1 && windowDoc("discovered", windowStart.minusSeconds(1200)).isEmpty,
       "The expired window should be absent and Spark should report one dropped row")
     require(repo.get(lateRecord("id").str).nonEmpty && discoveryCount == 3L)
-    require(repo.db.getCollection("scholarships").countDocuments() == 2 && audits.countDocuments() == 5)
+    require(scholarshipCount == 2 && audits.countDocuments() == 5)
     ujson.Obj("width" -> ObservationWindows.Width, "delay" -> ObservationWindows.Delay,
       "watermark" -> watermark, "latest_observed_at" -> base.plusSeconds(1200).toString,
       "accepted_observed_at" -> base.plusSeconds(720).toString, "accepted_count" -> eligible.getLong("count").toInt,
@@ -194,41 +190,37 @@ private final class StreamingScenario(config: Settings, repo: MongoRepository,
     val snapshotRun = insights("snapshot_run_id").str
     require(insights("total_listings").num == 2, "Spark SQL aggregate count disagrees")
     require(repo.insightRecords(ujson.Obj(), snapshotRun).size == 2, "SQL source snapshot is incomplete")
-    val before = repo.insightRecords(ujson.Obj("id" -> main("id")), snapshotRun).head("title")
+    def snapshotTitle = repo.insightRecords(ujson.Obj("id" -> award("id")), snapshotRun).head("title")
+    val before = snapshotTitle
     val later = fixture("main", "Explicit Scala replay scenario: after snapshot")
-    repo.applyEvent(Events.make(later, base.plusSeconds(2400), "updated", "replay", Some(token)))
-    require(repo.insightRecords(ujson.Obj("id" -> main("id")), snapshotRun).head("title") == before,
-      "Personalized SQL source run changed with live catalogue")
+    repo.applyEvent(event(later, 2400, "updated"))
+    require(snapshotTitle == before, "Personalized SQL source run changed with live catalogue")
     snapshotRun
   }
 
   private def verifyReplay(): Unit = {
-    // Replay retries must reuse the same base instant/event identities and
-    // reject reusing an ID with another rate before publishing.
-    val replaySnapshot = config.root.resolve(s".runtime/scenarios/scala-$token/replay.jsonl")
-    Files.createDirectories(replaySnapshot.getParent)
-    Files.writeString(replaySnapshot, main.render() + "\n" + lateRecord.render() + "\n", StandardCharsets.UTF_8)
-    val replay1 = Replay.run(config, replaySnapshot.toString, 1000.0, Some(s"retry-$token"))
-    val replay2 = Replay.run(config, replaySnapshot.toString, 1000.0, Some(s"retry-$token"))
-    require(replay1("snapshot_sha256") == replay2("snapshot_sha256"), "Replay snapshot hash changed")
-    var refused = false
-    try Replay.run(config, replaySnapshot.toString, 999.0, Some(s"retry-$token")) catch { case _: IllegalArgumentException => refused = true }
-    require(refused, "Replay run ID accepted another rate")
-    val changedSnapshot = replaySnapshot.resolveSibling("different-replay.jsonl")
-    Files.writeString(changedSnapshot, updated.render() + "\n", StandardCharsets.UTF_8)
-    var hashRefused = false
-    try Replay.run(config, changedSnapshot.toString, 1000.0, Some(s"retry-$token")) catch { case _: IllegalArgumentException => hashRefused = true }
-    require(hashRefused, "Replay run ID accepted another snapshot hash")
-    // Exercise the public runner, including its two-query runtime heartbeat.
+    val runId = s"retry-$token"
+    val snapshot = Path.of(config.checkpointDir).resolveSibling("replay.jsonl")
+    Files.writeString(snapshot, award.render() + "\n" + lateRecord.render() + "\n")
+    def replay(file: Path = snapshot, rate: Double = 1000) = Replay.run(config, file.toString, rate, Some(runId))
+    def reject(change: String)(attempt: => ujson.Value): Unit = {
+      try {
+        attempt
+        throw new IllegalStateException(s"Replay run ID accepted another $change")
+      } catch { case _: IllegalArgumentException => () }
+    }
+
+    val original = replay()
+    require(original("snapshot_sha256") == replay()("snapshot_sha256"), "Replay snapshot hash changed")
+    reject("rate")(replay(rate = 999))
+    val changed = Files.writeString(snapshot.resolveSibling("different-replay.jsonl"), updated.render() + "\n")
+    reject("snapshot hash")(replay(changed))
+
     Streaming.run(config, availableNow = true)
-    require(repo.db.getCollection("ingest_events").countDocuments(new Document("run_id", s"retry-$token")) == 2,
-      "Replay retry produced another unique event")
-    val replayEvents = repo.db.getCollection("ingest_events").find(new Document("run_id", s"retry-$token")).sort(new Document("observed_at", 1)).iterator()
-    try {
-      val firstTime = replayEvents.next().getDate("observed_at").getTime
-      val secondTime = replayEvents.next().getDate("observed_at").getTime
-      require(secondTime - firstTime == 1, "Replay event-time cadence did not preserve 1000 records/second")
-    } finally replayEvents.close()
+    val records = audits.find(new Document("run_id", runId)).sort(new Document("observed_at", 1))
+    val times = Using.resource(records.iterator())(_.asScala.map(_.getDate("observed_at").getTime).toVector)
+    require(times.size == 2, "Replay retry changed the unique event count")
+    require(times.last - times.head == 1, "Expected a 1 ms gap at 1000 records/second")
     val runtime = repo.db.getCollection("pipeline_status").find(new Document("_id", "runtime")).first()
     require(runtime != null && runtime.getString("status") == "stopped" && runtime.getDate("last_heartbeat_at") != null,
       "Streaming runner did not persist its runtime heartbeat and stopped state")
@@ -245,8 +237,8 @@ private final class StreamingScenario(config: Settings, repo: MongoRepository,
       (progress, (System.nanoTime() - started).toDouble / 1e9)
     } finally original.stop()
     require(context.isStopped, "Original Spark context is still running")
-    val resumed = event(main, 1)
-    val position = publish(kafka, config.kafkaTopic, resumed)
+    val resumed = event(award, 1)
+    val position = send(resumed)
     val spark = SparkRuntime.session(config, "ScholarshipMapScalaIntegrationScenarioRestarted")
     val sparkVersion = spark.version
     val (restartProof, watermark) = try {

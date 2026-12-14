@@ -2,7 +2,6 @@ package scholarshipmap
 
 import com.mongodb.client.model.UpdateOptions
 import java.nio.file.{Path, Paths}
-import java.time.Instant
 import java.util.Date
 import java.util.concurrent.{Executors, TimeUnit}
 import org.apache.spark.sql.{DataFrame, Row, SparkSession}
@@ -10,9 +9,8 @@ import org.apache.spark.sql.streaming.{StreamingQuery, Trigger}
 import org.bson.Document
 import scala.jdk.CollectionConverters._
 import scala.util.control.NonFatal
-import scala.util.Try
+import scala.util.{Try, Using}
 
-/** One Kafka source definition, two independently checkpointed streaming queries. */
 object Streaming {
   private def demo(topic: String, database: String): Boolean =
     topic.endsWith(".demo") && database.endsWith("_demo")
@@ -22,7 +20,6 @@ object Streaming {
     Paths.get(config.checkpointDir).toAbsolutePath.resolve("scala").resolve(namespace)
   }
 
-  // Both consumers use the same domain normalization and replay boundary.
   private[scholarshipmap] def decode(raw: String, topic: String, database: String): Try[ujson.Obj] = Try {
     val event = Domain.event(ujson.read(raw))
     require(event("mode").str != "replay" || demo(topic, database),
@@ -30,9 +27,14 @@ object Streaming {
     event
   }
 
-  def validEventJson(raw: String): Boolean = Try(Domain.event(ujson.read(raw))).isSuccess
-  def validEventForRoute(raw: String, topic: String, database: String): Boolean = decode(raw, topic, database).isSuccess
-  def windowKey(source: String, eventType: String, start: String): String = ObservationWindows.key(source, eventType, start)
+  private[scholarshipmap] val Engine = "Spark Structured Streaming"
+  private val upsertOptions = new UpdateOptions().upsert(true)
+
+  private[scholarshipmap] def upsert(repo: MongoRepository, collection: String, id: String,
+                                     fields: Document, insertOnly: Boolean = false): Unit = {
+    val operation = if (insertOnly) "$setOnInsert" else "$set"
+    repo.db.getCollection(collection).updateOne(new Document("_id", id), new Document(operation, fields), upsertOptions)
+  }
 
   def buildQueries(spark: SparkSession, config: Settings, availableNow: Boolean = false): Seq[StreamingQuery] = {
     val raw = spark.readStream.format("kafka").option("kafka.bootstrap.servers", config.kafkaBootstrap)
@@ -51,8 +53,7 @@ object Streaming {
         .option("checkpointLocation", root.resolve(checkpoint).toUri.toString)
         .foreachBatch { (batch: DataFrame, id: Long) =>
           batch.foreachPartition { rows: Iterator[Row] =>
-            val repo = SparkRuntime.repository(uri, database)
-            try write(rows, repo, id) finally repo.close()
+            Using.resource(SparkRuntime.repository(uri, database))(repo => write(rows, repo, id))
           }
         }.start()
 
@@ -65,29 +66,23 @@ object Streaming {
     }
   }
 
-  private def heartbeat(config: Settings, queries: Seq[StreamingQuery], status: String): Unit = {
-    val repo = new MongoRepository(config)
-    try repo.db.getCollection("pipeline_status").updateOne(new Document("_id", "runtime"),
-      new Document("$set", new Document("status", status).append("last_heartbeat_at", Date.from(Instant.now()))
-        .append("engine", "Spark Structured Streaming").append("topic", config.kafkaTopic)
-        .append("registered_queries", queries.map(_.name).asJava)
-        .append("active_queries", queries.filter(_.isActive).map(_.name).asJava)), new UpdateOptions().upsert(true))
-    finally repo.close()
-  }
-
   def run(config: Settings, availableNow: Boolean = false, demo: Boolean = false): Unit = {
     val activeConfig = if (demo) SparkRuntime.demoConfig(config) else config
     val spark = SparkRuntime.session(activeConfig, "ScholarshipMapScalaStreaming")
     var queries = Seq.empty[StreamingQuery]
-    val scheduler = Executors.newSingleThreadScheduledExecutor((r: Runnable) => {
-      val t = new Thread(r, "scholarship-stream-heartbeat"); t.setDaemon(true); t
-    })
+    def heartbeat(status: String): Unit = try {
+      val fields = new Document("status", status).append("last_heartbeat_at", new Date())
+        .append("engine", Engine).append("topic", activeConfig.kafkaTopic)
+        .append("registered_queries", queries.map(_.name).asJava)
+        .append("active_queries", queries.filter(_.isActive).map(_.name).asJava)
+      Using.resource(new MongoRepository(activeConfig))(upsert(_, "pipeline_status", "runtime", fields))
+    } catch { case NonFatal(_) => () }
+
+    val scheduler = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform()
+      .daemon(true).name("scholarship-stream-heartbeat").factory())
     try {
       queries = buildQueries(spark, activeConfig, availableNow)
-      val running = queries
-      scheduler.scheduleAtFixedRate(new Runnable { override def run(): Unit =
-        try heartbeat(activeConfig, running, "running") catch { case NonFatal(_) => () }
-      }, 0, 5, TimeUnit.SECONDS)
+      scheduler.scheduleAtFixedRate(() => heartbeat("running"), 0, 5, TimeUnit.SECONDS)
       println(ujson.Obj("streaming" -> "started", "queries" -> ujson.Arr.from(queries.map(_.name)),
         "topic" -> activeConfig.kafkaTopic, "database" -> activeConfig.mongoDatabase).render())
       if (availableNow) {
@@ -98,7 +93,7 @@ object Streaming {
       scheduler.shutdownNow()
       scheduler.awaitTermination(6, TimeUnit.SECONDS)
       queries.filter(_.isActive).foreach(_.stop())
-      try heartbeat(activeConfig, queries, "stopped") catch { case NonFatal(_) => () }
+      heartbeat("stopped")
       spark.stop()
     }
   }

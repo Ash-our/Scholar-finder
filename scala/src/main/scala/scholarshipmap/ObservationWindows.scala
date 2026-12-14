@@ -1,17 +1,15 @@
 package scholarshipmap
 
-import com.mongodb.client.model.UpdateOptions
 import java.sql.Timestamp
-import java.time.Instant
 import java.util.Date
 import org.apache.spark.sql.{DataFrame, Encoders, Row}
 import org.apache.spark.sql.functions._
 import org.bson.Document
+import scala.jdk.CollectionConverters._
 
-/** Window path. Count valid Kafka deliveries, including repeated event IDs. */
 private[scholarshipmap] object ObservationWindows {
   val Width = "5 minutes"
-  val Delay = "10 minutes" // Allow two reporting intervals of out-of-order event time.
+  val Delay = "10 minutes"
   private val TimeFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
 
   case class Observation(source_id: String, event_type: String, observed_at: Timestamp)
@@ -35,18 +33,13 @@ private[scholarshipmap] object ObservationWindows {
 
   // Update mode emits the new total. Replacing it makes a retried write safe.
   def write(rows: Iterator[Row], repo: MongoRepository, batchId: Long): Unit = {
-    val windows = repo.db.getCollection("stream_windows")
-    val upsert = new UpdateOptions().upsert(true)
     rows.foreach { row =>
-      val source = row.getAs[String]("source_id")
-      val kind = row.getAs[String]("event_type")
-      val start = row.getAs[String]("window_start")
-      val values = new Document("source_id", source).append("event_type", kind)
-        .append("window_start", start).append("window_end", row.getAs[String]("window_end"))
-        .append("count", Long.box(row.getAs[Long]("count"))).append("updated_at", Date.from(Instant.now()))
+      val fields = row.getValuesMap[AnyRef](row.schema.fieldNames.toIndexedSeq)
+      val values = new Document(fields.asJava).append("updated_at", new Date())
         .append("batch_id", Long.box(batchId)).append("measure", "observations")
         .append("watermark", Delay).append("window", Width)
-      windows.updateOne(new Document("_id", key(source, kind, start)), new Document("$set", values), upsert)
+      val id = key(values.getString("source_id"), values.getString("event_type"), values.getString("window_start"))
+      Streaming.upsert(repo, "stream_windows", id, values)
     }
   }
 }
