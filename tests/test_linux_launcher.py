@@ -69,6 +69,15 @@ class LauncherTest(unittest.TestCase):
                 self.assertEqual(kwargs["stdout"], self.log)
                 self.assertEqual(kwargs["stderr"], self.log)
 
+    def test_identifies_launcher_for_both_pages_downloads(self):
+        self.url.side_effect = package("v1")
+        launcher.release()
+        manifest, archive = [args[0] for args, _ in self.url.call_args_list]
+        for request in (manifest, archive):
+            self.assertTrue(request.get_header("User-agent").startswith("ScholarFinder-Linux/"))
+        self.assertEqual(manifest.get_header("Accept"), "application/json")
+        self.assertEqual(archive.get_header("Accept"), "application/zip")
+
     def test_invalid_download_never_runs_on_first_install(self):
         self.url.side_effect = [package("v1")[0], package("v2")[1]]
         with self.assertRaisesRegex(RuntimeError, "Download failed"):

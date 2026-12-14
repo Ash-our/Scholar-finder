@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 import webbrowser
 import zipfile
 
@@ -25,7 +25,11 @@ PROJECT = "scholar-finder-linux"
 
 
 def download(name, limit, timeout):
-    with urlopen(BASE + name, timeout=timeout) as response:
+    request = Request(BASE + name, headers={
+        "User-Agent": "ScholarFinder-Linux/1.0 (+https://scholar-finder.pages.dev/)",
+        "Accept": "application/json" if name.endswith(".json") else "application/zip",
+    })
+    with urlopen(request, timeout=timeout) as response:
         data = response.read(limit + 1)
     if len(data) > limit:
         raise ValueError("Download exceeded its size limit.")
