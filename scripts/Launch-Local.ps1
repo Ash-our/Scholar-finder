@@ -2,6 +2,7 @@
 param([switch]$NoBrowser, [string]$PreviousCheckout)
 
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 $scholarRoot = Split-Path -Parent $PSScriptRoot
 $scholarRuntime = Join-Path $scholarRoot '.runtime'
 $scholarAppUrl = 'http://127.0.0.1:8000'
@@ -125,9 +126,21 @@ try {
 }
 
 $scholarPriorLauncherState = $env:SM_LAUNCHER_STATE
+$scholarLog = $null
 try {
     $scholarStateDirectory = $scholarRuntime
     $scholarSwitching = $false
+    $scholarLogs = Join-Path $scholarRuntime 'logs'
+    New-Item -ItemType Directory -Path $scholarLogs -Force | Out-Null
+    $scholarLaunchLog = Join-Path $scholarLogs 'launcher.log'
+    $scholarSetupLog = Join-Path $scholarLogs 'setup.log'
+    foreach ($path in @($scholarLogs, $scholarLaunchLog, $scholarSetupLog)) {
+        if ((Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw 'Scholar Finder cannot use linked log files or folders.'
+        }
+    }
+    $scholarLog = $scholarLaunchLog
+    "Starting Scholar Finder at $([DateTime]::UtcNow.ToString('o'))" > $scholarLog
     $scholarReleases = Split-Path -Parent (Split-Path -Parent $scholarRoot)
     $scholarStateOwner = Get-ScholarStateOwner $scholarRuntime
     if ($PreviousCheckout) {
@@ -188,26 +201,27 @@ try {
         -not (Test-Path -LiteralPath (Join-Path $scholarRoot 'target\runtime-classpath.txt')) -or
         -not (Test-Path -LiteralPath (Join-Path $scholarRoot 'frontend\dist\index.html')) -or
         -not (Test-Path -LiteralPath (Join-Path $scholarRuntime 'java-home.txt'))) {
-        Write-Output 'Preparing Scholar Finder. The first setup downloads the runtime and may take several minutes.'
-        & (Join-Path $PSScriptRoot 'Setup-Project.ps1')
+        Write-Output 'Setting up Scholar Finder. This can take a few minutes...'
+        $scholarLog = $scholarSetupLog
+        & (Join-Path $PSScriptRoot 'Setup-Project.ps1') *> $scholarLog
         [IO.File]::WriteAllText($scholarBuildMarker, '')
+        $scholarLog = $scholarLaunchLog
     }
 
     if ($PreviousCheckout) {
-        Write-Output 'Switching to the updated Scholar Finder release...'
         if (-not $scholarSwitching) {
             $null = Get-ScholarListenerState $scholarPriorRuntime $scholarStateDirectory
-            & (Join-Path $PSScriptRoot 'Stop-Project.ps1') -PreviousCheckout $PreviousCheckout
+            & (Join-Path $PSScriptRoot 'Stop-Project.ps1') -PreviousCheckout $PreviousCheckout *>> $scholarLog
         }
         $scholarSwitching = $true
     }
 
-    Write-Output 'Starting local services...'
+    Write-Output 'Starting Scholar Finder...'
     $scholarListeners = Get-ScholarListenerState
     if (-not ($scholarListeners.ContainsKey(9092) -or $scholarListeners.ContainsKey(9093))) {
-        Move-EmptyScholarKafkaPartitions
+        Move-EmptyScholarKafkaPartitions *>> $scholarLog
     }
-    & (Join-Path $PSScriptRoot 'Start-LocalServices.ps1')
+    & (Join-Path $PSScriptRoot 'Start-LocalServices.ps1') *>> $scholarLog
     $scholarServiceIds = Get-Content -LiteralPath (Join-Path $scholarRuntime 'services.json') -Raw | ConvertFrom-Json -AsHashtable
     $scholarDeadline = [DateTime]::UtcNow.AddMinutes(3)
     do {
@@ -225,18 +239,18 @@ try {
     }
 
     $scholarScala = Join-Path $PSScriptRoot 'Invoke-Scala.ps1'
-    $scholarState = (& $scholarScala stats) -join "`n" | ConvertFrom-Json
+    $scholarState = (& $scholarScala stats 2>> $scholarLog) -join "`n" | ConvertFrom-Json
     if ($null -eq $scholarState.catalogue_records) { throw 'Could not read the local catalogue status.' }
     $scholarSeedPending = Join-Path $scholarStateDirectory 'launcher-seed.pending'
     if ($scholarState.catalogue_records -eq 0 -or (Test-Path -LiteralPath $scholarSeedPending)) {
         # Snapshot events have stable IDs, so an interrupted import can resume without duplicates.
         [IO.File]::WriteAllText($scholarSeedPending, '')
         Write-Output 'Loading the saved catalogue...'
-        & $scholarScala import-snapshot
+        & $scholarScala import-snapshot *>> $scholarLog
         Remove-Item -LiteralPath $scholarSeedPending
     }
 
-    & (Join-Path $PSScriptRoot 'Start-Project.ps1') -Port 8000 -SkipBuild
+    & (Join-Path $PSScriptRoot 'Start-Project.ps1') -Port 8000 -SkipBuild -ServicesReady *>> $scholarLog
     if (-not (Get-ScholarListenerState).ContainsKey(8000)) { throw 'The local website did not start.' }
     $scholarHealth = Invoke-RestMethod "$scholarAppUrl/api/health" -NoProxy -TimeoutSec 4
     if ($scholarHealth.application -ne 'scholarship-map' -or $scholarHealth.implementation -ne 'Scala' -or
@@ -246,8 +260,12 @@ try {
     if (-not $NoBrowser) { Start-Process -FilePath $scholarAppUrl }
 } catch {
     if ($scholarSwitching) {
-        try { & (Join-Path $PSScriptRoot 'Stop-Project.ps1') -PreviousCheckout $scholarRoot }
+        try { & (Join-Path $PSScriptRoot 'Stop-Project.ps1') -PreviousCheckout $scholarRoot *>> $scholarLaunchLog }
         catch { Write-Warning "Could not stop the release that failed to start. $($_.Exception.Message)" }
+    }
+    if ($scholarLog) {
+        "$($_.Exception.Message) $($_.ScriptStackTrace)" | Add-Content -LiteralPath $scholarLog -ErrorAction SilentlyContinue
+        Write-Warning "Details: $scholarLog"
     }
     throw
 } finally {

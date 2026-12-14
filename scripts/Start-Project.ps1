@@ -1,4 +1,4 @@
-param([int]$Port=8000,[switch]$SkipBuild)
+param([int]$Port=8000,[switch]$SkipBuild,[switch]$ServicesReady)
 $ErrorActionPreference='Stop'
 $scholarRoot=Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'Scala-Environment.ps1')
@@ -16,7 +16,7 @@ try {
     }
     if($scholarNeedsBuild){& (Join-Path $PSScriptRoot 'Build-Scala.ps1')}
     if(-not(Test-Path -LiteralPath 'frontend\dist\index.html')){throw 'Build frontend first: cd frontend; npm run build'}
-    & (Join-Path $PSScriptRoot 'Start-LocalServices.ps1')
+    if(-not $ServicesReady){& (Join-Path $PSScriptRoot 'Start-LocalServices.ps1')}
     $scholarReady=$false
     for($scholarAttempt=0;$scholarAttempt -lt 15;$scholarAttempt++){
         try {& (Join-Path $PSScriptRoot 'Invoke-Scala.ps1') init *> (Join-Path $scholarLogs 'init.log');$scholarReady=$true;break}
@@ -43,11 +43,13 @@ try {
         $scholarOwned|ConvertTo-Json|Set-Content -LiteralPath $scholarOwnedPath -Encoding utf8
     }
     $scholarApiUp=$false
-    try {
-        $scholarHealth=Invoke-RestMethod "http://127.0.0.1:$Port/api/health" -TimeoutSec 3
-        if($scholarHealth.application -eq 'scholarship-map' -and $scholarHealth.implementation -eq 'Scala'){$scholarApiUp=$true}
-    }catch{}
-    if(-not $scholarApiUp -and (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)){throw "Port $Port is occupied. Stop the existing app or choose -Port."}
+    if(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue){
+        try {
+            $scholarHealth=Invoke-RestMethod "http://127.0.0.1:$Port/api/health" -NoProxy -TimeoutSec 3
+            $scholarApiUp=$scholarHealth.application -eq 'scholarship-map' -and $scholarHealth.implementation -eq 'Scala'
+        }catch{}
+        if(-not $scholarApiUp){throw "Port $Port is occupied. Stop the existing app or choose -Port."}
+    }
     Start-ScholarWorker 'streaming' @('stream')
     Start-ScholarWorker 'collectors' @('collect','--watch','--interval','21600')
     Start-ScholarWorker 'batch' @('batch','--watch','--interval','900')
@@ -56,7 +58,7 @@ try {
     $scholarConfirmed=$false
     for($scholarAttempt=0;$scholarAttempt -lt 30;$scholarAttempt++){
         try {
-            $scholarHealth=Invoke-RestMethod "http://127.0.0.1:$Port/api/health" -TimeoutSec 2
+            $scholarHealth=Invoke-RestMethod "http://127.0.0.1:$Port/api/health" -NoProxy -TimeoutSec 2
             if($scholarHealth.application -eq 'scholarship-map' -and $scholarHealth.implementation -eq 'Scala'){$scholarConfirmed=$true;break}
         }catch{}
         Start-Sleep -Milliseconds 500

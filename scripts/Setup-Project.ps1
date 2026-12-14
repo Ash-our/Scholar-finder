@@ -7,7 +7,7 @@ try {
     & (Join-Path $PSScriptRoot 'Build-Scala.ps1')
     Push-Location frontend
     try {
-        npm ci --ignore-scripts --no-fund --no-audit
+        npm ci --ignore-scripts --no-fund --no-audit --prefer-offline
         if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed.' }
         npm run build
         if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }

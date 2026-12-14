@@ -20,8 +20,10 @@ $scholarLogs = Join-Path $scholarRuntime 'logs'
 $scholarMongoData = Join-Path $scholarState 'mongo-data'
 New-Item -ItemType Directory -Force -Path $scholarLogs,$scholarMongoData | Out-Null
 function Test-ScholarPort([int]$Port) {
-    $scholarSocket = [System.Net.Sockets.TcpClient]::new()
-    try { $scholarSocket.Connect('127.0.0.1',$Port); return $true } catch { return $false } finally { $scholarSocket.Dispose() }
+    foreach ($listener in [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()) {
+        if ($listener.Port -eq $Port -and $listener.Address.ToString() -in @('127.0.0.1', '0.0.0.0', '::')) { return $true }
+    }
+    return $false
 }
 $scholarOwnedPath = Join-Path $scholarRuntime 'services.json'
 $scholarOwned = @{}

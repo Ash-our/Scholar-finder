@@ -62,7 +62,7 @@ internal static partial class ScholarFinderLauncher
 
     private static PublishedUpdate TryPreparePublishedUpdate(string appRoot, string cache, string installs, string previous)
     {
-        Console.WriteLine("Checking GitHub main for Scholar Finder updates...");
+        Console.WriteLine("Checking for updates...");
         try
         {
             BranchRef main = ReadUpdateJson<BranchRef>(MainRefUrl, "");
@@ -92,7 +92,7 @@ internal static partial class ScholarFinderLauncher
             string checkout = CompletedCheckout(installs, release.PackageHash.Substring(0, 20));
             if (checkout == null || File.ReadAllText(Path.Combine(Path.GetDirectoryName(checkout), InstallMarker)) != release.PackageHash)
             {
-                Console.WriteLine("Preparing the latest main commit " + release.Commit.Substring(0, 12) + "...");
+                Console.WriteLine("Downloading the latest release...");
                 using (var package = new MemoryStream())
                 {
                     Download(new Uri(baseUrl + ProjectResource), package, MaxAssetBytes, redirectHost);

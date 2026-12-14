@@ -3,6 +3,8 @@ $ErrorActionPreference = 'Stop'
 $fixturePath = Join-Path ([IO.Path]::GetTempPath()) ('scholar-launcher-test-' + [guid]::NewGuid().ToString('N'))
 $fixtureRuntime = Join-Path $fixturePath '.runtime'
 $fixtureScripts = Join-Path $fixturePath 'scripts'
+$setupLog = Join-Path $fixtureRuntime 'logs\setup.log'
+$launchLog = Join-Path $fixtureRuntime 'logs\launcher.log'
 $fixture = @{ ForeignPort = $true; Services = $false; Site = $false; Setup = 0; Records = 0; ImportAttempts = 0 }
 
 function Get-NetTCPConnection([string]$State) {
@@ -45,6 +47,9 @@ try {
     $launcher = Join-Path $fixtureScripts 'Launch-Local.ps1'
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\Launch-Local.ps1') -Destination $launcher
     @'
+Write-Output '[info] compile details'
+Write-Warning 'bundle details'
+if ($fixture.FailSetup) { throw 'Example failed build.' }
 $fixture.Setup++
 New-Item -ItemType Directory -Path (Join-Path $fixturePath 'target'), (Join-Path $fixturePath 'frontend\dist') -Force | Out-Null
 Set-Content -LiteralPath (Join-Path $fixturePath 'target\runtime-classpath.txt') -Value 'fixture'
@@ -52,6 +57,7 @@ Set-Content -LiteralPath (Join-Path $fixturePath 'frontend\dist\index.html') -Va
 Set-Content -LiteralPath (Join-Path $fixtureRuntime 'java-home.txt') -Value 'fixture'
 '@ | Set-Content -LiteralPath (Join-Path $fixtureScripts 'Setup-Project.ps1')
     @'
+Write-Output 'Service process IDs'
 $fixture.Services = $true
 '{"mongo":40021,"kafka":40022}' | Set-Content -LiteralPath (Join-Path $fixtureRuntime 'services.json')
 '@ | Set-Content -LiteralPath (Join-Path $fixtureScripts 'Start-LocalServices.ps1')
@@ -70,6 +76,9 @@ switch ($args[0]) {
 }
 '@ | Set-Content -LiteralPath (Join-Path $fixtureScripts 'Invoke-Scala.ps1')
     @'
+param([int]$Port, [switch]$SkipBuild, [switch]$ServicesReady)
+if (-not ($SkipBuild -and $ServicesReady -and $fixture.Services)) { throw 'The launcher repeated a completed startup stage.' }
+Write-Output 'Worker details'
 $fixture.Site = $true
 '{"api":40023}' | Set-Content -LiteralPath (Join-Path $fixtureRuntime 'app-processes.json')
 '@ | Set-Content -LiteralPath (Join-Path $fixtureScripts 'Start-Project.ps1')
@@ -100,11 +109,29 @@ $fixture.Site = $true
     [IO.File]::WriteAllText((Join-Path $fixtureKafka 'meta.properties'), 'fixture')
 
     $fixture.ForeignPort = $false
+    $fixture.FailSetup = $true
     try {
         & $launcher -NoBrowser
+        throw 'The launcher ignored a failed setup.'
+    } catch {
+        if ($_.Exception.Message -ne 'Example failed build.') { throw }
+    }
+    if ($fixture.Services -or (Get-Content -Raw -LiteralPath $setupLog) -notmatch 'Example failed build') {
+        throw 'Build failure was not logged before service startup.'
+    }
+    $fixture.FailSetup = $false
+    try {
+        $startup = [Collections.Generic.List[string]]::new()
+        & $launcher -NoBrowser *>&1 | ForEach-Object { $startup.Add("$_") }
         throw 'The site started despite an interrupted snapshot import.'
     } catch {
         if ($_.Exception.Message -ne 'Example interrupted import.') { throw }
+    }
+    if ($startup -match 'compile details|bundle details|Service process IDs') {
+        throw 'Verbose build or service output leaked into the launcher.'
+    }
+    if ($startup -notcontains "Details: $launchLog" -or (Get-Content -Raw -LiteralPath $launchLog) -notmatch 'Example interrupted import') {
+        throw 'The startup error lost its diagnostic log.'
     }
     if ($fixture.Site) { throw 'The site started with only part of its initial catalogue.' }
     $fixtureSafePartition = 'scholarships.launcher.raw.demo-0'
@@ -124,7 +151,12 @@ $fixture.Site = $true
     New-Item -ItemType Directory -Path $partitionPath | Out-Null
     [IO.File]::WriteAllText((Join-Path $partitionPath '00000000000000000000.log'), '')
     & $launcher -NoBrowser
-    & $launcher -NoBrowser
+    $warm = @(& $launcher -NoBrowser *>&1)
+    if ($warm.Count -ne 2 -or $warm[-1] -notlike 'Scholar Finder is ready*') { throw 'A repeat launch should only show start and ready.' }
+    if ((Get-Content -Raw -LiteralPath $setupLog) -notmatch '(?s)compile details.*bundle details' -or
+        (Get-Content -Raw -LiteralPath $launchLog) -notmatch '(?s)Service process IDs.*Worker details') {
+        throw 'Verbose diagnostics were not retained for troubleshooting.'
+    }
     if ($fixture.Setup -ne 1 -or $fixture.ImportAttempts -ne 2) { throw 'The launcher did not retry its initial import exactly once with setup cached.' }
     if (-not (Test-Path -LiteralPath $partitionPath)) { throw 'The launcher moved an active broker partition.' }
     'Launcher avoids unrelated listeners and data, recovers a never-written partition, retries a partial import, and reuses setup on restart.'

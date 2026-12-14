@@ -100,8 +100,7 @@ internal static partial class ScholarFinderLauncher
             MessageBoxDefaultButton.Button2, MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
         if (consent != DialogResult.Yes) return 0;
 
-        Console.WriteLine("Scholar Finder - Run locally");
-        Console.WriteLine("Leave this window open while the local app starts.");
+        Console.WriteLine("Scholar Finder - Keep this window open until the app starts.");
 
         try
         {
@@ -169,7 +168,7 @@ internal static partial class ScholarFinderLauncher
                     throw new IOException("Scholar Finder could not restart. See the local logs and launch it again.");
             }
 
-            if (startedUpdate)
+            if (startedUpdate && updateOnly)
                 Console.WriteLine("Running Scholar Finder from main: " + update.Commit);
             bool websiteLinkEnabled = FindRegisteredCheckout(installs) != null;
             if (startedUpdate || !websiteLinkEnabled)
@@ -190,7 +189,6 @@ internal static partial class ScholarFinderLauncher
     private static bool LaunchCheckout(string powerShell, string policyArgument, string nodeHome, string cache,
         string checkout, string previous)
     {
-        Console.WriteLine("Starting Scholar Finder on this computer...");
         string arguments = "-File \"" + Path.Combine(checkout, "scripts", "Launch-Local.ps1") + "\" -NoBrowser";
         if (previous != null) arguments += " -PreviousCheckout \"" + previous + "\"";
         var start = new ProcessStartInfo(powerShell, "-NoProfile " + policyArgument + arguments);
@@ -515,7 +513,6 @@ internal static partial class ScholarFinderLauncher
         string launcher = ProjectLaunchEntry.Replace('/', Path.DirectorySeparatorChar);
         if (!Directory.Exists(location))
         {
-            Console.WriteLine("Preparing this release. Existing releases and local data are kept.");
             InstallArchive(project, location, hash, launcher);
         }
         CheckInstallation(location, hash, launcher);
@@ -582,7 +579,7 @@ internal static partial class ScholarFinderLauncher
         string path = Path.Combine(runtimes, name);
         if (!Directory.Exists(path))
         {
-            Console.WriteLine("Downloading " + name + "...");
+            Console.WriteLine("Downloading " + (name == PowerShellDirectory ? "PowerShell" : "Node.js") + "...");
             string download = Path.Combine(runtimes, ".download-" + Guid.NewGuid().ToString("N"));
             try
             {
