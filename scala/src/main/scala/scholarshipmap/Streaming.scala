@@ -1,121 +1,67 @@
 package scholarshipmap
 
-import java.nio.file.Paths
+import com.mongodb.client.model.UpdateOptions
+import java.nio.file.{Path, Paths}
 import java.time.Instant
 import java.util.Date
 import java.util.concurrent.{Executors, TimeUnit}
-import com.mongodb.client.model.UpdateOptions
-import org.bson.Document
 import org.apache.spark.sql.{DataFrame, Row, SparkSession}
-import org.apache.spark.sql.functions._
 import org.apache.spark.sql.streaming.{StreamingQuery, Trigger}
+import org.bson.Document
 import scala.jdk.CollectionConverters._
 import scala.util.control.NonFatal
+import scala.util.Try
 
-/** Independent ingestion and event-time metrics: a late event still enters the catalogue. */
+/** One Kafka source definition, two independently checkpointed streaming queries. */
 object Streaming {
-  /** SM_CHECKPOINT_DIR remains the base; Python's existing subdirectories are untouched. */
-  def checkpointPath(config: Settings): java.nio.file.Path = {
-    val namespace = if (config.kafkaTopic.endsWith(".demo") && config.mongoDatabase.endsWith("_demo")) "demo" else "live"
+  private def demo(topic: String, database: String): Boolean =
+    topic.endsWith(".demo") && database.endsWith("_demo")
+
+  def checkpointPath(config: Settings): Path = {
+    val namespace = if (demo(config.kafkaTopic, config.mongoDatabase)) "demo" else "live"
     Paths.get(config.checkpointDir).toAbsolutePath.resolve("scala").resolve(namespace)
   }
 
-  def validEventJson(raw: String): Boolean = try {
-    Domain.event(ujson.read(raw)); true
-  } catch { case NonFatal(_) => false }
-
-  private def routedEvent(raw: String, topic: String, database: String): ujson.Obj = {
+  // Both consumers use the same domain normalization and replay boundary.
+  private[scholarshipmap] def decode(raw: String, topic: String, database: String): Try[ujson.Obj] = Try {
     val event = Domain.event(ujson.read(raw))
-    require(event("mode").str != "replay" || (database.endsWith("_demo") && topic.endsWith(".demo")),
+    require(event("mode").str != "replay" || demo(topic, database),
       "Replay events require both a .demo topic and a separate database ending in _demo")
     event
   }
 
-  def validEventForRoute(raw: String, topic: String, database: String): Boolean = try {
-    routedEvent(raw, topic, database); true
-  } catch { case NonFatal(_) => false }
-
-  def windowKey(source: String, eventType: String, start: String): String =
-    SparkRuntime.sha256(s"$source|$eventType|$start")
-
-  private def ingestPartition(rows: Iterator[Row], uri: String, database: String, batchId: Long): Unit = {
-    val repo = SparkRuntime.repository(uri, database)
-    try {
-      rows.foreach { row =>
-        val raw = Option(row.getAs[String]("raw")).getOrElse("")
-        val parsed = try Right(routedEvent(raw, row.getAs[String]("topic"), database)) catch {
-          case NonFatal(error) => Left(error)
-        }
-        parsed match {
-          case Left(error) =>
-            val key = s"${row.getAs[String]("topic")}:${row.getAs[Int]("partition")}:${row.getAs[Long]("offset")}"
-            val invalid = new Document("raw", raw.take(10000)).append("error", Option(error.getMessage).getOrElse(error.toString).take(1000))
-              .append("batch_id", Long.box(batchId)).append("recorded_at", Date.from(Instant.now()))
-            repo.db.getCollection("invalid_events").updateOne(new Document("_id", key),
-              new Document("$setOnInsert", invalid), new UpdateOptions().upsert(true))
-          case Right(event) =>
-            val title = Option(row.getAs[String]("normalized_title")).getOrElse("")
-            if (title.nonEmpty) event("scholarship").obj.update("title", ujson.Str(title))
-            // DB/transport failures deliberately escape: Spark retries the batch.
-            repo.applyEvent(event, ujson.Obj("topic" -> row.getAs[String]("topic"),
-              "partition" -> row.getAs[Int]("partition"), "offset" -> ujson.Num(row.getAs[Long]("offset").toDouble)))
-        }
-      }
-      repo.db.getCollection("pipeline_status").updateOne(new Document("_id", "ingestion"),
-        new Document("$set", new Document("last_processed_at", Date.from(Instant.now()))
-          .append("batch_id", Long.box(batchId)).append("engine", "Spark Structured Streaming")), new UpdateOptions().upsert(true))
-    } finally repo.close()
-  }
-
-  private def metricsPartition(rows: Iterator[Row], uri: String, database: String, batchId: Long): Unit = {
-    val repo = SparkRuntime.repository(uri, database)
-    try rows.foreach { row =>
-      val source = row.getAs[String]("source_id")
-      val eventType = row.getAs[String]("event_type")
-      val start = row.getAs[String]("window_start")
-      val values = new Document("source_id", source).append("event_type", eventType)
-        .append("window_start", start).append("window_end", row.getAs[String]("window_end"))
-        .append("count", Long.box(row.getAs[Long]("count"))).append("updated_at", Date.from(Instant.now()))
-        .append("batch_id", Long.box(batchId)).append("measure", "observations")
-        .append("watermark", "10 minutes").append("window", "5 minutes")
-      repo.db.getCollection("stream_windows").updateOne(new Document("_id", windowKey(source, eventType, start)),
-        new Document("$set", values), new UpdateOptions().upsert(true))
-    } finally repo.close()
-  }
+  def validEventJson(raw: String): Boolean = Try(Domain.event(ujson.read(raw))).isSuccess
+  def validEventForRoute(raw: String, topic: String, database: String): Boolean = decode(raw, topic, database).isSuccess
+  def windowKey(source: String, eventType: String, start: String): String = ObservationWindows.key(source, eventType, start)
 
   def buildQueries(spark: SparkSession, config: Settings, availableNow: Boolean = false): Seq[StreamingQuery] = {
     val raw = spark.readStream.format("kafka").option("kafka.bootstrap.servers", config.kafkaBootstrap)
       .option("subscribe", config.kafkaTopic).option("startingOffsets", "earliest")
       .option("maxOffsetsPerTrigger", "1000").option("failOnDataLoss", "true").load()
       .selectExpr("CAST(value AS STRING) AS raw", "topic", "partition", "offset")
-      .withColumn("normalized_title", trim(get_json_object(col("raw"), "$.scholarship.title")))
-    val checkpoint = checkpointPath(config)
+
+    val trigger = if (availableNow) Trigger.AvailableNow() else Trigger.ProcessingTime("5 seconds")
+    val root = checkpointPath(config)
     val uri = config.mongoUri
     val database = config.mongoDatabase
-    val ingest = raw.writeStream.queryName("scholarship_catalogue")
-      .option("checkpointLocation", checkpoint.resolve("catalogue").toUri.toString)
-      .foreachBatch { (batch: DataFrame, batchId: Long) =>
-        batch.foreachPartition((rows: Iterator[Row]) => ingestPartition(rows, uri, database, batchId))
-      }
-    val validate = udf((value: String, topic: String) => validEventForRoute(value, topic, database))
-    val events = raw.filter(validate(col("raw"), col("topic"))).select(
-      get_json_object(col("raw"), "$.source_id").alias("source_id"),
-      get_json_object(col("raw"), "$.event_type").alias("event_type"),
-      to_timestamp(get_json_object(col("raw"), "$.observed_at")).alias("observed_at"))
-    val windows = events.withWatermark("observed_at", "10 minutes")
-      .groupBy(window(col("observed_at"), "5 minutes"), col("source_id"), col("event_type")).count()
-      .select(col("source_id"), col("event_type"), col("count"),
-        date_format(col("window.start"), "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").alias("window_start"),
-        date_format(col("window.end"), "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").alias("window_end"))
-    val metrics = windows.writeStream.queryName("source_observation_windows").outputMode("update")
-      .option("checkpointLocation", checkpoint.resolve("windows").toUri.toString)
-      .foreachBatch { (batch: DataFrame, batchId: Long) =>
-        batch.foreachPartition((rows: Iterator[Row]) => metricsPartition(rows, uri, database, batchId))
-      }
-    val trigger = if (availableNow) Trigger.AvailableNow() else Trigger.ProcessingTime("5 seconds")
-    val first = ingest.trigger(trigger).start()
-    try Seq(first, metrics.trigger(trigger).start()) catch {
-      case NonFatal(error) => first.stop(); throw error
+
+    def start(frame: DataFrame, name: String, checkpoint: String, mode: String)
+             (write: (Iterator[Row], MongoRepository, Long) => Unit): StreamingQuery =
+      frame.writeStream.queryName(name).outputMode(mode).trigger(trigger)
+        .option("checkpointLocation", root.resolve(checkpoint).toUri.toString)
+        .foreachBatch { (batch: DataFrame, id: Long) =>
+          batch.foreachPartition { rows: Iterator[Row] =>
+            val repo = SparkRuntime.repository(uri, database)
+            try write(rows, repo, id) finally repo.close()
+          }
+        }.start()
+
+    val catalogue = start(raw, "scholarship_catalogue", "catalogue", "append")(ScholarshipCatalogue.write)
+    try {
+      val totals = ObservationWindows.aggregate(raw, database)
+      Seq(catalogue, start(totals, "source_observation_windows", "windows", "update")(ObservationWindows.write))
+    } catch {
+      case NonFatal(error) => catalogue.stop(); throw error
     }
   }
 

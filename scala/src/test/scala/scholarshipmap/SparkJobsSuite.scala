@@ -29,8 +29,42 @@ class SparkJobsSuite extends munit.FunSuite {
     assertEquals(a.length, 64)
     assertEquals(a, Streaming.windowKey("finder", "discovered", "2026-01-01T00:00:00.000Z"))
     assert(a != Streaming.windowKey("finder", "updated", "2026-01-01T00:00:00.000Z"))
+    assert(a != Streaming.windowKey("iefa", "discovered", "2026-01-01T00:00:00.000Z"))
+    assert(a != Streaming.windowKey("finder", "discovered", "2026-01-01T00:05:00.000Z"))
     assert(!Streaming.validEventJson("{malformed"))
     assert(!Streaming.validEventJson("{}"))
+  }
+
+  test("Spark groups normalized UTC times, keeps deliveries and separates boundaries, sources and kinds") {
+    assume(sys.env.get("SM_TEST_SERVICES").contains("1"), "Set SM_TEST_SERVICES=1 for the Spark runtime")
+    val config = SparkRuntime.demoConfig(Settings.load())
+    val spark = SparkRuntime.session(config, "ObservationWindowTest", withConnectors = false)
+    try {
+      import spark.implicits._
+      val at = java.time.Instant.parse("2026-12-10T12:05:30Z")
+      def message(time: ujson.Value, source: String = "finder", kind: String = "discovered"): String = {
+        val award = ujson.Obj("id" -> "window", "source_id" -> source, "source_record_id" -> "window",
+          "title" -> "Window test", "source_url" -> "https://example.org/award")
+        val event = Events.make(award, at, kind, "replay")
+        event("observed_at") = time
+        event.render()
+      }
+      val raw = Seq(message(at.toString), message("2026-12-10T14:05:30+02:00"),
+        message(ujson.Num(at.getEpochSecond.toDouble)), message("2026-12-10T12:09:59.999Z"),
+        message("2026-12-10T12:10:00Z"), message(at.toString, source = "iefa"),
+        message(at.toString, kind = "updated"), message("2026-12-10T12:05:30"), "{bad")
+        .map(_ -> config.kafkaTopic).toDF("raw", "topic")
+      val groups = ObservationWindows.aggregate(raw, config.mongoDatabase).collect().map { row =>
+        (row.getString(0), row.getString(1), row.getString(3), row.getString(4)) -> row.getLong(2)
+      }.toMap
+      val start = "2026-12-10T12:05:00.000Z"
+      val end = "2026-12-10T12:10:00.000Z"
+      assertEquals(groups, Map(
+        ("finder", "discovered", start, end) -> 4L,
+        ("finder", "updated", start, end) -> 1L,
+        ("iefa", "discovered", start, end) -> 1L,
+        ("finder", "discovered", end, "2026-12-10T12:15:00.000Z") -> 1L))
+    } finally spark.stop()
   }
 
   test("benchmark memory measurement is real positive JVM usage") {
