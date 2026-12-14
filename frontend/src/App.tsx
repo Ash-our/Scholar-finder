@@ -1,17 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
-import {
-  BookOpen,
-  Compass,
-  SlidersHorizontal,
-  Map as MapIcon,
-  List,
-  X,
-  RefreshCw,
-  Activity,
-  FilterX,
-  Download,
-} from "lucide-react";
+import { Map as MapIcon, List, RefreshCw } from "lucide-react";
 import {
   readProfile,
   request,
@@ -21,8 +10,9 @@ import {
   useCountryOverview,
 } from "./api";
 import type { Filters, MapGroup, Metadata, Profile } from "./types";
-import { countryName, formatDate, number } from "./labels";
-import { FiltersBar } from "./components/FiltersBar";
+import { formatDate } from "./labels";
+import { AppHeader, readTab, type AppTab } from "./components/AppHeader";
+import { ExploreFilters } from "./components/ExploreFilters";
 import { ScholarshipList } from "./components/ScholarshipList";
 import { ProfileForm } from "./components/ProfileForm";
 import { ScholarshipDetail } from "./components/ScholarshipDetail";
@@ -31,26 +21,9 @@ import { SourceActivity } from "./components/SourceActivity";
 import { LiveActivity } from "./components/LiveActivity";
 import { HostedLive } from "./components/HostedLive";
 import { LocalSetup } from "./components/LocalSetup";
-import { LocalStopButton, type CatalogueStatus } from "./components/LocalStopButton";
+import type { CatalogueStatus } from "./components/LocalStopButton";
 
 const ScholarshipMap = lazy(() => import("./components/ScholarshipMap"));
-const mainTabs = [
-  { id: "explore", label: "استكشف المنح" },
-  { id: "insights", label: "نظرة على الفرص" },
-  { id: "sources", label: "نشاط المصادر" },
-  { id: "live", label: "البث المباشر" },
-] as const;
-type AppTab = (typeof mainTabs)[number]["id"] | "saved" | "download";
-
-function readTab(): AppTab {
-  const hash = window.location.hash.slice(1);
-  if (isSavedCatalogue && (hash === "saved" || hash === "download"))
-    return hash;
-  return (
-    mainTabs.find(({ id }) => id === hash)?.id ??
-    (/^\/live\/?$/.test(window.location.pathname) ? "live" : "explore")
-  );
-}
 
 const INITIAL_FILTERS: Filters = {
   q: "",
@@ -244,67 +217,14 @@ export default function App() {
       dir="rtl"
       onClick={backgroundClick}
     >
-      <header className="app-header">
-        <button
-          className="brand"
-          onClick={() => {
-            window.location.hash = "explore";
-            setTab("explore");
-          }}
-          aria-label="خريطة المنح، الصفحة الرئيسية"
-        >
-          <span className="brand-mark">
-            <BookOpen />
-            <Compass />
-          </span>
-          <strong>خريطة المنح</strong>
-        </button>
-        <nav aria-label="التنقل الرئيسي" className="site-nav">
-          {mainTabs.map(({ id, label }) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              aria-current={tab === id ? "page" : undefined}
-            >
-              {id === "live" && <Activity size={16} />}
-              {label}
-            </a>
-          ))}
-        </nav>
-        {isSavedCatalogue ? (
-          <div className="catalogue-actions">
-            <a
-              className="button outline"
-              href="#saved"
-              aria-current={tab === "saved" ? "page" : undefined}
-            >
-              الفهرس المحفوظ
-            </a>
-            <a
-              className="button outline"
-              href="#download"
-              aria-current={tab === "download" ? "page" : undefined}
-            >
-              <Download size={17} />
-              حمّل وشغّل محليًا
-            </a>
-          </div>
-        ) : (
-          <div className="local-header-actions">
-            <button
-              className="button outline profile-button"
-              aria-label={profile ? "تعديل معلوماتي" : "خصص فرصك"}
-              onClick={() => setProfileOpen(true)}
-            >
-              <SlidersHorizontal size={20} />
-              {profile ? "تعديل معلوماتي" : "خصص فرصك"}
-            </button>
-            {canStopLocal && (
-              <LocalStopButton onStopped={(catalogue, device) => setLocalStopped({ catalogue, device })} />
-            )}
-          </div>
-        )}
-      </header>
+      <AppHeader
+        tab={tab}
+        setTab={setTab}
+        profile={profile}
+        setProfileOpen={setProfileOpen}
+        canStopLocal={canStopLocal}
+        onStopped={(catalogue, device) => setLocalStopped({ catalogue, device })}
+      />
       {metadata?.mode === "replay" && (
         <div className="replay-banner" role="status">
           وضع إعادة البث: هذه بيانات لقطة محفوظة، وتوقيت الأحداث تجريبي.
@@ -312,110 +232,18 @@ export default function App() {
       )}
       {browsing ? (
         <main className="explore-page">
-          {isSavedCatalogue && (
-            <section
-              className="saved-catalogue-banner"
-              aria-label="تاريخ الفهرس المحفوظ"
-            >
-              <div>
-                <strong>الفهرس المحفوظ</strong>
-                {data && (
-                  <time dateTime={data.generated_at}>
-                    {formatDate(data.generated_at, true)}
-                  </time>
-                )}
-              </div>
-              <p>
-                يتحدّث الفهرس عند اختيار «حفظ وإيقاف» من جهاز معتمد. تحقّق من الموعد والشروط لدى الجهة المانحة.
-              </p>
-            </section>
-          )}
-          <section className="intro sr-only">
-            <h1>فرصتك القادمة، على الخريطة</h1>
-            <p>
-              استكشف المنح الدراسية حول العالم، وخصص النتائج حسب دراستك وطموحك.
-            </p>
-          </section>
-          <FiltersBar
-            filters={currentFilters}
-            metadata={metadata}
+          <ExploreFilters
             saved={tab === "saved"}
-            onChange={changeFilters}
+            data={data}
+            currentFilters={currentFilters}
+            metadata={metadata}
+            changeFilters={changeFilters}
+            hasFilters={hasFilters}
+            profile={profile}
+            clearProfile={clearProfile}
+            university={university}
+            clearFilters={clearFilters}
           />
-          {data && currentFilters.status === "discover" && (
-            <p className="discovery-notice">
-              <strong>
-                {number(data.status_counts.open || 0)} مفتوحة موثّقة
-              </strong>
-              <span>
-                نعرض أيضًا الفرص المحتملة، مع تمييز ما يحتاج تأكيد الموعد
-                والشروط. المغلقة مستبعدة.
-              </span>
-              <button
-                className="text-button"
-                onClick={() => changeFilters({ status: "open" })}
-              >
-                المفتوحة الموثّقة فقط
-              </button>
-            </p>
-          )}
-          {hasFilters && (
-            <div className="active-filters" aria-label="الفلاتر النشطة">
-              {profile && (
-                <span>
-                  نتائج مخصصة حسب معلوماتك{" "}
-                  <button onClick={clearProfile} aria-label="إلغاء التخصيص">
-                    <X size={15} />
-                  </button>
-                </span>
-              )}
-              {currentFilters.country && (
-                <span>
-                  {countryName(currentFilters.country)}
-                  <button
-                    onClick={() =>
-                      changeFilters({ country: "", placement: "", bbox: "" })
-                    }
-                    aria-label="إزالة فلتر الدولة"
-                  >
-                    <X size={15} />
-                  </button>
-                </span>
-              )}
-              {currentFilters.placement && (
-                <span>
-                  <span dir="auto">
-                    {university?.name || "الجامعة المحددة"}
-                  </span>
-                  <button
-                    onClick={() => changeFilters({ placement: "" })}
-                    aria-label="إزالة فلتر الجامعة"
-                  >
-                    <X size={15} />
-                  </button>
-                </span>
-              )}
-              {currentFilters.bbox && (
-                <span>
-                  نطاق الخريطة المحدد
-                  <button
-                    onClick={() => changeFilters({ bbox: "" })}
-                    aria-label="إلغاء نطاق الخريطة"
-                  >
-                    <X size={15} />
-                  </button>
-                </span>
-              )}
-              <button
-                className="clear-all-filters"
-                onClick={clearFilters}
-                aria-label="مسح جميع الفلاتر"
-              >
-                <FilterX size={15} />
-                مسح الفلاتر
-              </button>
-            </div>
-          )}
           <div className="mobile-view-switch" aria-label="طريقة عرض النتائج">
             <button
               aria-pressed={mobileView === "map"}

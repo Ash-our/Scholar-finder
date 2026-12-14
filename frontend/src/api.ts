@@ -116,20 +116,6 @@ export function useCatalogue(
   return { data, error, loading };
 }
 
-export function readProfile(): Profile | null {
-  try {
-    const saved = JSON.parse(
-      sessionStorage.getItem("scholarship-map-profile") || "null",
-    );
-    return saved?.version === 1 &&
-      typeof saved.profile?.nationality === "string"
-      ? saved.profile
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 export function useCountryOverview(
   filters: Filters,
   profile: Profile | null,
@@ -175,15 +161,5 @@ export function useCountryOverview(
   }, [key, refresh, enabled]);
   return data;
 }
-export function storeProfile(profile: Profile | null) {
-  try {
-    if (profile)
-      sessionStorage.setItem(
-        "scholarship-map-profile",
-        JSON.stringify({ version: 1, profile }),
-      );
-    else sessionStorage.removeItem("scholarship-map-profile");
-  } catch {
-    /* Session personalization still works if browser storage is disabled. */
-  }
-}
+
+export { readProfile, storeProfile } from "./student-profile";
