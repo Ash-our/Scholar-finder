@@ -48,6 +48,12 @@ export function countryOptions(metadata: Metadata | null) {
 }
 export const number = (value: number) =>
   new Intl.NumberFormat("ar-u-nu-latn").format(value);
+const calendar = new Intl.DateTimeFormat("en-GB");
+const clock = (timeStyle: "short" | "medium") =>
+  new Intl.DateTimeFormat("ar-PS-u-nu-latn", { timeStyle });
+const minutes = clock("short");
+const seconds = clock("medium");
+
 export function formatDate(
   value: string | null | undefined,
   withTime = false,
@@ -56,12 +62,9 @@ export function formatDate(
   if (!value) return "غير متوفر";
   const date = new Date(value.length === 10 ? value + "T12:00:00Z" : value);
   if (Number.isNaN(date.valueOf())) return "غير متوفر";
-  return new Intl.DateTimeFormat("ar-PS-u-nu-latn", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    ...(withTime ? ({ hour: "2-digit", minute: "2-digit" } as const) : {}),
-    ...(withTime && withSeconds ? ({ second: "2-digit" } as const) : {}),
-  }).format(date);
+  const day = value.length === 10 ? value.split("-").reverse().join("/") : calendar.format(date);
+  if (!withTime) return day;
+  const time = (withSeconds ? seconds : minutes).format(date).replace(/\s/g, "\u00a0");
+  return `${day} في\u00a0${time}`;
 }
 export const titleOf = (record: Scholarship) => record.title_ar || record.title;
