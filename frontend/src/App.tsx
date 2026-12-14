@@ -163,7 +163,7 @@ export default function App() {
     const target = event.target as HTMLElement;
     if (
       target.closest(
-        "button,a,input,select,textarea,label,summary,dialog,[role='search'],.leaflet-container,.results-pane,.active-filters,.discovery-notice,.mobile-view-switch,.saved-catalogue-banner",
+        "button,a,input,textarea,label,summary,dialog,[role='search'],[role='listbox'],.leaflet-container,.results-pane,.active-filters,.discovery-notice,.mobile-view-switch,.saved-catalogue-banner",
       )
     )
       return;
@@ -300,6 +300,7 @@ export default function App() {
           <FiltersBar
             filters={currentFilters}
             metadata={metadata}
+            saved={tab === "saved"}
             onChange={changeFilters}
           />
           {data && currentFilters.status === "discover" && (
@@ -410,7 +411,11 @@ export default function App() {
                 onPage={setPage}
                 onOpen={setSelectedId}
                 onHover={setHoveredId}
-                onUnverified={() => changeFilters({ status: "unverified" })}
+                onUnverified={
+                  tab === "saved"
+                    ? () => changeFilters({ status: "unverified" })
+                    : undefined
+                }
                 onReset={clearFilters}
                 onRetry={() => setRefresh((value) => value + 1)}
               />

@@ -5,6 +5,7 @@ import {
   Tooltip, Legend, ReferenceLine
 } from "recharts";
 import benchmark from "../data/minhash-benchmark.json";
+import { Dropdown } from "./Dropdown";
 
 type Result = {
   records: number;
@@ -349,30 +350,23 @@ export function MinHashBenchmark() {
       </p>
 
       <div className="mh-filter-panel" dir="ltr">
-        <label>
-          Dataset size
-          <select
-            value={selectedSize}
-            onChange={e => setSelectedSize(Number(e.target.value))}
-          >
-            {sizes.map(size => (
-              <option key={size} value={size}>
-                {size} records ({size === 50 ? "Real" : "Generated"})
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Hash tables
-          <select
-            value={selectedTables}
-            onChange={e => setSelectedTables(Number(e.target.value))}
-          >
-            {tables.map(n => (
-              <option key={n} value={n}>{n} tables</option>
-            ))}
-          </select>
-        </label>
+        <Dropdown
+          label="Dataset size"
+          dir="ltr"
+          value={selectedSize}
+          onChange={setSelectedSize}
+          options={sizes.map(size => ({
+            value: size,
+            label: `${size} records (${size === 50 ? "Real" : "Generated"})`,
+          }))}
+        />
+        <Dropdown
+          label="Hash tables"
+          dir="ltr"
+          value={selectedTables}
+          onChange={setSelectedTables}
+          options={tables.map(value => ({ value, label: `${value} tables` }))}
+        />
         <small>Filters apply to percentage charts.</small>
       </div>
 

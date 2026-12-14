@@ -54,25 +54,18 @@
   background: white;
 }
 .is-exploring .search-field,
-.is-exploring .filter-field {
+.filter-options .dropdown-trigger {
   min-height: 51px;
   padding: 5px 10px;
   gap: 8px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .is-exploring .search-field input {
   font-size: 14px;
 }
-.is-exploring .filter-field > span {
-  font-size: 11px;
-  font-weight: 500;
-}
-.is-exploring .filter-field select {
-  font-size: 13px;
-}
-.is-exploring .filter-field > svg {
-  width: 19px;
-  height: 19px;
+.filter-options .dropdown-value {
+  font-size: 14px;
+  font-weight: 700;
 }
 .is-exploring .discovery-notice {
   flex: none;
@@ -152,9 +145,8 @@
 .is-exploring .results-heading p {
   font-size: 11px;
 }
-.is-exploring .sort-select select {
-  font-size: 12px;
-  max-width: 116px;
+.is-exploring .sort-select {
+  max-width: 48%;
 }
 .is-exploring .scholarship-row {
   padding: 17px 16px;
@@ -296,8 +288,15 @@
     padding: 8px 10px;
     gap: 6px;
   }
-  .is-exploring .filter-field > svg {
+  .filter-options .dropdown-icon {
     display: none;
+  }
+  .filter-options .dropdown-trigger {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .filter-options .dropdown-value {
+    font-size: 13px;
   }
   .is-exploring .discovery-notice span {
     display: none;
@@ -377,8 +376,13 @@
     grid-template-columns: 1fr 1fr;
     gap: 7px;
   }
-  .is-exploring .filter-field {
-    min-height: 48px;
+  .filter-options .dropdown-trigger {
+    min-height: 50px;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .filter-options .dropdown-value {
+    font-size: 13px;
   }
   .is-exploring .discovery-notice {
     padding: 4px 11px;
@@ -489,5 +493,10 @@
   }
   .is-exploring .results-pane {
     border: 0;
+  }
+}
+@media (max-width: 370px) {
+  .filter-options .dropdown-icon {
+    display: none;
   }
 }

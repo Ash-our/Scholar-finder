@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Search,
   MapPin,
@@ -9,22 +9,41 @@ import {
 } from "lucide-react";
 import type { Filters, Metadata } from "../types";
 import {
-  countryName,
+  countryOptions,
   degreeLabels,
   fundingLabels,
   statusLabels,
 } from "../labels";
+import { Dropdown } from "./Dropdown";
+
+const savedStatuses: Filters["status"][] = [
+  "discover",
+  "open",
+  "upcoming",
+  "closed",
+  "unverified",
+  "all",
+];
+const homeStatuses = savedStatuses.filter(
+  (status) => status !== "closed" && status !== "unverified",
+);
 
 export function FiltersBar({
   filters,
   metadata,
+  saved,
   onChange,
 }: {
   filters: Filters;
   metadata: Metadata | null;
+  saved: boolean;
   onChange: (value: Partial<Filters>) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const countries = useMemo(
+    () => [{ value: "", label: "كل الدول" }, ...countryOptions(metadata)],
+    [metadata],
+  );
   return (
     <div
       className={`filters-bar ${expanded ? "filters-expanded" : ""}`}
@@ -52,86 +71,49 @@ export function FiltersBar({
         الفلاتر
       </button>
       <div className="filter-options" id="scholarship-filter-options">
-        <label className="filter-field">
-          <MapPin />
-          <span>
-            الدولة
-            <select
-              aria-label="الدولة"
-              value={filters.country}
-              onChange={(e) =>
-                onChange({ country: e.target.value, placement: "" })
-              }
-            >
-              <option value="">كل الدول</option>
-              {(metadata?.countries || [])
-                .slice()
-                .sort((a, b) =>
-                  countryName(a.code).localeCompare(countryName(b.code), "ar"),
-                )
-                .map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {countryName(c.code)}
-                  </option>
-                ))}
-            </select>
-          </span>
-        </label>
-        <label className="filter-field">
-          <GraduationCap />
-          <span>
-            الدرجة الدراسية
-            <select
-              aria-label="الدرجة الدراسية"
-              value={filters.degree}
-              onChange={(e) => onChange({ degree: e.target.value })}
-            >
-              <option value="">كل الدرجات</option>
-              {Object.entries(degreeLabels).map(([key, label]) => (
-                <option value={key} key={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </span>
-        </label>
-        <label className="filter-field">
-          <Coins />
-          <span>
-            نوع التمويل
-            <select
-              aria-label="نوع التمويل"
-              value={filters.funding}
-              onChange={(e) => onChange({ funding: e.target.value })}
-            >
-              <option value="">كل أنواع التمويل</option>
-              {Object.entries(fundingLabels).map(([key, label]) => (
-                <option value={key} key={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </span>
-        </label>
-        <label className="filter-field">
-          <CalendarDays />
-          <span>
-            حالة التقديم
-            <select
-              aria-label="حالة التقديم"
-              value={filters.status}
-              onChange={(e) =>
-                onChange({ status: e.target.value as Filters["status"] })
-              }
-            >
-              {Object.entries(statusLabels).map(([key, label]) => (
-                <option value={key} key={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </span>
-        </label>
+        <Dropdown
+          label="الدولة"
+          icon={MapPin}
+          value={filters.country}
+          onChange={(country) => onChange({ country, placement: "" })}
+          options={countries}
+        />
+        <Dropdown
+          label="الدرجة الدراسية"
+          icon={GraduationCap}
+          value={filters.degree}
+          onChange={(degree) => onChange({ degree })}
+          options={[
+            { value: "", label: "كل الدرجات" },
+            ...Object.entries(degreeLabels).map(([value, label]) => ({
+              value,
+              label,
+            })),
+          ]}
+        />
+        <Dropdown
+          label="نوع التمويل"
+          icon={Coins}
+          value={filters.funding}
+          onChange={(funding) => onChange({ funding })}
+          options={[
+            { value: "", label: "كل أنواع التمويل" },
+            ...Object.entries(fundingLabels).map(([value, label]) => ({
+              value,
+              label,
+            })),
+          ]}
+        />
+        <Dropdown
+          label="حالة التقديم"
+          icon={CalendarDays}
+          value={filters.status}
+          onChange={(status) => onChange({ status })}
+          options={(saved ? savedStatuses : homeStatuses).map((value) => ({
+            value,
+            label: statusLabels[value],
+          }))}
+        />
       </div>
     </div>
   );

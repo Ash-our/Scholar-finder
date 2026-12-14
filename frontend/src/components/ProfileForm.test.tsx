@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { countryName } from "../labels";
 import { ProfileForm } from "./ProfileForm";
 
 HTMLDialogElement.prototype.showModal = function () {
@@ -7,8 +8,16 @@ HTMLDialogElement.prototype.showModal = function () {
 };
 afterEach(cleanup);
 
+async function choose(label: string, option: string) {
+  const trigger = screen.getByRole("combobox", { name: label });
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  const item = await screen.findByRole("option", { name: option });
+  fireEvent.pointerDown(item, { pointerType: "mouse" });
+  fireEvent.click(item);
+}
+
 describe("optional student profile", () => {
-  it("submits nationality, GPA basis and intended degree through named controls", () => {
+  it("submits nationality, GPA basis and intended degree through named controls", async () => {
     const submit = vi.fn();
     render(
       <ProfileForm
@@ -22,19 +31,10 @@ describe("optional student profile", () => {
         onClose={() => {}}
       />,
     );
-    fireEvent.change(screen.getByLabelText("الجنسية", { exact: true }), {
-      target: { value: "PS" },
-    });
-    fireEvent.change(
-      screen.getByLabelText("المرحلة التي تريد دراستها", { exact: true }),
-      { target: { value: "master" } },
-    );
-    fireEvent.change(screen.getByLabelText("التخصص المطلوب", { exact: true }), {
-      target: { value: "engineering" },
-    });
-    fireEvent.change(screen.getByLabelText("مقياس المعدل", { exact: true }), {
-      target: { value: "4" },
-    });
+    await choose("الجنسية", countryName("PS"));
+    await choose("المرحلة التي تريد دراستها", "ماجستير");
+    await choose("التخصص المطلوب", "الهندسة");
+    await choose("مقياس المعدل", "من 4");
     fireEvent.change(
       screen.getByLabelText("المعدل الأكاديمي", { exact: true }),
       { target: { value: "3.7" } },
@@ -50,7 +50,7 @@ describe("optional student profile", () => {
     });
   });
 
-  it("accepts a global destination and a custom GPA basis", () => {
+  it("accepts a global destination and a custom GPA basis", async () => {
     const submit = vi.fn();
     render(
       <ProfileForm
@@ -75,9 +75,7 @@ describe("optional student profile", () => {
       />,
     );
     expect(screen.getByLabelText("مقياس معدل آخر")).toHaveValue(20);
-    fireEvent.change(screen.getByLabelText("إضافة دولة مفضلة"), {
-      target: { value: "JP" },
-    });
+    await choose("إضافة دولة مفضلة", "اليابان");
     fireEvent.submit(screen.getByRole("form", { name: "معلومات الطالب" }));
     expect(submit).toHaveBeenCalledWith(
       expect.objectContaining({

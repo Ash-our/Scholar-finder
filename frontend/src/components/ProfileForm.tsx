@@ -2,8 +2,14 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import type { Degree, Metadata, Profile } from "../types";
-import { countryName, degreeLabels, fieldLabels } from "../labels";
+import {
+  countryName,
+  countryOptions,
+  degreeLabels,
+  fieldLabels,
+} from "../labels";
 import { Dialog } from "./Dialog";
+import { Dropdown } from "./Dropdown";
 
 export function ProfileForm({
   profile,
@@ -28,11 +34,7 @@ export function ProfileForm({
     profile?.preferred_countries || [],
   );
   const [error, setError] = useState("");
-  const countries = (metadata?.countries || [])
-    .slice()
-    .sort((a, b) =>
-      countryName(a.code).localeCompare(countryName(b.code), "ar"),
-    );
+  const countries = countryOptions(metadata);
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!nationality || !field || !degree) {
@@ -76,58 +78,38 @@ export function ProfileForm({
         aria-label="معلومات الطالب"
       >
         <div className="form-grid">
-          <label>
-            الجنسية
-            <select
-              aria-label="الجنسية"
-              value={nationality}
-              onChange={(e) => setNationality(e.target.value)}
-              required
-            >
-              <option value="">اختر الجنسية</option>
-              {countries.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {countryName(c.code)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            المرحلة التي تريد دراستها
-            <select
-              aria-label="المرحلة التي تريد دراستها"
-              value={degree}
-              onChange={(e) => setDegree(e.target.value)}
-              required
-            >
-              <option value="">اختر المرحلة</option>
-              {(metadata?.degrees || ["bachelor", "master", "phd"]).map(
-                (key) => (
-                  <option key={key} value={key}>
-                    {degreeLabels[key]}
-                  </option>
-                ),
-              )}
-            </select>
-          </label>
-          <label className="full-width">
-            التخصص المطلوب
-            <select
-              aria-label="التخصص المطلوب"
-              value={field}
-              onChange={(e) => setField(e.target.value)}
-              required
-            >
-              <option value="">اختر التخصص</option>
-              {Object.entries(fieldLabels)
+          <Dropdown
+            label="الجنسية"
+            value={nationality}
+            onChange={setNationality}
+            required
+            options={[{ value: "", label: "اختر الجنسية" }, ...countries]}
+          />
+          <Dropdown
+            label="المرحلة التي تريد دراستها"
+            value={degree}
+            onChange={setDegree}
+            required
+            options={[
+              { value: "", label: "اختر المرحلة" },
+              ...(metadata?.degrees ?? ["bachelor", "master", "phd"]).map(
+                (value) => ({ value, label: degreeLabels[value] }),
+              ),
+            ]}
+          />
+          <Dropdown
+            label="التخصص المطلوب"
+            className="full-width"
+            value={field}
+            onChange={setField}
+            required
+            options={[
+              { value: "", label: "اختر التخصص" },
+              ...Object.entries(fieldLabels)
                 .filter(([key]) => key !== "all")
-                .map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-            </select>
-          </label>
+                .map(([value, label]) => ({ value, label })),
+            ]}
+          />
           <label>
             المعدل الأكاديمي
             <input
@@ -142,23 +124,20 @@ export function ProfileForm({
               inputMode="decimal"
             />
           </label>
-          <label>
-            مقياس المعدل
-            <select
-              aria-label="مقياس المعدل"
-              value={customScale ? "custom" : scale}
-              onChange={(e) => {
-                setCustomScale(e.target.value === "custom");
-                if (e.target.value !== "custom")
-                  setScale(Number(e.target.value));
-              }}
-            >
-              <option value={100}>من 100</option>
-              <option value={4}>من 4</option>
-              <option value={5}>من 5</option>
-              <option value="custom">مقياس آخر</option>
-            </select>
-          </label>
+          <Dropdown<number | "custom">
+            label="مقياس المعدل"
+            value={customScale ? "custom" : scale}
+            onChange={(value) => {
+              setCustomScale(value === "custom");
+              if (value !== "custom") setScale(value);
+            }}
+            options={[
+              { value: 100, label: "من 100" },
+              { value: 4, label: "من 4" },
+              { value: 5, label: "من 5" },
+              { value: "custom", label: "مقياس آخر" },
+            ]}
+          />
           {customScale && (
             <label className="full-width">
               مقياس معدل آخر
@@ -182,29 +161,21 @@ export function ProfileForm({
           <p className="form-hint">
             الدول المختارة ترفع ترتيب الفرص، ولا تستبعد الدول الأخرى.
           </p>
-          <label>
-            إضافة دولة مفضلة
-            <select
-              aria-label="إضافة دولة مفضلة"
-              value=""
-              disabled={preferred.length >= 30}
-              onChange={(e) => {
-                if (e.target.value)
-                  setPreferred((previous) => [
-                    ...new Set([...previous, e.target.value]),
-                  ]);
-              }}
-            >
-              <option value="">اختر من جميع الدول</option>
-              {countries
-                .filter((c) => !preferred.includes(c.code))
-                .map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {countryName(c.code)}
-                  </option>
-                ))}
-            </select>
-          </label>
+          <Dropdown
+            label="إضافة دولة مفضلة"
+            value=""
+            disabled={preferred.length >= 30}
+            onChange={(country) => {
+              if (country)
+                setPreferred((previous) => [
+                  ...new Set([...previous, country]),
+                ]);
+            }}
+            options={[
+              { value: "", label: "اختر من جميع الدول" },
+              ...countries.filter(({ value }) => !preferred.includes(value)),
+            ]}
+          />
           <div className="country-choices">
             {[
               ...new Set([

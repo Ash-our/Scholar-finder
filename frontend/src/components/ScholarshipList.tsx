@@ -17,6 +17,7 @@ import {
   statusLabels,
   titleOf,
 } from "../labels";
+import { Dropdown } from "./Dropdown";
 
 export function ScholarshipList({
   data,
@@ -41,7 +42,7 @@ export function ScholarshipList({
   onPage: (page: number) => void;
   onOpen: (id: string) => void;
   onHover: (id: string | null) => void;
-  onUnverified: () => void;
+  onUnverified?: () => void;
   onReset: () => void;
   onRetry: () => void;
 }) {
@@ -63,19 +64,19 @@ export function ScholarshipList({
             </p>
           )}
         </div>
-        <label className="sort-select">
-          <span className="sr-only">ترتيب النتائج</span>
-          <select
-            aria-label="ترتيب النتائج"
-            value={sort}
-            onChange={(e) => onSort(e.target.value as Filters["sort"])}
-          >
-            <option value="deadline">الأقرب موعدًا</option>
-            <option value="newest">الأحدث جمعًا</option>
-            <option value="added">الأحدث إضافة للنظام</option>
-            <option value="title">الاسم</option>
-          </select>
-        </label>
+        <Dropdown<Filters["sort"]>
+          label="ترتيب النتائج"
+          className="sort-select"
+          hideLabel
+          value={sort}
+          onChange={onSort}
+          options={[
+            { value: "deadline", label: "الأقرب موعدًا" },
+            { value: "newest", label: "الأحدث جمعًا" },
+            { value: "added", label: "الأحدث إضافة للنظام" },
+            { value: "title", label: "الاسم" },
+          ]}
+        />
       </div>
       {loading && <div className="loading-line" />}
       {error ? (
@@ -104,14 +105,21 @@ export function ScholarshipList({
         <div className="empty-state">
           <SearchX size={42} />
           <h3>ما في فرص ضمن هالاختيارات</h3>
-          <p>
-            جرّب تغيير الفلاتر، أو استكشف الإعلانات التي ما زالت تفاصيلها بحاجة
-            تحقق.
-          </p>
-          <button className="button primary" onClick={onUnverified}>
-            استكشف فرصًا بحاجة تحقق
-          </button>
-          <button className="text-button" onClick={onReset}>
+          {onUnverified && (
+            <>
+              <p>
+                جرّب تغيير الفلاتر، أو استكشف الإعلانات التي ما زالت تفاصيلها بحاجة
+                تحقق.
+              </p>
+              <button className="button primary" onClick={onUnverified}>
+                استكشف فرصًا بحاجة تحقق
+              </button>
+            </>
+          )}
+          <button
+            className={onUnverified ? "text-button" : "button primary"}
+            onClick={onReset}
+          >
             إعادة ضبط الفلاتر
           </button>
         </div>

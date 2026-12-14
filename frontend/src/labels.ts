@@ -1,4 +1,4 @@
-import type { Scholarship } from "./types";
+import type { Metadata, Scholarship } from "./types";
 
 export const degreeLabels: Record<string, string> = {
   bachelor: "بكالوريوس",
@@ -40,6 +40,11 @@ export const statusLabels: Record<string, string> = {
 const regions = new Intl.DisplayNames(["ar"], { type: "region" });
 export function countryName(code: string) {
   return regions.of(code) || code;
+}
+export function countryOptions(metadata: Metadata | null) {
+  return (metadata?.countries ?? [])
+    .map(({ code }) => ({ value: code, label: countryName(code) }))
+    .sort((a, b) => a.label.localeCompare(b.label, "ar"));
 }
 export const number = (value: number) =>
   new Intl.NumberFormat("ar-u-nu-latn").format(value);
