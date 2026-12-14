@@ -2,6 +2,7 @@ package scholarshipmap
 
 import java.nio.file.{Files, Path, Paths}
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import scala.util.control.NonFatal
 
@@ -9,13 +10,42 @@ import scala.util.control.NonFatal
 final class LocalShutdown private (root: Path, powerShell: Path, script: Path) {
   private val stopping = new AtomicBoolean(false)
 
-  def requestStop(acceptedResponse: => Unit): Unit = {
-    acceptedResponse
-    if (stopping.compareAndSet(false, true)) {
+  def requestStop(port: Int)(acceptedResponse: ujson.Obj => Unit): Unit = {
+    if (!stopping.compareAndSet(false, true)) {
+      acceptedResponse(ujson.Obj("catalogue" -> "pending"))
+      return
+    }
+    try acceptedResponse(save(port))
+    finally {
       val worker = new Thread(() => run(), "scholar-finder-stop")
       worker.setDaemon(true)
       worker.start()
     }
+  }
+
+  private def save(port: Int): ujson.Obj = {
+    val failed = ujson.Obj("catalogue" -> "failed")
+    try {
+      val saver = script.resolveSibling("Save-Catalogue.ps1")
+      val process = new ProcessBuilder(powerShell.toString, "-NoProfile", "-NonInteractive",
+        "-File", saver.toString, "-Port", port.toString)
+        .directory(root.toFile)
+        .redirectError(ProcessBuilder.Redirect.DISCARD)
+        .start()
+      process.getOutputStream.close()
+      if (!process.waitFor(16, TimeUnit.SECONDS)) {
+        process.descendants().forEach(child => { child.destroyForcibly(); () })
+        process.destroyForcibly()
+        return failed
+      }
+      if (process.exitValue() != 0) return failed
+      val result = ujson.read(process.getInputStream.readNBytes(256)).obj
+      val status = result("catalogue").str
+      if (!Set("published", "saved", "pending")(status)) return failed
+      val response = ujson.Obj("catalogue" -> status)
+      result.get("device").map(_.str).filter(_.matches("[0-9a-f]{64}")).foreach(id => response("device") = id)
+      response
+    } catch { case NonFatal(_) => failed }
   }
 
   private def run(): Unit = {

@@ -366,8 +366,9 @@ object Api {
         throw Failure(403, "يمكن إيقاف التطبيق من صفحته المحلية فقط")
       }
       val shutdown = localShutdown.getOrElse(throw Failure(404, "الإيقاف غير متاح من هذه النسخة"))
-      shutdown.requestStop {
-        json(exchange, 202, Obj("status" -> "stopping"))
+      shutdown.requestStop(local.getPort) { result =>
+        result("status") = "stopping"
+        json(exchange, 202, result)
         exchange.close()
       }
     }

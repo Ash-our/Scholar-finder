@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { createHash, randomBytes } from "node:crypto";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { onRequest } from "../../../functions/api/catalogue.js";
+import { saveCatalogue } from "../save-catalogue.mjs";
 import { exportCatalogue } from "../export-pages-catalogue.mjs";
 import { includeSourcePath } from "../pages-source-archive.mjs";
 import {
@@ -219,6 +225,8 @@ test("source ZIP excludes nested runtime and credential files", () => {
     "docs/.env.example",
     "scripts/.envrc",
     "data/.runtime/file",
+    "data/catalogue.device",
+    "data/saved-catalogue.json",
     "docs/.git/config",
     "scripts/Cloudflare_API_TOKEN.txt",
     "infra/my-private-key.json",
@@ -236,4 +244,78 @@ test("source ZIP excludes nested runtime and credential files", () => {
   ]) {
     assert.equal(includeSourcePath(path), true, path);
   }
+});
+
+test("closing saves locally and only approved devices can merge public data", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "catalogue-test-"));
+  const db = new DatabaseSync(":memory:");
+  t.after(async () => {
+    db.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+  db.exec(await readFile(new URL("scripts/catalogue.sql", repository), "utf8"));
+  const CATALOGUE = {
+    prepare(sql) {
+      const statement = db.prepare(sql);
+      const query = (...values) => ({
+        first: () => statement.get(...values),
+        run: () => ({ meta: statement.run(...values) }),
+      });
+      return { ...query(), bind: query };
+    },
+  };
+  const token = randomBytes(32).toString("hex");
+  const id = createHash("sha256").update(token).digest("hex");
+  const activity = {
+    sources: [{
+      id: "finder", name: "Finder", url: "https://example.org", adapter: true,
+      last_run: { status: "ok", records: 10, error: "private", sink: "private" },
+    }],
+    streaming: { windows: [], processed_events: 26, invalid_events: 0, runtime: "private" },
+  };
+  const pages = (method, body) => onRequest({
+    request: new Request("https://example.org/api/catalogue", {
+      method, body,
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json",
+        "Content-Length": String(Buffer.byteLength(body || "")) },
+    }),
+    env: { CATALOGUE },
+  });
+  let rows = data;
+  const send = async (url, options) => {
+    if (typeof url !== "string") {
+      assert.equal(url.origin, origin);
+      assert.equal(options.headers, undefined);
+      return Response.json(url.pathname === "/api/sources" ? activity : await api(rows)(url));
+    }
+    assert.equal(url, "https://scholar-finder.pages.dev/api/catalogue");
+    assert.equal(options.redirect, "error");
+    assert.equal(options.headers.Authorization, "Bearer " + token);
+    return pages(options.method, options.body);
+  };
+  const save = () => saveCatalogue(8000, dir, token, send);
+  assert.deepEqual(await save(), { catalogue: "saved", device: id });
+  const local = await readFile(join(dir, "saved-catalogue.json"), "utf8");
+  assert.equal(JSON.parse(local).items.length, 101);
+  assert.ok(!local.includes("private") && !local.includes(token));
+  assert.equal((await pages("PUT", local)).status, 403);
+  assert.equal((await pages("GET")).status, 204);
+  db.prepare("INSERT INTO publishers VALUES (?)").run(id);
+  assert.deepEqual(await save(), { catalogue: "published" });
+  assert.equal((await pages("PUT", "{}")).status, 400);
+  const bad = JSON.parse(local);
+  bad.activity.sources[0].url = "javascript:alert(1)";
+  assert.equal((await pages("PUT", JSON.stringify(bad))).status, 400);
+  rows = [{ ...data[0], title: "obsolete", fetched_at: "2000-01-01", updated_at: null }];
+  assert.deepEqual(await save(), { catalogue: "published" });
+  const latest = await (await pages("GET")).json();
+  assert.equal(latest.items.length, 101);
+  assert.equal(latest.items.find(row => row.id === data[0].id).title, data[0].title);
+  assert.equal(latest.activity.streaming.processed_events, 26);
+  db.exec("DELETE FROM publishers");
+  assert.equal((await pages("PUT", local)).status, 403);
+  assert.deepEqual(await saveCatalogue(8000, dir, token, (url, options) => {
+    if (typeof url === "string") throw new Error("offline");
+    return send(url, options);
+  }), { catalogue: "pending" });
 });

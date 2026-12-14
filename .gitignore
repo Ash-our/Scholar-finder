@@ -1,6 +1,10 @@
 .venv/
 .venv-spark/
 .runtime/
+catalogue.device
+saved-catalogue.json
+.wrangler/
+wrangler.toml
 .env
 __pycache__/
 *.py[cod]

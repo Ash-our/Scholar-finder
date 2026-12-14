@@ -15,6 +15,7 @@ const sourcePaths = [
   "data",
   "docs",
   "frontend",
+  "functions",
   "infra",
   "project",
   "scala",
@@ -41,6 +42,8 @@ export function includeSourcePath(path) {
   return !parts.some(
     (part) =>
       privateFolders.has(part) ||
+      part === "catalogue.device" ||
+      part === "saved-catalogue.json" ||
       part === ".envrc" ||
       /^\.env(?:[._-]|$)/.test(part) ||
       credentialName.test(part) ||

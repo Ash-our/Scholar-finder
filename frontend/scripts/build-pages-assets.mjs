@@ -23,6 +23,9 @@ if ((await stat(archive)).size > maxAssetBytes)
 await buildWindowsLauncher(archive, downloads, commit);
 
 await Promise.all([
+  writeFile(new URL("_routes.json", output), JSON.stringify({
+    version: 1, include: ["/api/catalogue"], exclude: [],
+  })),
   writeFile(new URL("data/catalogue.json", output), catalogue, "utf8"),
   writeFile(
     new URL("_headers", output),
