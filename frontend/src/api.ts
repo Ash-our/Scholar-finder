@@ -50,6 +50,24 @@ export function request<T>(path: string, init?: RequestInit): Promise<T> {
   return fetchJson<T>("/api" + path, init);
 }
 
+export function requestFiltered<T>(
+  path: "/scholarships" | "/map" | "/insights",
+  query: URLSearchParams,
+  profile: Profile | null,
+  signal: AbortSignal,
+) {
+  const url = path + "?" + query;
+  if (!profile) return request<T>(url, { signal });
+  return request<T>(url, {
+    signal,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(profile),
+  });
+}
+
+type Selection = { filters: Filters; profile: Profile | null };
+
 export function useCatalogue(
   filters: Filters,
   profile: Profile | null,
@@ -57,41 +75,37 @@ export function useCatalogue(
   refresh: number,
   enabled = true,
 ) {
-  const [data, setData] = useState<CatalogueResponse | null>(null);
+  const [result, setResult] = useState<{ key: string; data: CatalogueResponse }>();
+  const [overview, setOverview] = useState<{ key: string; map: MapData }>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const key = JSON.stringify({ filters, profile, page });
+  const key = JSON.stringify({ filters, profile });
+  const hasGeography = Boolean(filters.country || filters.placement || filters.bbox);
+  const worldKey = JSON.stringify({
+    filters: { ...filters, country: "", placement: "", bbox: "" },
+    profile,
+  });
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    const snapshot = JSON.parse(key) as {
-      filters: Filters;
-      profile: Profile | null;
-      page: number;
-    };
+    const snapshot = JSON.parse(key) as Selection;
     const query = new URLSearchParams({
       ...snapshot.filters,
-      offset: String(snapshot.page * 30),
+      offset: String(page * 30),
       limit: "30",
     });
     async function load() {
       setLoading(true);
       try {
-        const next = await request<CatalogueResponse>(
-          (snapshot.profile ? "/recommendations?" : "/scholarships?") + query,
-          {
-            signal: controller.signal,
-            ...(snapshot.profile
-              ? {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify(snapshot.profile),
-                }
-              : {}),
-          },
+        const next = await requestFiltered<CatalogueResponse>(
+          "/scholarships",
+          query,
+          snapshot.profile,
+          controller.signal,
         );
         if (!controller.signal.aborted) {
-          setData(next);
+          setResult({ key, data: next });
+          if (!hasGeography) setOverview({ key: worldKey, map: next.map });
           setError("");
         }
       } catch (reason) {
@@ -112,42 +126,17 @@ export function useCatalogue(
       clearTimeout(timer);
       clearInterval(interval);
     };
-  }, [key, refresh, enabled]);
-  return { data, error, loading };
-}
+  }, [key, worldKey, hasGeography, page, refresh, enabled]);
 
-export function useCountryOverview(
-  filters: Filters,
-  profile: Profile | null,
-  refresh = 0,
-  enabled = true,
-) {
-  const [data, setData] = useState<MapData>();
-  const key = JSON.stringify({
-    filters: { ...filters, country: "", placement: "", bbox: "" },
-    profile,
-  });
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !hasGeography) return;
     const controller = new AbortController();
-    const snapshot = JSON.parse(key) as {
-      filters: Filters;
-      profile: Profile | null;
-    };
+    const snapshot = JSON.parse(worldKey) as Selection;
     const query = new URLSearchParams({ ...snapshot.filters });
     const load = () =>
-      request<MapData>("/map?" + query, {
-        signal: controller.signal,
-        ...(snapshot.profile
-          ? {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(snapshot.profile),
-            }
-          : {}),
-      })
-        .then((value) => {
-          if (!controller.signal.aborted) setData(value);
+      requestFiltered<MapData>("/map", query, snapshot.profile, controller.signal)
+        .then((map) => {
+          if (!controller.signal.aborted) setOverview({ key: worldKey, map });
         })
         .catch(() => {});
     void load();
@@ -158,8 +147,15 @@ export function useCountryOverview(
       controller.abort();
       clearInterval(timer);
     };
-  }, [key, refresh, enabled]);
-  return data;
+  }, [worldKey, hasGeography, refresh, enabled]);
+
+  return {
+    data: result?.data ?? null,
+    map: result?.key === key ? result.data.map : undefined,
+    countryOverview: overview?.key === worldKey ? overview.map : undefined,
+    error,
+    loading,
+  };
 }
 
 export { readProfile, storeProfile } from "./student-profile";

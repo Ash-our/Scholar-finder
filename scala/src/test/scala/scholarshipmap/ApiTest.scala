@@ -116,17 +116,37 @@ class ApiTest extends FunSuite {
       }
     }
   }
-  test("recommendations validate and explain profiles and personalized map shares filtering") {
+  test("POST scholarships explains matches and shares profile filtering with the map") {
     withServer(new ReadRepository(Seq(award(Obj("placements" -> Arr(placement("berlin"))))))) { (server, _) =>
       val body = ujson.write(profile())
-      val result = call(server, "/api/recommendations", Some(body))
+      val result = call(server, "/api/scholarships", Some(body))
       assertEquals(result.status, 200)
       assert(result.value("items")(0)("match")("reasons").arr.nonEmpty)
       assertEquals(result.value("items")(0)("match")("score").num, 100.0)
       assertEquals(call(server, "/api/map", Some(body)).value, result.value("map"))
-      assertEquals(call(server, "/api/recommendations", Some(ujson.write(profile(Obj("nationality" -> "CA"))))).value("total").num.toInt, 0)
+      val incompatible = Some(ujson.write(profile(Obj("nationality" -> "CA"))))
+      assertEquals(call(server, "/api/scholarships", incompatible).value("total").num.toInt, 0)
+      assertEquals(call(server, "/api/map", incompatible).value("groups"), Arr())
+      assertEquals(call(server, "/api/scholarships?country=GB", Some(body)).value("total").num.toInt, 0)
+      val ordinary = call(server, "/api/scholarships").value
+      assert(!ordinary("items")(0).obj.contains("match"))
+      assertEquals(call(server, "/api/map").value, ordinary("map"))
+    }
+  }
+  test("only the shared catalogue, map and insights routes accept profiles") {
+    withServer(new ReadRepository(Seq(award()))) { (server, _) =>
       val invalid = profile(); invalid("gpa") = 105
-      assertEquals(call(server, "/api/recommendations", Some(ujson.write(invalid))).status, 422)
+      Seq("/api/scholarships", "/api/map", "/api/insights").foreach { path =>
+        assertEquals(call(server, path, Some(ujson.write(invalid))).status, 422)
+        val unsupported = call(server, path, method = "PUT")
+        assertEquals(unsupported.status, 405)
+        assertEquals(unsupported.raw.headers().firstValue("Allow").orElse(""), "GET, POST")
+      }
+      Seq("/api/recommendations", "/api/personalized-insights").foreach { path =>
+        assertEquals(call(server, path).status, 404)
+        assertEquals(call(server, path, Some(ujson.write(profile()))).status, 404)
+      }
+      assertEquals(call(server, "/api/scholarships/award-a-2027", Some(ujson.write(profile()))).status, 405)
     }
   }
   test("health, metadata, detail, sources and live stream retain public contracts") {
@@ -218,8 +238,10 @@ class ApiTest extends FunSuite {
       assertEquals(result("data")("by_country"), Arr(Obj("country" -> "DE", "opportunities" -> 1)))
       assertEquals(result("data")("near_duplicate_pairs").num.toInt, 2)
       assertEquals(result("data")("upcoming_deadlines")(0)("id").str, "award-a-2027")
-      val personalized = call(server, "/api/personalized-insights", Some(ujson.write(profile()))).value
+      val personalized = call(server, "/api/insights", Some(ujson.write(profile()))).value
       assertEquals(personalized("data")("total_listings").num.toInt, 1)
+      assertEquals(call(server, "/api/insights?country=GB", Some(ujson.write(profile()))).value("data")("total_listings").num.toInt, 0)
+      assertEquals(call(server, "/api/insights").value("data")("total_listings").num.toInt, 2)
     }
     withServer(new ReadRepository(Seq.empty)) { (server, _) =>
       assertEquals(call(server, "/api/insights").value, Obj("ready" -> false, "data" -> ujson.Null))
@@ -234,10 +256,10 @@ class ApiTest extends FunSuite {
         assert(result.value("detail").str.nonEmpty)
       }
       Seq("{", "null", "[]", "{}", "{\"nationality\":\"NOT\"}").foreach { body =>
-        assertEquals(call(server, "/api/recommendations", Some(body)).status, 422)
+        assertEquals(call(server, "/api/scholarships", Some(body)).status, 422)
       }
-      assertEquals(call(server, "/api/recommendations", Some("[" * 1000 + "]" * 1000)).status, 422)
-      assertEquals(call(server, "/api/recommendations", Some(" " * 65537)).status, 413)
+      assertEquals(call(server, "/api/scholarships", Some("[" * 1000 + "]" * 1000)).status, 422)
+      assertEquals(call(server, "/api/scholarships", Some(" " * 65537)).status, 413)
       assertEquals(call(server, "/api/scholarships?x=" + "a" * 8193).status, 414)
       assertEquals(call(server, "/api/stream/activity?limit=0").status, 422)
       assertEquals(call(server, "/api/unknown").status, 404)
@@ -247,7 +269,7 @@ class ApiTest extends FunSuite {
   test("CORS admits configured origins and the frontend Pinggy header and retains JSON outage errors") {
     withServer(new ReadRepository(Seq.empty) { override def ping(): Boolean = throw new com.mongodb.MongoException("unavailable") }) { (server, _) =>
       val requestHeaders = Seq("Origin" -> "https://allowed.test", "Access-Control-Request-Method" -> "POST", "Access-Control-Request-Headers" -> "Content-Type,X-Pinggy-No-Screen")
-      val preflight = call(server, "/api/recommendations", method = "OPTIONS", headers = requestHeaders)
+      val preflight = call(server, "/api/scholarships", method = "OPTIONS", headers = requestHeaders)
       assertEquals(preflight.status, 204)
       assertEquals(preflight.raw.headers().firstValue("Access-Control-Allow-Origin").orElse(""), "https://allowed.test")
       assert(preflight.raw.headers().firstValue("Access-Control-Allow-Headers").orElse("").contains("X-Pinggy-No-Screen"))

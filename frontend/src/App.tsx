@@ -7,7 +7,6 @@ import {
   isSavedCatalogue,
   storeProfile,
   useCatalogue,
-  useCountryOverview,
 } from "./api";
 import type { Filters, MapGroup, Metadata, Profile } from "./types";
 import { formatDate } from "./labels";
@@ -65,17 +64,11 @@ export default function App() {
     sequence: number;
     country: string;
   } | null>(null);
-  const { data, error, loading } = useCatalogue(
+  const { data, map, countryOverview, error, loading } = useCatalogue(
     currentFilters,
     profile,
     page,
     refresh,
-    browsing && !localStopped,
-  );
-  const countryOverview = useCountryOverview(
-    currentFilters,
-    profile,
-    isSavedCatalogue ? refresh : 0,
     browsing && !localStopped,
   );
   useEffect(() => {
@@ -168,7 +161,7 @@ export default function App() {
     clearFilters();
   }
   const university = currentFilters.placement
-    ? (countryOverview?.groups || data?.map.groups || []).find(
+    ? (countryOverview?.groups || map?.groups || []).find(
         (group) => group.id === currentFilters.placement,
       )
     : null;
@@ -300,7 +293,7 @@ export default function App() {
                 }
               >
                 <ScholarshipMap
-                  data={data?.map}
+                  data={map}
                   overview={countryOverview}
                   selectedCountry={currentFilters.country}
                   selectedPlacement={currentFilters.placement}

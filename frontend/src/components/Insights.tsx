@@ -2,7 +2,7 @@ import { CollectionAnalytics } from "./CollectionAnalytics";
 import { MinHashBenchmark } from "./MinHashBenchmark";
 import { useEffect, useState } from "react";
 import { BarChart3, CalendarDays, RefreshCw } from "lucide-react";
-import { isSavedCatalogue, request } from "../api";
+import { isSavedCatalogue, requestFiltered } from "../api";
 import type { Filters, InsightsData, Profile } from "../types";
 import {
   countryName,
@@ -32,18 +32,11 @@ export function Insights({
       profile: Profile | null;
     };
     const query = new URLSearchParams({ ...snapshot.filters });
-    request<{ ready: boolean; data: InsightsData | null }>(
-      (snapshot.profile ? "/personalized-insights?" : "/insights?") + query,
-      {
-        signal: controller.signal,
-        ...(snapshot.profile
-          ? {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(snapshot.profile),
-            }
-          : {}),
-      },
+    requestFiltered<{ ready: boolean; data: InsightsData | null }>(
+      "/insights",
+      query,
+      snapshot.profile,
+      controller.signal,
     )
       .then((result) => {
         if (!controller.signal.aborted) {

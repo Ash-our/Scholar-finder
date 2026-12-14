@@ -94,6 +94,8 @@ object Api {
     import ApiResponses.{json, send, static, vary}
 
     private val allowedOrigins = config.corsOrigins.split(",").map(_.trim).filter(_.nonEmpty).toSet
+    private val profileRoutes = Set("/api/scholarships", "/api/map", "/api/insights")
+    private val getRoutes = profileRoutes ++ Set("/api/health", "/api/meta", "/api/sources", "/api/stream/activity")
     private val catalogue = new CatalogueApi(repo, clock)
     import catalogue.{insights, response}
 
@@ -115,24 +117,22 @@ object Api {
         return
       }
       if (!path.startsWith("/api/") && path != "/api") { static(exchange, path, config); return }
-      val getRoutes = Set("/api/health", "/api/meta", "/api/scholarships", "/api/map", "/api/sources", "/api/stream/activity", "/api/insights")
-      val postRoutes = Set("/api/map", "/api/recommendations", "/api/personalized-insights")
       val detail = path.startsWith("/api/scholarships/") && path.stripPrefix("/api/scholarships/").nonEmpty && !path.stripPrefix("/api/scholarships/").contains("/")
-      if (!getRoutes(path) && !postRoutes(path) && !detail) throw Failure(404, "المسار غير موجود")
-      if (!(method == "GET" && (getRoutes(path) || detail)) && !(method == "POST" && postRoutes(path))) {
-        exchange.getResponseHeaders.set("Allow", (if (getRoutes(path) || detail) Seq("GET") else Seq.empty).++(if (postRoutes(path)) Seq("POST") else Seq.empty).mkString(", "))
+      if (!getRoutes(path) && !detail) throw Failure(404, "المسار غير موجود")
+      if (method != "GET" && !(method == "POST" && profileRoutes(path))) {
+        exchange.getResponseHeaders.set("Allow", if (profileRoutes(path)) "GET, POST" else "GET")
         throw Failure(405, "طريقة الطلب غير مسموحة")
       }
       val params = query(exchange)
+      lazy val student = if (method == "POST") Some(profile(exchange)) else None
       val result: Value = path match {
         case "/api/health" =>
           if (!repo.ping()) throw Failure(503, databaseError)
           Obj("status" -> "ok", "application" -> "scholarship-map", "implementation" -> "Scala", "storage" -> "mongodb", "database" -> config.mongoDatabase)
         case "/api/meta" => Obj("mode" -> (if (config.mongoDatabase.endsWith("_demo")) "replay" else "live"), "countries" -> SourceRegister.countries,
           "fields" -> Arr.from(SourceRegister.fields), "degrees" -> Arr.from(SourceRegister.degrees), "local_stop_available" -> localShutdown.nonEmpty)
-        case "/api/scholarships" => response(parseFilters(params), None)
-        case "/api/map" => response(parseFilters(params), if (method == "POST") Some(profile(exchange)) else None)("map")
-        case "/api/recommendations" => response(parseFilters(params), Some(profile(exchange)))
+        case "/api/scholarships" => response(parseFilters(params), student)
+        case "/api/map" => response(parseFilters(params), student)("map")
         case "/api/sources" =>
           val runs = repo.sourceStatus().map(run => text(run, "source_id") -> run).toMap
           val sources = SourceRegister.sources.map { source =>
@@ -148,8 +148,7 @@ object Api {
           val next = if (events.size > limit) ujson.Str(activityCursor(page.last)) else ujson.Null
           exchange.getResponseHeaders.set("Cache-Control", "no-store")
           Obj("events" -> Arr.from(page), "next_cursor" -> next, "streaming" -> repo.streamStatus(), "schedule" -> repo.collectionSchedule(), "generated_at" -> iso(clock()))
-        case "/api/insights" => insights(parseFilters(params), None)
-        case "/api/personalized-insights" => insights(parseFilters(params), Some(profile(exchange)))
+        case "/api/insights" => insights(parseFilters(params), student)
         case _ => repo.get(path.stripPrefix("/api/scholarships/")).map(Catalog.publicRecord(_, clock())).getOrElse(throw Failure(404, "المنحة غير موجودة"))
       }
       json(exchange, 200, result)
