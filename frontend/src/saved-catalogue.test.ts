@@ -132,6 +132,7 @@ describe("saved catalogue", () => {
     expect(insights).toMatchObject({
       engine: "saved-catalogue",
       computed_at: snapshot.generated_at,
+      catalogue_size: 3,
       total_listings: 2,
       confirmed_opportunities: 2,
       by_country: [

@@ -196,6 +196,13 @@ export interface SourceResponse {
 export interface InsightsData {
   computed_at: string;
   engine: string;
+  catalogue_size?: number;
+  lsh_parameters?: {
+    records: number;
+    num_hash_tables: number;
+    similarity_threshold: number;
+    seed: number;
+  };
   total_listings: number;
   confirmed_opportunities: number;
   by_country: { country: string; opportunities: number }[];

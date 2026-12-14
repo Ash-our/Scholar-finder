@@ -328,6 +328,7 @@ export function savedInsights(
   return {
     computed_at: snapshot.generated_at,
     engine: "saved-catalogue",
+    catalogue_size: snapshot.items.length,
     total_listings: records.length,
     confirmed_opportunities: records.filter(
       (record) => record.identity_resolved,

@@ -148,7 +148,7 @@ export function Insights({
         </>
       )}
       <CollectionAnalytics />
-      <MinHashBenchmark />
+      {data && !error && <MinHashBenchmark data={data} />}
     </main>
   );
 }
