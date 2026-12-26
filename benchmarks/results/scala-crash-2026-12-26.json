@@ -1,0 +1,144 @@
+{
+  "status": "passed",
+  "completed_at": "2026-12-26T18:23:22.205457704Z",
+  "spark": "4.0.3",
+  "topic": "scholarships.crash.6f2084037037.demo",
+  "database": "scholarshipmap_crash_6f2084037037_demo",
+  "child_exit": 137,
+  "before": {
+    "seed": {
+      "scholarship_catalogue": {
+        "query": "scholarship_catalogue",
+        "id": "2f307e64-baf4-44da-a2cb-52d008d269e2",
+        "run": "c6861bd1-1ba3-4e41-8ef7-adc16d50f274",
+        "batch": 0,
+        "rows": 1,
+        "start": null,
+        "end": {
+          "scholarships.crash.6f2084037037.demo": {
+            "0": 0,
+            "1": 0,
+            "2": 1
+          }
+        }
+      },
+      "source_observation_windows": {
+        "query": "source_observation_windows",
+        "id": "f5083add-8e82-40f0-9a0a-890729c007f2",
+        "run": "e4c3045c-da5f-4f15-9de9-fc6569aae729",
+        "batch": 0,
+        "rows": 1,
+        "start": null,
+        "end": {
+          "scholarships.crash.6f2084037037.demo": {
+            "0": 0,
+            "1": 0,
+            "2": 1
+          }
+        }
+      }
+    },
+    "windows": {
+      "query": "source_observation_windows",
+      "id": "f5083add-8e82-40f0-9a0a-890729c007f2",
+      "run": "e4c3045c-da5f-4f15-9de9-fc6569aae729",
+      "batch": 1,
+      "rows": 1,
+      "start": {
+        "scholarships.crash.6f2084037037.demo": {
+          "0": 0,
+          "1": 0,
+          "2": 1
+        }
+      },
+      "end": {
+        "scholarships.crash.6f2084037037.demo": {
+          "0": 0,
+          "1": 0,
+          "2": 2
+        }
+      }
+    }
+  },
+  "interrupted_catalogue_batch": 1,
+  "catalogue_commit_missing_at_crash": true,
+  "audits_at_crash": 1,
+  "records_at_crash": 2,
+  "window_at_crash": 2,
+  "resumed_inputs": {
+    "scholarship_catalogue": [
+      {
+        "query": "scholarship_catalogue",
+        "id": "2f307e64-baf4-44da-a2cb-52d008d269e2",
+        "run": "5f42c065-79db-41a3-a4e9-c47cadfda82a",
+        "batch": 1,
+        "rows": 1,
+        "start": {
+          "scholarships.crash.6f2084037037.demo": {
+            "0": 0,
+            "1": 0,
+            "2": 1
+          }
+        },
+        "end": {
+          "scholarships.crash.6f2084037037.demo": {
+            "0": 0,
+            "1": 0,
+            "2": 2
+          }
+        }
+      },
+      {
+        "query": "scholarship_catalogue",
+        "id": "2f307e64-baf4-44da-a2cb-52d008d269e2",
+        "run": "5f42c065-79db-41a3-a4e9-c47cadfda82a",
+        "batch": 2,
+        "rows": 1,
+        "start": {
+          "scholarships.crash.6f2084037037.demo": {
+            "0": 0,
+            "1": 0,
+            "2": 2
+          }
+        },
+        "end": {
+          "scholarships.crash.6f2084037037.demo": {
+            "0": 0,
+            "1": 0,
+            "2": 3
+          }
+        }
+      }
+    ],
+    "source_observation_windows": [
+      {
+        "query": "source_observation_windows",
+        "id": "f5083add-8e82-40f0-9a0a-890729c007f2",
+        "run": "f5626863-cbc0-4b13-a1f6-6b1ccc97f62a",
+        "batch": 2,
+        "rows": 1,
+        "start": {
+          "scholarships.crash.6f2084037037.demo": {
+            "0": 0,
+            "1": 0,
+            "2": 2
+          }
+        },
+        "end": {
+          "scholarships.crash.6f2084037037.demo": {
+            "0": 0,
+            "1": 0,
+            "2": 3
+          }
+        }
+      }
+    ]
+  },
+  "driver_start_through_drain_and_stop_seconds": 5.928412182,
+  "retry_applied": false,
+  "interrupted_record_unchanged": true,
+  "audits": 3,
+  "records": 3,
+  "invalid": 0,
+  "window": 3
+}

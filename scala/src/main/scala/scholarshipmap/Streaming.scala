@@ -36,7 +36,11 @@ object Streaming {
     repo.db.getCollection(collection).updateOne(new Document("_id", id), new Document(operation, fields), upsertOptions)
   }
 
-  def buildQueries(spark: SparkSession, config: Settings, availableNow: Boolean = false): Seq[StreamingQuery] = {
+  def buildQueries(spark: SparkSession, config: Settings, availableNow: Boolean = false): Seq[StreamingQuery] =
+    buildQueriesWith(spark, config, availableNow, SparkRuntime.repository)
+
+  private[scholarshipmap] def buildQueriesWith(spark: SparkSession, config: Settings, availableNow: Boolean,
+      repository: (String, String) => MongoRepository): Seq[StreamingQuery] = {
     val raw = spark.readStream.format("kafka").option("kafka.bootstrap.servers", config.kafkaBootstrap)
       .option("subscribe", config.kafkaTopic).option("startingOffsets", "earliest")
       .option("maxOffsetsPerTrigger", "1000").option("failOnDataLoss", "true").load()
@@ -53,7 +57,7 @@ object Streaming {
         .option("checkpointLocation", root.resolve(checkpoint).toUri.toString)
         .foreachBatch { (batch: DataFrame, id: Long) =>
           batch.foreachPartition { rows: Iterator[Row] =>
-            Using.resource(SparkRuntime.repository(uri, database))(repo => write(rows, repo, id))
+            Using.resource(repository(uri, database))(repo => write(rows, repo, id))
           }
         }.start()
 

@@ -91,4 +91,4 @@ The Scala entry point uses the shared Kafka setup. The runner, catalogue and win
 
 **Verified on D** · 117 tests passed, zero failed and one optional historical hash test lacked its corpus. Both restart checks, late data, quarantine, replay, snapshot stability and the local API check passed. The API showed two active queries and one applied test event. The [earlier run](../benchmarks/results/scala-streaming-2026-12-14.json) remains available for comparison. These measurements cannot establish a speed improvement.
 
-**Next useful work** · Measure real out-of-order arrivals by source. Test a forced crash midway through a write in isolation. The current evidence covers clean restarts. One local broker has no backup replica.
+**26 December follow-up** · The [forced crash experiment](../benchmarks/README.md#forced-driver-crash-26-december-2026) interrupted a separate Spark JVM between the catalogue and audit writes. The two queries resumed at different offsets, recovered the missing audit and counted the three observations once each. The local broker still has no backup replica.

@@ -22,6 +22,28 @@ All 24 approximate rows had zero observed false positives and false negatives on
 
 For the 50-record, 0.65 case, exact sampled JVM peak usage was 215,367,864 bytes (baseline 209,829,520); eight-table LSH peak was 441,982,600 bytes (baseline 379,043,888). The 3,200-byte signature payload estimate excludes the vocabulary, vectors, join and JVM/Spark runtime. The historical Python process-tree RSS and current JVM JMX memory values measure different quantities and must not be compared as a memory saving.
 
+## Forced driver crash, 26 December 2026
+
+[CrashRecovery](../scala/src/test/scala/scholarshipmap/CrashRecovery.scala) ran against real Kafka, Spark 4.0.3 and MongoDB with three synthetic events. The [report](results/scala-crash-2026-12-26.json) records the checkpoint IDs, run IDs, input ranges and sink checks. A supervisor forcibly stopped its own child JVM after MongoDB acknowledged the second listing and before the audit write. The catalogue had an offset log for batch 1 but no commit. The independent window query had committed both observations.
+
+| Phase | Catalogue next offset | Windows next offset | Stored listings | Audits | Window total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Seed committed | 1 | 1 | 1 | 1 | 1 |
+| Child terminated (exit 137) | 1 | 2 | 2 | 1 | 2 |
+| Restart and backlog drained | 3 | 3 | 3 | 3 | 3 |
+
+Both queries kept their IDs and acquired new run IDs. On partition 2 the catalogue retried offset 1, then read offset 2, which arrived during downtime. The window query resumed at offset 2. The restored audit for offset 1 has `applied=false` because the retry left the already stored row untouched. The original timestamps survived. Starting the replacement driver, draining and stopping took 5.93 seconds in this run. This covers one interruption point with intact Kafka retention, MongoDB and checkpoint storage.
+
+To repeat from the repository root on Linux with JDK 21, sbt and local Kafka and MongoDB, set the endpoints to the test services. The example uses the Compose ports. The test creates a unique demo topic, database and checkpoint directory. It writes its report under `.runtime/scenarios/crash-*/`.
+
+```sh
+export SM_TEST_SERVICES=1 SPARK_LOCAL_IP=127.0.0.1
+export SM_KAFKA_BOOTSTRAP=127.0.0.1:19092 SM_MONGO_URI=mongodb://127.0.0.1:27018
+sbt 'Test/compile' writeRuntimeClasspath
+java -Xmx1850m -XX:ActiveProcessorCount=4 @infra/jvm.options -Duser.timezone=UTC \
+  -cp "target/scala-2.13/test-classes:$(cat target/runtime-classpath.txt)" scholarshipmap.CrashRecovery
+```
+
 ## Scala streaming checks
 
 The integration uses a unique `.demo` Kafka topic, a fresh MongoDB database ending in `_scala_test_demo`, and its own Spark checkpoint directory. It checks duplicate delivery, updates, invalid-event quarantine, late data, immutable addition times, Spark SQL snapshots, replay retries and runtime heartbeats. The historical first-send-to-completed-run timer was 6.567 seconds on 29 November. The current report includes a separate sample-based latency measurement.
