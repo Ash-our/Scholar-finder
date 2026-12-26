@@ -2,18 +2,18 @@
 
 ## Local collection on 26 December 2026
 
-All 14 scheduled collectors reported `ok` in the local API. The [catalogue check](verification.md) counted 543 source listings. Each row below counts records from the original source, including closed and unverified calls.
+All 14 scheduled collectors reported `ok` in the local API. The [19:34 UTC Git snapshot](verification.md) contained 543 source listings. Each row below counts records from the original source, including closed and unverified calls.
 
 | Collector | Listings | Verified open |
 | --- | ---: | ---: |
-| Scholarship Finder | 400 | 38 |
+| Scholarship Finder | 400 | 96 |
 | IEFA | 80 | 0 |
-| ScholarPal | 29 | 2 |
-| Scholars4dev | 18 | 0 |
+| ScholarPal | 29 | 3 |
+| Scholars4dev | 18 | 1 |
 | Official university programmes | 4 | 3 |
 | Amideast | 4 | 1 |
 | Eight individual award pages | 8 | 3 |
-| **Total** | **543** | **47** |
+| **Total** | **543** | **107** |
 
 The eight individual sources were Hohenheim, Euroculture, Bilkent, Bristol, Cambridge Trust, Goldsmiths, UCL and Twente. Each returned one listing. Euroculture, Bristol and Twente had verified openings.
 

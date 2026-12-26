@@ -2,16 +2,25 @@
 
 ## Catalogue and collection on 26 December 2026
 
-The [Git fallback at 17:37 UTC](https://github.com/Ash-our/Scholar-finder/blob/9892f104b19add5244ce17ffb329b92d1b393531/data/pages-catalogue.json) contained **543 source listings**. The local API returned the same counts. The [automated refresh](https://github.com/Ash-our/Scholar-finder/actions/runs/51983605064) renewed all 47 open listings with no failed checks. It updated Git only. At the time of the check, the deployed site preferred the older D1 response. The [updated Pages build](pages.md#how-the-website-picks-a-catalogue) selects the latest valid snapshot after deployment.
+The [19:34 UTC Git snapshot](https://github.com/Ash-our/Scholar-finder/blob/9df16841eedd403e39be4c592c3a770f6b48ba94/data/pages-catalogue.json) has **543 listings from 14 sources**. The local run of `npm --prefix frontend run catalogue:refresh` verified 60 more existing listings and renewed all 47 previously open listings. It preserved the original listing IDs and collection dates. The [17:37 UTC snapshot](https://github.com/Ash-our/Scholar-finder/blob/9892f104b19add5244ce17ffb329b92d1b393531/data/pages-catalogue.json) came from the [scheduled verification workflow](https://github.com/Ash-our/Scholar-finder/actions/runs/51983605064).
 
-| Status at snapshot time | Listings |
-| --- | ---: |
-| Verified open | 47 |
-| Upcoming | 2 |
-| Unverified | 480 |
-| Closed | 14 |
+| Status | 17:37 UTC | 19:34 UTC |
+| --- | ---: | ---: |
+| Verified open | 47 | 107 |
+| Upcoming | 2 | 2 |
+| Unverified | 480 | 420 |
+| Closed | 14 | 14 |
+| Undergraduate, within verified open | 25 | 36 |
 
-Discovery showed 529 listings because it excludes closed calls. Of the 47 verified openings, **25 included a bachelor's degree**. Fifteen were undergraduate-only and ten also covered other levels. The [previous snapshot](https://github.com/Ash-our/Scholar-finder/blob/935baed480f6493a9871f043abfa09955cf36393/data/pages-catalogue.json) had 34 open listings, including 12 for undergraduates. The 13 additional verifications covered existing records.
+Discovery showed 529 listings. Of the 36 open listings that included a bachelor's degree, 18 were undergraduate-only. Finder and ScholarPal both list [Ulster's Salam Scholarships](https://www.ulster.ac.uk/scholarships/the-salam-scholarships). The open listings refer to 106 distinct official URLs overall and 35 at undergraduate level. Several awards can share a page, so URL counts alone cannot establish the number of distinct awards.
+
+### Undergraduate review
+
+The earlier snapshot had 35 unverified undergraduate listings with official links and future deadlines. Eleven gained current evidence. Nine matched a dated call or required admission step. The [Gaza scholarship](https://www.uopeople.edu/tuition-free/scholarships/gaza-scholarship/) and [Swinburne's international scholarships](https://www.swinburne.edu.au/courses/scholarships/international-scholarships/) use admission-based consideration. Neither provider published a separate scholarship deadline on the reviewed page. Their checks require another review after 1 January 2027 UTC.
+
+The other 24 remained unverified. Reasons included a later application window, a different intake or award, a page that only confirmed admission dates, and unavailable official evidence. A separate GLOBE check returned HTTP 429 and added no verification. Check the [evidence rules](official-verification.md) before renewing any badge.
+
+The Pages preview showed the same totals on desktop and mobile. Git publication leaves D1 and the deployed site unchanged. The [updated Pages build](pages.md#how-the-website-picks-a-catalogue) requires a one-time deployment to pick up Git refreshes.
 
 ### Reproduce the snapshot counts
 
@@ -23,7 +32,7 @@ import { execFileSync } from "node:child_process";
 import { readReviewedCatalogue } from "./frontend/scripts/pages-catalogue.mjs";
 import { savedApplicationState } from "./frontend/src/saved-application-state.ts";
 
-const file = "9892f104b19add5244ce17ffb329b92d1b393531:data/pages-catalogue.json";
+const file = "9df16841eedd403e39be4c592c3a770f6b48ba94:data/pages-catalogue.json";
 const { items, generated_at } = readReviewedCatalogue(
   execFileSync("git", ["show", file], { encoding: "utf8", maxBuffer: 2_000_000 }),
 );
@@ -33,11 +42,17 @@ const bachelor = groups.open.filter(item => item.degrees.includes("bachelor"));
 console.log(generated_at, "Listings", items.length, "Sources", new Set(items.map(item => item.source_id)).size);
 for (const [state, listings] of Object.entries(groups)) console.log(state, listings.length);
 console.log("Discovery", items.length - groups.closed.length);
+console.log("Distinct official URLs", new Set(groups.open.map(item => item.official_url)).size);
+console.log("Undergraduate URLs", new Set(bachelor.map(item => item.official_url)).size);
 console.log("Undergraduate", bachelor.length, "exclusive", bachelor.filter(item => item.degrees.length === 1).length);
 JS
 ```
 
 ### Local pipeline and builds
+
+- The coverage update passed 206 tests. Scala passed 146 with the MongoDB and Spark suites enabled, the frontend passed 43, Pages passed 11 and the Linux launcher passed six. The optional legacy hash comparison requires a separate historical fixture.
+
+#### Earlier pipeline and cleanup checks
 
 - All [14 scheduled sources](data-sources.md) reported `ok`. One official check for a ScholarPal listing was deferred. Both Spark queries were active. The local stream reported **627 processed events and zero invalid events**. Updates can produce multiple events for one listing.
 - The 17:59 UTC Spark SQL snapshot covered 543 listings. MinHash LSH found **58 candidate pairs** at threshold 0.65 with eight hash tables and seed 17. These pairs need review. The [controlled benchmark](../benchmarks/README.md) remains separate.
