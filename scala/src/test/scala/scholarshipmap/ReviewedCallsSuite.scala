@@ -61,6 +61,12 @@ class ReviewedCallsSuite extends munit.FunSuite {
       "2026-12-29", "2026-12-29")
   }
 
+  test("Barenboim-Said distinguishes the recommended submission date from the final deadline") {
+    checkCall("finder-6167", "Bachelor of Music, Master of Music, Preparatory, and Artist Diploma programs for the 2027-28 academic year opens on 2 November 2026 and will close on 8 January 2027. Applications submitted after this date will still be accepted until the final January deadline.",
+      "2027-01-08", "2027-01-08", Seq(
+        "No tuition or course fees. Bachelor of Music and Preparatory Program at the Akademie receive a means-independent, non-repayable monthly grant."))
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")

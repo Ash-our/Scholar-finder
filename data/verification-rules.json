@@ -2833,5 +2833,34 @@
     },
     "open_evidence": "date_window",
     "note": "لخريجي الثانوية الفلسطينية لعام 2026 بمعدل 90% فأعلى الملتحقين بجامعة فلسطينية ضمن التخصصات المعلنة. أكمل الطلب الإلكتروني وسلّم الوثائق الورقية حتى 29 كانون الأول. للمقيمين في غزة المتقدمين للقدس المفتوحة فقط، ارفع جميع الوثائق إلكترونياً في الموعد وسلّمها ورقياً عند عودة الدوام."
+  },
+  "finder-6167": {
+    "url": "https://www.barenboimsaid.de/en/admissions/apply-now",
+    "match": {
+      "title": "Barenboim-Said Akademie Bachelor of Music and Preparatory Program",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-08"
+    },
+    "patterns": [
+      "Bachelor of Music, Master of Music, Preparatory, and Artist Diploma programs for the 2027-28 academic year",
+      "opens on 2 November 2026 and will close on 8 January 2027\\b",
+      "Applications submitted after this date will still be accepted until the final January deadline"
+    ],
+    "supporting_pages": [
+      {
+        "url": "https://www.barenboimsaid.de/en/student-life/student-services/finances-financial-aid",
+        "patterns": [
+          "no tuition or course fees",
+          "Bachelor of Music and Preparatory Program at the Akademie receive a means-independent, non-repayable monthly grant"
+        ]
+      }
+    ],
+    "updates": {
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Berlin",
+      "opens_at": "2026-11-02"
+    },
+    "open_evidence": "date_window",
+    "note": "الطلب عبر SlideRoom لبكالوريوس الموسيقى أو البرنامج التحضيري. 15 كانون الأول موعد موصى به، وتُقبل الملفات المكتملة حتى 8 كانون الثاني. لا توجد رسوم دراسية ويحصل المسجلون في هذين البرنامجين على منحة شهرية. المبلغ المنشور يخص 2026–2027."
   }
 }
