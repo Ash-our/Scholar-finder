@@ -397,9 +397,9 @@
       "degrees": [
         "bachelor"
       ],
-      "deadline": "2027-01-14",
-      "deadline_text": "14 January 2027 · Korea time",
-      "deadline_timezone": null
+      "deadline": "2027-01-14T18:00:00+09:00",
+      "deadline_text": "14 January 2027 · 18:00 KST",
+      "deadline_timezone": "Asia/Seoul"
     },
     "right": {
       "id": "scholars4dev-31417",
@@ -412,9 +412,9 @@
       "degrees": [
         "bachelor"
       ],
-      "deadline": "2027-01-14",
-      "deadline_text": "14 Jan 2027",
-      "deadline_timezone": null
+      "deadline": "2027-01-14T18:00:00+09:00",
+      "deadline_text": "14 January 2027 · 18:00 KST",
+      "deadline_timezone": "Asia/Seoul"
     }
   },
   {
