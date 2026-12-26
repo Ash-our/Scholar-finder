@@ -43,6 +43,9 @@ object Batch {
       val applicationState = udf((payload: String) => Catalog.applicationState(Domain.scholarship(ujson.read(payload)), clock))
       states = frame.withColumn("application_state", applicationState(to_json(struct(columns.map(col).toIndexedSeq: _*)))).cache()
       val insights = SparkSqlInsights.compute(spark, states, clock, total)
+      SparkCrossSource.pairs(frame).foreachPartition(rows => MongoInsights.saveCrossSource(rows, uri, database, runId))
+      val review = MongoInsights.crossSourceReview(repo, runId)
+      insights("cross_source_review") = review
       candidates = Similarity.candidateFrame(frame)
       val pairCount = candidates.pairs.map(_.count()).getOrElse(0L)
       if (pairCount > 0) candidates.pairs.foreach(_.foreachPartition((rows: Iterator[Row]) => savePairs(rows, uri, database, runId)))
@@ -56,7 +59,8 @@ object Batch {
       // Retain all materialized runs: an API reader may still hold an older
       // source-run id during concurrent batch jobs. Source rows are never pruned.
       println(ujson.Obj("batch" -> "complete", "records" -> ujson.Num(total.toDouble),
-        "candidate_pairs" -> ujson.Num(pairCount.toDouble), "snapshot_run_id" -> runId).render())
+        "candidate_pairs" -> ujson.Num(pairCount.toDouble), "cross_source_pairs" -> review("pairs"),
+        "snapshot_run_id" -> runId).render())
       insights
     } finally {
       if (candidates != null) candidates.cached.foreach(_.unpersist())

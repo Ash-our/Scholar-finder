@@ -78,6 +78,8 @@ class MongoRepository(config: Settings) extends AutoCloseable with MongoIngestEv
     collection("ingest_events").createIndex(new Document("scholarship_id", 1).append("processed_at", 1))
     collection("ingest_events").createIndex(new Document("mode", 1).append("processed_at", -1).append("_id", -1))
     collection("source_records").createIndex(new Document("source_id", 1).append("source_record_id", 1))
+    collection("cross_source_candidates").createIndex(new Document("run_id", 1).append("deadline", 1)
+      .append("left_id", 1).append("right_id", 1))
     Seq("countries", "degrees").foreach(field => collection("insight_catalogue").createIndex(new Document("_snapshot_run_id", 1).append(field, 1)))
   }
 

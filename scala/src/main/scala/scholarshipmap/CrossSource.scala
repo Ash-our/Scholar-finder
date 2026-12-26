@@ -10,7 +10,7 @@ private[scholarshipmap] object CrossSource {
     official_url: String, cycle: String, deadline: String, degrees: Seq[String])
 
   final case class Pair(left_id: String, right_id: String, left_source: String, right_source: String,
-    reason: String, cycle: String, deadline: String)
+    reason: String, cycle: String, deadline: String, left_title: String, right_title: String)
 
   private val word = "[\\p{L}\\p{N}]+".r
   private val year = "\\b(?:19|20)[0-9]{2}\\b".r
@@ -35,9 +35,11 @@ private[scholarshipmap] object CrossSource {
     path: String, url: Option[String], cycleYear: Option[String], term: Set[String], month: Set[String],
     titleYear: Option[String], day: Option[String]) {
     // Each rule has a corresponding lookup key. No catalogue-wide pair enumeration.
-    val keys: Set[String] = url.map("url:" + _).toSet ++
-      day.filter(_ => host.nonEmpty).map(d => s"day:$host:$d") ++
-      Option.when(provider.nonEmpty)("provider:" + provider.toSeq.sorted.mkString(" "))
+    val keys: Set[String] = {
+      val providerKeys = if (provider.isEmpty) Set.empty[String]
+        else (cycleYear.toSet ++ day).map(date => s"provider:$date:" + provider.toSeq.sorted.mkString(" "))
+      providerKeys ++ url.map("url:" + _) ++ day.filter(_ => host.nonEmpty).map(d => s"day:$host:$d")
+    }
   }
 
   def prepare(row: Listing): Prepared = {
@@ -99,6 +101,7 @@ private[scholarshipmap] object CrossSource {
       else None
     reason.map(r => Pair(a.row.id, b.row.id, a.row.source_id, b.row.source_id, r,
       if (sameYear) "same_year" else "unknown",
-      if (sameDay) "same_day" else if (conflict(a.day, b.day)) "different_days" else "unknown"))
+      if (sameDay) "same_day" else if (conflict(a.day, b.day)) "different_days" else "unknown",
+      a.row.title, b.row.title))
   }
 }

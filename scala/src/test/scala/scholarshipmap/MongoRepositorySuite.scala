@@ -24,6 +24,37 @@ class MongoRepositorySuite extends munit.FunSuite {
     finally { assert(repo.db.getName == name && name.endsWith("_scala_test")); repo.db.drop(); repo.close() }
   }
 
+  test("a Spark batch stores each cross-source pair once without changing MinHash or source identities") { withRepository { repo =>
+    val first = award
+    val second = award
+    second("id") = "finder-b"
+    second("source_id") = "finder"
+    second("cycle") = Null
+    val future = award
+    future("id") = "finder-c"
+    future("source_id") = "finder"
+    future("cycle") = "2028"
+    future("deadline") = "2027-12-14"
+    Seq(first, second, future).foreach { item =>
+      repo.db.getCollection("scholarships").insertOne(MongoRepository.toDocument(Domain.scholarship(item)).append("_id", item("id").str))
+    }
+    val before = repo.records().sortBy(_("id").str)
+    val run = Batch.run(Settings.load().copy(mongoDatabase = repo.db.getName))("snapshot_run_id").str
+    val latest = repo.insights().get
+    assertEquals(latest("near_duplicate_pairs").num, 3.0)
+    val review = latest("cross_source_review")
+    assertEquals(review("pairs").num, 1.0)
+    assertEquals(review("scope").str, "full_snapshot")
+    val example = review("examples")(0)
+    assertEquals(example("left_id").str -> example("right_id").str, "award-a-2027" -> "finder-b")
+    assertEquals(example("reason").str, "official_url")
+    assertEquals(example("cycle").str, "unknown")
+    val collection = repo.db.getCollection("cross_source_candidates")
+    assertEquals(collection.countDocuments(new Document("run_id", run)), 1L)
+    assertEquals(collection.find().first().getString("action"), "candidate_only_no_automatic_merge")
+    assertEquals(repo.records().sortBy(_("id").str), before)
+  }}
+
   test("real Mongo duplicates, stale events and audit-marker retry preserve data") { withRepository { repo =>
     val event = Events.make(Domain.scholarship(award), now)
     assertEquals(repo.applyEvent(event), "applied")
