@@ -72,6 +72,32 @@ class SparkJobsSuite extends munit.FunSuite {
     } finally spark.stop()
   }
 
+  test("Spark insights order minute-precision, offset and date-only deadlines like the catalogue") {
+    assume(sys.env.get("SM_TEST_SERVICES").contains("1"), "Set SM_TEST_SERVICES=1 for the Spark runtime")
+    val spark = SparkRuntime.session(SparkRuntime.demoConfig(Settings.load()), "DeadlineTest", withConnectors = false)
+    try {
+      import spark.implicits._
+      import org.apache.spark.sql.functions._
+      val rows = Seq(
+        ("bristol", "2027-03-19T13:00Z", None, "open"),
+        ("earlier", "2027-03-19T14:30:00+02:00", None, "open"),
+        ("local-day", "2027-03-19", Some("Asia/Tokyo"), "open"),
+        ("later", "2027-03-19T15:00:00Z", None, "open"),
+        ("closed", "2027-01-01", None, "closed"),
+        ("rolling", null, None, "open")
+      ).toDF("id", "deadline", "deadline_timezone", "application_state")
+        .withColumn("title", $"id").withColumn("title_ar", lit(null).cast("string"))
+        .withColumn("countries", array(lit("GB"))).withColumn("degrees", array(lit("master")))
+        .withColumn("fields", array(lit("biology"))).withColumn("funding", lit("full"))
+        .withColumn("source_id", lit("official")).withColumn("official_url", lit("https://example.org"))
+        .withColumn("identity_resolved", lit(true))
+      val results = SparkSqlInsights.compute(spark, rows, java.time.Instant.parse("2026-12-26T12:00:00Z"), 6L)
+      val upcoming = results("upcoming_deadlines").arr.toList
+      assertEquals(upcoming.map(_("id").str), List("earlier", "bristol", "local-day", "later"))
+      assertEquals(upcoming(1)("deadline").str, "2027-03-19T13:00Z")
+    } finally spark.stop()
+  }
+
   test("benchmark memory measurement is real positive JVM usage") {
     val memory = new Benchmark.PeakMemory
     try { assert(memory.baseline > 0); assert(memory.peak >= memory.baseline) }

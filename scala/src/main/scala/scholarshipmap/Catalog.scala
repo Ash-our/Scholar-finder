@@ -20,11 +20,14 @@ object Catalog {
     catch { case _: java.time.format.DateTimeParseException => LocalDateTime.parse(normalized).atZone(zoneId).toInstant }
   }
 
-  def deadlineSortKey(record: Obj): Instant = string(record, "deadline") match {
-    case None => Instant.MAX
-    case Some(value) if value.length == 10 => LocalDate.parse(value).atTime(LocalTime.of(23, 59, 59, 999999000)).atZone(zone(record)).toInstant
-    case Some(value) => timestamp(value, zone(record))
+  private[scholarshipmap] def deadlineInstant(value: String, timezone: Option[String]): Instant = {
+    val zoneId = ZoneId.of(timezone.filter(_.nonEmpty).getOrElse("UTC"))
+    if (value.length == 10) LocalDate.parse(value).atTime(LocalTime.of(23, 59, 59, 999999000)).atZone(zoneId).toInstant
+    else timestamp(value, zoneId)
   }
+
+  def deadlineSortKey(record: Obj): Instant =
+    string(record, "deadline").map(deadlineInstant(_, string(record, "deadline_timezone"))).getOrElse(Instant.MAX)
 
   def applicationState(record: Obj, now: Instant): String = {
     if (string(record, "reported_status").contains("closed")) return "closed"
