@@ -2,18 +2,18 @@
 
 Open **نظرة على الفرص** in the local app and choose **بدء مراجعة التكرار**. The review covers the latest completed Spark batch, regardless of the search filters. The public site and the ordinary Insights response do not expose decisions or notes.
 
-## First six cases
+## Official source review, 26 December 2026
 
-The [26 December review](../benchmarks/snapshots/cross-source-review-2026-12-26.tsv) left six of the 19 flagged pairs uncertain. The table summarizes [the saved records](https://github.com/Ash-our/Scholar-finder/blob/9df16841eedd403e39be4c592c3a770f6b48ba94/data/pages-catalogue.json), which may differ from a later call. Use the official links in the comparison to check the current evidence before deciding.
+The [initial review](../benchmarks/snapshots/cross-source-review-2026-12-26.tsv) flagged six uncertain pairs. These findings apply to the [saved listings](https://github.com/Ash-our/Scholar-finder/blob/9df16841eedd403e39be4c592c3a770f6b48ba94/data/pages-catalogue.json) and their corresponding rounds. A shared programme page can cover several awards or intakes. Decisions stay local and do not change the original benchmark, listing count or verification status.
 
-| Pair | Evidence in the two listings | What would settle it |
+| Pair | Decision | Evidence |
 | --- | --- | --- |
-| Imperial President’s PhD | 11 January and 1 March 2027. One source explicitly says January round. | Keep separate if applications close in distinct rounds. |
-| Galway PhD | 8 January and 2 February 2027. Only one title specifies Government of Ireland funding. | Check the named funder and whether a nomination deadline differs from the final application deadline. |
-| University of the People Gaza | Same bachelor’s award page. One cycle is missing, one source says rolling and neither provides a closing date. | Verify that the rolling entry covers the same intake. |
-| EMLE | Both close on 31 December 2026. Only one title specifies the Outreach fee waiver. | Check whether the second listing offers that waiver or describes general admission. |
-| Edinburgh Doctoral College | A 19 January school deadline falls inside a wider university date range. | Compare the school and subject coverage. A general listing can cover several distinct calls. |
-| KAIST Graduate | Both deadline texts point to 5 February 2027. Only one explicitly says Fall 2027. | Check the missing intake against the graduate admission calendar. |
+| Imperial President’s PhD | Pending | 11 January and 1 March 2027. One source explicitly says January round. Keep separate if applications close in distinct rounds. |
+| Galway PhD | **Approved** | [Galway’s timeline](https://www.universityofgalway.ie/galwayphd/) confirms one September 2027 call. Both listings describe the four-year Government of Ireland award. Supervisor contact closes 8 January, the applicant sends forms by 2 February and the supervisor submits by 5 February. Preserve all three dates. |
+| University of the People Gaza | Pending | Same bachelor’s award page. One cycle is missing, one source says rolling and neither provides a closing date. Verify that the rolling entry covers the same intake. |
+| EMLE | Pending | Both close on 31 December 2026. Only one title specifies the Outreach fee waiver. Check whether the second listing offers that waiver or describes general admission. |
+| Edinburgh Doctoral College | Pending | A 19 January school deadline falls inside a wider university date range. Compare the school and subject coverage. A general listing can cover several distinct calls. |
+| KAIST Graduate | Pending | Both deadline texts point to 5 February 2027. Only one explicitly says Fall 2027. Check the missing intake against the graduate admission calendar. |
 
 ## Record a decision
 
