@@ -2909,5 +2909,46 @@
     },
     "open_evidence": "date_window",
     "note": "للقبول الدولي العادي في خريف 2027، اختر منحة KAIST ضمن بيان الموارد المالية في طلب القبول. آخر موعد للطلب والوثائق 14 كانون الثاني الساعة 6 مساءً بتوقيت كوريا، وللتوصية 21 كانون الثاني في الساعة نفسها."
+  },
+  "finder-6047": {
+    "url": "https://www.insc.tohoku.ac.jp/english/scholarships-for-international-students-tohoku-university-international-excellence-scholarship/",
+    "match": {
+      "title": "Tohoku University International Excellence Scholarship (Gateway College bachelor's degree, October 2027 entry)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-14",
+        "2027-01-14T12:00:00+09:00"
+      ]
+    },
+    "patterns": [
+      "Tohoku University International Excellence Scholarship, beginning with students enrolling in the 2027 academic year",
+      "Undergraduate Level \\(Gateway College\\):[\\s　]+Select \"Wish to apply for the scholarship\" when submitting your undergraduate admissions application",
+      "No separate application procedure is required"
+    ],
+    "supporting_pages": [
+      {
+        "url": "https://admissions.tohoku.ac.jp/en/admissions/undergraduate/gateway_college/",
+        "patterns": [
+          "Gateway College",
+          "December 15-January 14 APPLY.{0,170}October 2027 ENROLLMENT"
+        ]
+      },
+      {
+        "url": "https://admissions.tohoku.ac.jp/en/gateway-college-applications-are-now-open/",
+        "patterns": [
+          "applications for admission to the Gateway College are now open",
+          "The deadline is January 14 \\(Thursday\\) at noon \\(JST\\)"
+        ]
+      }
+    ],
+    "updates": {
+      "deadline": "2027-01-14T12:00:00+09:00",
+      "deadline_timezone": "Asia/Tokyo",
+      "deadline_confidence": "confirmed",
+      "deadline_text": "14 January 2027 · 12:00 noon JST",
+      "opens_at": "2026-12-15"
+    },
+    "open_evidence": "date_window",
+    "note": "لدخول كلية غيتواي في تشرين الأول 2027، اختر الرغبة في المنحة داخل طلب البكالوريوس قبل ظهر 14 كانون الثاني بتوقيت اليابان. لا يوجد طلب منحة منفصل."
   }
 }

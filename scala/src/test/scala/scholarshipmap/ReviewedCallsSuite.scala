@@ -73,6 +73,13 @@ class ReviewedCallsSuite extends munit.FunSuite {
         "Application Timeline for 2027 Admissions. Regular Admissions Spring Track Fall Track Fall Track Only Application Period & Document Submission November 10, 2026 ~ January 14, 2027, 6:00 PM (KST) Recommendation Letter Submission January 21, 2027, 6:00 PM (KST)"))
   }
 
+  test("Gateway College requires the scholarship choice during the October intake application") {
+    checkCall("finder-6047", "Tohoku University International Excellence Scholarship, beginning with students enrolling in the 2027 academic year. Undergraduate Level (Gateway College): Select \"Wish to apply for the scholarship\" when submitting your undergraduate admissions application. No separate application procedure is required.",
+      "2027-01-14", "2027-01-14T12:00:00+09:00", Seq(
+        "Gateway College. December 15-January 14 APPLY. October 2027 ENROLLMENT.",
+        "Applications for admission to the Gateway College are now open. The deadline is January 14 (Thursday) at noon (JST)."))
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")
