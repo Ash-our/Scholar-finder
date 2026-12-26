@@ -62,4 +62,22 @@ class ReviewedCallsSuite extends munit.FunSuite {
     checkCall("finder-6054", "Inspiring the Outstanding Scholarship. Academic year 2027-2028. Applications open 15 October 2026. Application deadline 15 January 2027, 23.59 CET",
       "2027-01-15", "2027-01-15T23:59:00+01:00")
   }
+
+  test("doctoral deadlines distinguish application, nomination and funding rounds") {
+    val year = "Academic year 2027/2028. "
+    checkCall("finder-6375", year + "Janet Watson PhD Scholarship in Earth Science and Engineering. Application deadline 11/01/2027. If the supervisor agrees, submit your PhD application via the Imperial application portal by 11 January 2027",
+      "2027-01-11", "2027-01-11")
+    checkCall("finder-6376", year + "Design Engineering PhD Scholarship (DEPS). Application deadline 11/01/2027. Submit your PhD application through the Imperial College application portal. Automatically consider eligible applicants",
+      "2027-01-11", "2027-01-11")
+    checkCall("finder-6377", year + "Alex Fortescue PhD Scholarship. Human and Artificial Intelligence. Application deadline 01/03/2027. Submit PhD application to Electrical and Electronic Engineering department by 1st March 2027",
+      "2027-03-01", "2027-03-01")
+    checkCall("finder-6378", year + "Maria Petrou PhD Scholarship for Women. Nominated for the scholarship by their prospective supervisor. Submit your PhD application to the Department of Electrical and Electronic Engineering by Monday 1 March 2027",
+      "2027-03-01", "2027-03-01")
+    checkCall("finder-6374", year + "Hans Rausing Scholarship. Application deadline 10/02/2027. Receive an offer of a place for the autumn 2027 entry term. Complete our Scholarship application form by the deadline of 23:59 (UK local time) on 10 February 2027",
+      "2027-02-10", "2027-02-10T23:59:00Z")
+    checkCall("scholarpal-abdf12c92966843ac87646a0", "President's PhD scholarships. 2027–28 academic year. Submit your application for admission to study at Imperial. Applicants who apply by 23:59 (UK time) 11 January 2027",
+      "2027-01-11", "2027-01-11T23:59:00Z")
+    checkCall("scholarpal-3f393ad2bc40ae6dad2263af", "ANSO-CAS-TWAS/UNESCO PhD Scholarship. Opening date of call: 17 November 2026. Closing date of call: 28 February 2027. Deadline for Applicants and Referees: 28 February 2027 (Beijing Time)",
+      "2027-02-28", "2027-02-28")
+  }
 }

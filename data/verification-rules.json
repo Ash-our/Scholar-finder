@@ -564,5 +564,175 @@
     },
     "open_evidence": "date_window",
     "note": "يلزم تقديم ملف القبول في برنامج مؤهل وتسجيل الترشح للمنحة قبل الموعد. يجب أداء اختبار اللغة قبل انتهاء المهلة."
+  },
+  "finder-6375": {
+    "url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/janet-watson-phd-scholarship-in-earth-science-and-engineering-20272028.php",
+    "match": {
+      "title": "Janet Watson PhD Scholarship in Earth Science and Engineering, Imperial College London 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-11"
+    },
+    "patterns": [
+      "Janet Watson PhD Scholarship in Earth Science and Engineering",
+      "Application deadline 11/01/2027\\b",
+      "If the supervisor agrees, submit your PhD application",
+      "Imperial application portal by 11 January 2027",
+      "Academic year 2027/2028"
+    ],
+    "updates": {
+      "title_ar": "منحة جانيت واتسون للدكتوراه في علوم الأرض والهندسة",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "ناقش مشروعك مع مشرف محتمل في قسم علوم الأرض والهندسة أولاً، ثم قدّم طلب الدكتوراه بعد موافقته."
+  },
+  "finder-6376": {
+    "url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/design-engineering-phd-scholarship-deps-20272028.php",
+    "match": {
+      "title": "Design Engineering PhD Scholarship (DEPS), Imperial College London 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-11"
+    },
+    "patterns": [
+      "Design Engineering PhD Scholarship \\(DEPS\\)",
+      "Application deadline 11/01/2027\\b",
+      "Submit your PhD application through the Imperial College application portal",
+      "automatically consider eligible applicants",
+      "Academic year 2027/2028"
+    ],
+    "updates": {
+      "title_ar": "منحة الدكتوراه في هندسة التصميم في إمبريال DEPS",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يجب تحديد مشروع مؤهل في طلب الدكتوراه. ينظر القسم في الطلبات المستوفية للشروط تلقائياً."
+  },
+  "finder-6377": {
+    "url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/alex-fortescue-phd-scholarship-20272028.php",
+    "match": {
+      "title": "Alex Fortescue PhD Scholarship in Electrical Engineering and AI, Imperial College London 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-03-01"
+    },
+    "patterns": [
+      "Alex Fortescue PhD Scholarship",
+      "Human and Artificial Intelligence",
+      "Application deadline 01/03/2027\\b",
+      "Submit PhD application to Electrical and Electronic Engineering department by 1st March 2027",
+      "Academic year 2027/2028"
+    ],
+    "updates": {
+      "title_ar": "منحة أليكس فورتسكو للدكتوراه في الهندسة الكهربائية والإلكترونية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "الموعد لطلب الدكتوراه في القسم. يلزم مشروع مرتبط بالذكاء البشري والاصطناعي، ثم يرشح المشرف الطالب بعد عرض القبول."
+  },
+  "finder-6378": {
+    "url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/maria-petrou-phd-scholarship-for-women-20272028.php",
+    "match": {
+      "title": "Maria Petrou PhD Scholarship for Women, Imperial College London 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-03-01"
+    },
+    "patterns": [
+      "Maria Petrou PhD Scholarship for Women",
+      "nominated for the scholarship by their prospective supervisor",
+      "Submit your PhD application to the Department of Electrical and Electronic Engineering by Monday 1 March 2027\\b",
+      "Academic year 2027/2028"
+    ],
+    "updates": {
+      "title_ar": "منحة ماريا بيترو للباحثات في الهندسة الكهربائية والإلكترونية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للباحثات. يُقدّم طلب الدكتوراه للقسم، ويمكن للمشرف ترشيح الطالبة بعد الحصول على عرض قبول."
+  },
+  "finder-6374": {
+    "url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/hans-rausing-scholarship-20272028.php",
+    "match": {
+      "title": "Hans Rausing Scholarship, Imperial College London 2027–28 (PhD)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-02-10",
+        "2027-02-10T23:59:00Z"
+      ]
+    },
+    "patterns": [
+      "Hans Rausing Scholarship",
+      "Application deadline 10/02/2027\\b",
+      "Receive an offer of a place for the autumn 2027 entry term",
+      "Complete our Scholarship application form by the deadline of 23:59 \\(UK local time\\) on 10 February 2027\\b",
+      "Academic year 2027/2028"
+    ],
+    "updates": {
+      "title_ar": "منحة هانس راوسينغ للدكتوراه في إمبريال",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline": "2027-02-10T23:59:00Z",
+      "deadline_text": "10 February 2027, 23:59 UK time"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يلزم الحصول على عرض قبول لخريف 2027 وإتمام طلب المنحة المنفصل بحلول الموعد المحدد."
+  },
+  "scholarpal-abdf12c92966843ac87646a0": {
+    "url": "https://www.imperial.ac.uk/study/fees-and-funding/postgraduate-doctoral/grants-scholarships/presidents-phd",
+    "match": {
+      "title": "Imperial College London — President's PhD scholarships",
+      "cycle": [
+        null,
+        "2027/28 intake"
+      ],
+      "deadline": [
+        "2027-01-11",
+        "2027-01-11T23:59:00Z"
+      ]
+    },
+    "patterns": [
+      "President.s PhD scholarships",
+      "2027[–-]28 academic year",
+      "submit your application for admission to study at Imperial",
+      "Applicants who apply by 23:59 \\(UK time\\) 11 January 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منح رئيس إمبريال كوليدج لندن للدكتوراه",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "cycle": "2027/28 intake",
+      "deadline": "2027-01-11T23:59:00Z",
+      "deadline_text": "January round, 11 January 2027, 23:59 UK time"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "الموعد يخص جولة يناير. يُقدّم طلب القبول للدكتوراه بعد الاتفاق مع مشرف مؤهل. تعرض الجامعة أيضاً جولة لاحقة في مارس."
+  },
+  "scholarpal-3f393ad2bc40ae6dad2263af": {
+    "url": "https://twas.org/opportunity/anso-cas-twasunesco-phd-scholarship",
+    "match": {
+      "title": "ANSO-CAS-TWAS/UNESCO PhD Scholarship (China)",
+      "cycle": [
+        null,
+        "2026/2027 call"
+      ],
+      "deadline": "2027-02-28"
+    },
+    "patterns": [
+      "ANSO-CAS-TWAS/UNESCO PhD Scholarship",
+      "OPENING DATE OF CALL: 17 November 2026",
+      "CLOSING DATE OF CALL: 28 February 2027\\b",
+      "Deadline for Applicants and Referees: 28 February 2027 \\(Beijing Time\\)"
+    ],
+    "updates": {
+      "title_ar": "منحة ANSO وCAS وTWAS واليونسكو للدكتوراه في الصين",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Asia/Shanghai",
+      "cycle": "2026/2027 call",
+      "opens_at": "2026-11-17"
+    },
+    "open_evidence": "date_window",
+    "note": "للمتقدمين من الدول النامية. تحقّق من شرط العمر ومواعيد الجامعة المختارة. لا يجوز التقديم للمنحة في USTC وUCAS معاً. يشمل الموعد خطابات التوصية."
   }
 }
