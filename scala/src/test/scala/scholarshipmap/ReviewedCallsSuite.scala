@@ -341,8 +341,9 @@ class ReviewedCallsSuite extends munit.FunSuite {
       "2027-02-28", "2027-02-28T23:59:00+01:00")
   }
 
-  test("admission-based undergraduate aid needs live evidence and has no invented scholarship cutoff") {
+  test("undergraduate aid without a published cutoff needs current evidence") {
     val calls = Seq(
+      ("finder-2553", "2027-05-29", "Sydney International Undergraduate Academic Excellence Scholarship. 100% tuition fees and SSAF. Currently open N/A How to apply Applications for Semester 1, 2027 are now closed. Applications are welcome from students commencing their studies in Semester 2, 2027. Completion of an online application form. " + rules("finder-2553")("award_conditions")(0).str),
       ("finder-2414", "2027-01-07", "Gaza Scholarship. University of the People is offering scholarships. Students residing in, or originally from, Gaza. A bachelor’s degree online. Students may apply online and do not need to complete a separate scholarship application."),
       ("finder-5672", "2027-01-08", "Women in Engineering Leadership Scholarship. Female international students. Hawthorn campus for the first time in 2027. 30 per cent off. Bachelor of Engineering (Honours). No extra application needed. We automatically consider you.")
     )
@@ -354,6 +355,12 @@ class ReviewedCallsSuite extends munit.FunSuite {
       val verified = Verification.fromHtml(source, rule, evidence, now)
       assertEquals(Catalog.applicationState(verified, now), "open")
       assertEquals(verified("open_evidence"), Str("rolling"))
+      if (id == "finder-2553") {
+        for (change <- Seq(evidence.replace("Semester 2", "Semester 1"),
+            evidence.replace("open N/A", "open 29 May"), evidence + " The scholarship is not available.")) {
+          assertEquals(Verification.fromHtml(verified, rule, change, now)("official_verified_at"), Null)
+        }
+      }
       assertEquals(verified("deadline"), Null)
       assertEquals(verified("deadline_confidence"), Str("unknown"))
       assertEquals(Verification.fromHtml(verified, rule, evidence, now), verified)

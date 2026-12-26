@@ -3107,5 +3107,35 @@
       "deadline_text": "1 January 2027 · regular admission (need-based aid by 1 February)"
     },
     "note": "للمتقدمين الدوليين في الجولة العادية، قدّم طلب القبول حتى 1 كانون الثاني. موعد المساعدة حسب الحاجة 1 شباط مع شهادة المسؤولية المالية ونموذج CSS. تتوقع الجامعة استئناف خدمة CSS في 15 كانون الثاني وتؤكد أن التعطل لن يؤثر على الأهلية. انتهى موعد منح التميز المبكر."
+  },
+  "finder-2553": {
+    "url": "https://www.sydney.edu.au/scholarships/e/sydney-international-undergraduate-academic-excellence-scholarship.html",
+    "match": {
+      "title": "Sydney International Undergraduate Academic Excellence Scholarship (University of Sydney)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-05-29",
+        null
+      ]
+    },
+    "patterns": [
+      "Sydney International Undergraduate Academic Excellence Scholarship",
+      "100% tuition fees and SSAF",
+      "Currently open N/A How to apply",
+      "Applications for Semester 1, 2027 are now closed\\. Applications are welcome from students commencing their studies in Semester 2, 2027\\.",
+      "completion of an online application form"
+    ],
+    "award_conditions": [
+      "The scholarship is not available for combined degrees with a postgraduate component, the Bachelor of Arts (Dual Degree, Sciences Po, France), Bachelor of Economics (Dual Degree, Sciences Po, France) and degrees that include the Bachelor of Advanced Studies."
+    ],
+    "review_until": "2027-01-01T00:00:00Z",
+    "updates": {
+      "deadline": null,
+      "deadline_text": "",
+      "deadline_confidence": "unknown",
+      "deadline_timezone": null
+    },
+    "open_evidence": "rolling",
+    "note": "التقديم متاح للفصل الثاني 2027 فقط. أغلق الفصل الأول. يشترط تقديم طلب لدرجة بكالوريوس مؤهلة وتعبئة نموذج المنحة الإلكتروني. لا تعلن الجامعة موعد إغلاق محدداً، وتُستثنى بعض الدرجات المزدوجة."
   }
 }
