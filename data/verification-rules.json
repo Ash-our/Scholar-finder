@@ -3065,5 +3065,47 @@
     },
     "open_evidence": "date_window",
     "note": "لمواطني الدول الأفريقية فقط. قدّم طلب الدراسة واختر أوبسالا أولاً بحلول 15 كانون الثاني. يُرسل رابط طلب المنحة للمؤهلين في 16 كانون الثاني وتغلق المنحة في 1 شباط. تغطي الرسوم الدراسية دون المعيشة."
+  },
+  "scholarpal-4f7b0cbada7b35034eda03d5": {
+    "url": "https://financialaid.richmond.edu/undergraduate/apply/international.html",
+    "match": {
+      "title": "Financial Aid For International Students The University Of Richmond The United States",
+      "cycle": null,
+      "deadline": [
+        "2027-02-01",
+        "2027-01-01"
+      ]
+    },
+    "patterns": [
+      "International Students and Non-U.S. Citizens",
+      "need-based financial aid for the 2027-28 academic year",
+      "University of Richmond Certification of Financial Responsibility",
+      "2027-28 CSS Profile application",
+      "Early Decision II February 1 Regular Decision February 1"
+    ],
+    "supporting_pages": [
+      {
+        "url": "https://admission.richmond.edu/process/regular-decision.html",
+        "patterns": [
+          "Regular Decision - Undergraduate Admission - University of Richmond",
+          "January 1 Admission application due",
+          "February 1 Need-based financial aid application due"
+        ]
+      },
+      {
+        "url": "https://financialaid.richmond.edu/undergraduate/apply/index.html",
+        "patterns": [
+          "College Board expects CSS Profile services to resume by January 15, 2027",
+          "service disruption will not affect your eligibility for financial aid at Richmond"
+        ]
+      }
+    ],
+    "updates": {
+      "deadline": "2027-01-01",
+      "deadline_timezone": "America/New_York",
+      "deadline_confidence": "confirmed",
+      "deadline_text": "1 January 2027 · regular admission (need-based aid by 1 February)"
+    },
+    "note": "للمتقدمين الدوليين في الجولة العادية، قدّم طلب القبول حتى 1 كانون الثاني. موعد المساعدة حسب الحاجة 1 شباط مع شهادة المسؤولية المالية ونموذج CSS. تتوقع الجامعة استئناف خدمة CSS في 15 كانون الثاني وتؤكد أن التعطل لن يؤثر على الأهلية. انتهى موعد منح التميز المبكر."
   }
 }

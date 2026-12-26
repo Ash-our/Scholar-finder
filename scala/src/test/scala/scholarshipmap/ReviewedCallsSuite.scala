@@ -116,6 +116,13 @@ class ReviewedCallsSuite extends munit.FunSuite {
     assertEquals(Verification.fromHtml(fresh, rule, evidence.replace("Africa", "Asia"), opening, _ => Some(dates))("official_verified_at"), Null)
   }
 
+  test("Richmond requires regular admission before the need-based aid deadline") {
+    checkCall("scholarpal-4f7b0cbada7b35034eda03d5", "International Students and Non-U.S. Citizens. Need-based financial aid for the 2027-28 academic year. University of Richmond Certification of Financial Responsibility. 2027-28 CSS Profile application. Early Decision II February 1 Regular Decision February 1.",
+      "2027-02-01", "2027-01-01", Seq(
+        "Regular Decision - Undergraduate Admission - University of Richmond. January 1 Admission application due. February 1 Need-based financial aid application due.",
+        "College Board expects CSS Profile services to resume by January 15, 2027. The service disruption will not affect your eligibility for financial aid at Richmond."))
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")
