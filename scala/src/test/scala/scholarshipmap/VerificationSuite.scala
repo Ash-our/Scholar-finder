@@ -51,6 +51,27 @@ class VerificationSuite extends munit.FunSuite {
     simple("review_until") = "2026-11-25T00:00:00Z"
     assertEquals(Verification.fromHtml(award, simple, html, now)("official_verified_at"), Null)
   }
+  test("undergraduate review notes cannot confer an open badge or replace newer evidence") {
+    val root = Paths.get("")
+    val cases = ujson.read(java.nio.file.Files.readString(root.resolve("data/curation.json"))).obj
+      .filter { case (_, rule) => Json.str(rule, "verification_note").startsWith("مراجعة 26 كانون الأول 2026.") }
+    assertEquals(cases.size, 13)
+    for ((id, rule) <- cases) {
+      val row = Domain.scholarship(Json.merge(Obj.from(rule("_match").obj), Obj("id" -> id, "source_id" -> id.takeWhile(_ != '-'),
+        "source_record_id" -> id, "source_url" -> "https://example.org/listing", "fetched_at" -> reviewTime.toString)))
+      val noted = Enrichment.curate(row, root)
+      assertEquals(noted("verification_note"), rule("verification_note"), id)
+      assertEquals(noted("deadline"), row("deadline"), id)
+      assertEquals(noted("official_verified_at"), Null, id)
+      assertEquals(Catalog.applicationState(noted, reviewTime), "unverified", id)
+      for (change <- Seq(Obj("deadline" -> "2028-01-01"), Obj("official_verified_at" -> reviewTime.toString),
+          Obj("verification_note" -> "Newer review"), Obj("reported_status" -> "closed"))) {
+        val changed = Json.merge(row, change)
+        assertEquals(Enrichment.curate(changed, root), changed, id)
+      }
+    }
+  }
+
   test("curation is scoped to reviewed title, cycle and source deadline") {
     val root = Paths.get("").toAbsolutePath
     val fresh = Json.copy(award); fresh("id") = "finder-5138"; fresh("source_id") = "finder"; fresh("source_record_id") = "5138"

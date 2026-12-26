@@ -359,5 +359,168 @@
       "reported_status": "unknown"
     },
     "reported_status": "closed"
+  },
+  "scholarpal-9c0fe6812c823df1ad6d2e70": {
+    "_match": {
+      "title": "Griffith University Vice Chancellor's International Scholarship",
+      "cycle": null,
+      "deadline": "2027-01-02",
+      "official_url": "https://www.griffith.edu.au/international/scholarships-finance/scholarships/vice-chancellors-international-scholarship",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "deadline_confidence": "unknown",
+    "verification_note": "مراجعة 26 كانون الأول 2026. الموعد في 2 كانون الثاني مخصّص لمن ينهون الصف الثاني عشر الأسترالي فقط. انتهت الجولة العامة للفصل الأول. تذكر الجامعة 10 نيسان للفصل الثاني مع اشتراط الحصول على عرض قبول."
+  },
+  "finder-6230": {
+    "_match": {
+      "title": "NYU Abu Dhabi need-based financial aid for undergraduates",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-05",
+      "official_url": "https://nyuad.nyu.edu/en/apply/undergraduate/scholarships-and-financial-aid/apply-for-financial-aid.html",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "verification_note": "مراجعة 26 كانون الأول 2026. 5 كانون الثاني موعد القبول العادي. بعد تعطل خدمة CSS أعلنت الجامعة أن الموعد المالي للقرار المبكر الثاني هو 22 كانون الثاني، وللقبول العادي 1 شباط. تحقّق من عودة الخدمة."
+  },
+  "finder-6443": {
+    "_match": {
+      "title": "Bard College Berlin scholarships for students from areas of crisis and conflict (PIESC) 2027/28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-10",
+      "official_url": "https://berlin.bard.edu/admissions/finances/scholarships/",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "verification_note": "مراجعة 26 كانون الأول 2026. الموعد في 10 كانون الثاني الساعة 23:59 بتوقيت المتقدم هو للقبول العادي. راجع شروط برنامج PIESC ومتطلبات طلب المساعدة المالية بشكل منفصل."
+  },
+  "finder-6381": {
+    "_match": {
+      "title": "Imperial Inspires Scholarships 2027–28 (bachelor's)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-13",
+      "official_url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/imperial-inspires-scholarships-undergraduate-20272028.php",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "verification_note": "مراجعة 26 كانون الأول 2026. تذكر صفحة المنحة أنها لا تستقبل الطلبات حالياً. موعد UCAS لمعظم البرامج 13 كانون الثاني، وقد انتهى موعد الطب. للمَدعوّين موعد المنحة 5 شباط الساعة 23:59 بتوقيت بريطانيا."
+  },
+  "finder-6159": {
+    "_match": {
+      "title": "Georgetown University in Qatar need-based financial aid",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-15",
+      "official_url": "https://www.qatar.georgetown.edu/admissions/how-to-apply/",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "verification_note": "مراجعة 26 كانون الأول 2026. 15 كانون الثاني موعد أولوية طلب المساعدة عبر CSS. أعلنت الجهة المشغلة توقف الخدمة وتوقّعت استئنافها في اليوم نفسه. راجع الجامعة بشأن التقديم عند تعذّر الوصول."
+  },
+  "finder-4466": {
+    "_match": {
+      "title": "Lund University Global Scholarship Programme",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-15",
+      "official_url": "https://www.lunduniversity.lu.se/study/admission-degree-studies/scholarships-and-awards/lund-university-global-scholarship",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "verification_note": "مراجعة 26 كانون الأول 2026. 15 كانون الثاني يخص تقديم طلب الدراسة. تعرض صفحة المنحة إغلاق دورة 2026، ولم يتأكد فتح طلب مستقل للمنحة لعام 2027."
+  },
+  "scholarpal-969ccecde471a46de4db976d": {
+    "_match": {
+      "title": "Russian Government Quota scholarship (study at MISIS University)",
+      "cycle": null,
+      "deadline": "2027-01-15",
+      "official_url": "https://en.misis.ru/applicants/scholarships/quota/",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "deadline_confidence": "unknown",
+    "verification_note": "مراجعة 26 كانون الأول 2026. لم تؤكد الجامعة الموعد في 15 كانون الثاني. راجع إجراءات الحصة الحكومية لدى الجهة الروسية المسؤولة في بلدك. نشر لوائح القبول بحلول 20 كانون الثاني ليس موعداً لتقديم الطلبات."
+  },
+  "finder-6455": {
+    "_match": {
+      "title": "Nanyang Global Scholarship for undergraduates 2027 (NTU Singapore)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-20",
+      "official_url": "https://www.ntu.edu.sg/admissions/undergraduate/scholarships-and-awards/scholarship-opportunities/detail/nanyang-scholarship",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "deadline_confidence": "unknown",
+    "verification_note": "مراجعة 26 كانون الأول 2026. موعد 20 كانون الثاني يخص مسار شهادة NUS High School Diploma في تقويم القبول. تختلف مواعيد المؤهلات الدولية. قدّم طلب القبول قبل طلب المنحة."
+  },
+  "finder-6266": {
+    "_match": {
+      "title": "UCD Global Excellence Scholarships 2027/28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-05",
+      "official_url": "https://www.ucd.ie/global/study-at-ucd/scholarshipsfinances/scholarships/globalexcellencescholarships/",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "verification_note": "مراجعة 26 كانون الأول 2026. 5 شباط مهلة لطلب البرنامج لمن يحتاجون عرض قبول وفق الحاشية الإقليمية. لمنحة البكالوريوس، الموعد 1 شباط لأمريكا الشمالية، و28 شباط للشرق الأوسط وأفريقيا وباكستان، و31 آذار لباقي المناطق."
+  },
+  "scholars4dev-32383": {
+    "_match": {
+      "title": "ASEAN Undergraduate Scholarships at National University of Singapore",
+      "cycle": "Academic Year 2027-28",
+      "deadline": "2027-02-17",
+      "official_url": "https://nus.edu.sg/oam/scholarships/scholarships-for-freshmen-international-students/asean-undergraduate-scholarship",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "deadline_confidence": "unknown",
+    "verification_note": "مراجعة 26 كانون الأول 2026. يُنظر تلقائياً في طلبات مواطني دول آسيان المؤهلين باستثناء سنغافورة عبر طلب القبول. راجع تقويم مؤهلك، فموعد 17 شباط مرتبط بمسارات منها المؤهلات الدولية عدا البكالوريا الدولية."
+  },
+  "scholars4dev-5802": {
+    "_match": {
+      "title": "Wells Mountain Initiative Scholars Program for Developing Country Students",
+      "cycle": "2027",
+      "deadline": "2027-03-01",
+      "official_url": "https://www.wellsmountaininitiative.org/prospective-scholars/",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "deadline_confidence": "unknown",
+    "verification_note": "مراجعة 26 كانون الأول 2026. لم يتسنَّ تأكيد موعد 1 آذار لدورة 2027 من إعلان رسمي متاح. تأكّد من دليل الدورة الحالية وبوابة التقديم قبل الاعتماد على الموعد."
+  },
+  "finder-6074": {
+    "_match": {
+      "title": "LSE Access to Education Scholarships (Palestinian students)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-04-22",
+      "official_url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/access-to-education",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "deadline_confidence": "unknown",
+    "verification_note": "مراجعة 26 كانون الأول 2026. صفحة الإعلان المرتبطة تخص الدراسات العليا. للبكالوريوس صفحة مستقلة للمتقدمين الحاصلين على عرض قبول. لم يتأكد موعد 22 نيسان لطلبات البكالوريوس لعام 2027."
+  },
+  "finder-1043": {
+    "_match": {
+      "title": "ZIBS Hai Scholarship",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-05-31",
+      "official_url": "https://zibs.zju.edu.cn/enzibs/83755/list.htm",
+      "reported_status": "unknown",
+      "official_verified_at": null,
+      "verification_note": ""
+    },
+    "deadline_confidence": "unknown",
+    "verification_note": "مراجعة 26 كانون الأول 2026. تعلن صفحة البكالوريوس موعد 31 أيار ومنحة باسم ZIBS. لم يتأكد أن منحة Hai المذكورة في الإعلان متاحة لطلاب البكالوريوس في هذه الدورة."
   }
 }
