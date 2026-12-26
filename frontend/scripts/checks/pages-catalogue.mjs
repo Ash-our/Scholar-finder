@@ -7,6 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { onRequest } from "../../../functions/api/catalogue.js";
 import { saveCatalogue } from "../save-catalogue.mjs";
+import { applyChecks } from "../refresh-pages-catalogue.mjs";
 import { exportCatalogue } from "../export-pages-catalogue.mjs";
 import { includeSourcePath } from "../pages-source-archive.mjs";
 import {
@@ -103,6 +104,33 @@ test("reviewed updates round trip and reject changes without a new checksum", ()
     () => readReviewedCatalogue(JSON.stringify(modified)),
     /recorded SHA-256/,
   );
+});
+
+test("a refresh can only replace reviewed evidence, preserving record identity and source facts", () => {
+  const previous = publicCatalogue({ version: 1, generated_at: generatedAt, items: data });
+  const start = Date.parse(generatedAt) + 3 * 86_400_000;
+  const end = start + 1000;
+  const update = {
+    id: previous.items[0].id, official_url: "https://example.org/award",
+    official_verified_at: new Date(start).toISOString(), open_evidence: "accepting_applications",
+    identity_resolved: true, reported_status: "open",
+  };
+  const apply = changes => applyChecks(previous, changes, start, end);
+  assert.equal(apply([]), previous);
+  const next = apply([update]);
+  assert.equal(next.generated_at, new Date(end).toISOString());
+  assert.deepEqual(next.items[0], { ...previous.items[0], ...update });
+  assert.deepEqual(next.items.slice(1), previous.items.slice(1));
+  const closed = { ...update, reported_status: "closed", official_verified_at: null, open_evidence: null };
+  assert.equal(apply([closed]).items[0].reported_status, "closed");
+  assert.throws(() => apply([update, update]), /Duplicate/);
+  assert.throws(() => apply([{ ...update, id: "unmapped" }]), /Unknown/);
+  for (const extra of [{ cycle: "2030" }, { title: "Other" }, { fetched_at: generatedAt }, { profile: {} }]) {
+    assert.throws(() => apply([{ ...update, ...extra }]), /unexpected/);
+  }
+  for (const time of [generatedAt, new Date(end + 1).toISOString(), null]) {
+    assert.throws(() => apply([{ ...update, official_verified_at: time }]), /verification/);
+  }
 });
 
 test("interleaved changes and incomplete pages fail without publishing", async () => {
