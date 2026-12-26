@@ -1,48 +1,80 @@
+import {
+  publicActivity,
+  publicCatalogue,
+} from "../scripts/public-catalogue.mjs";
 import { degreeLabels, fieldLabels } from "./labels";
 import register from "../../data/countries.json";
 import type { Metadata } from "./types";
 import { savedApplicationState } from "./saved-application-state";
 import { savedInsights } from "./saved-insights";
-import { searchSavedCatalogue, type SavedCatalogue } from "./saved-scholarships";
+import {
+  searchSavedCatalogue,
+  type SavedCatalogue,
+} from "./saved-scholarships";
 import { savedSources } from "./saved-sources";
 
-export { savedApplicationState, savedInsights, savedSources, searchSavedCatalogue };
+export {
+  savedApplicationState,
+  savedInsights,
+  savedSources,
+  searchSavedCatalogue,
+};
 
-let savedCatalogue: Promise<SavedCatalogue> | undefined;
+const api = "/api/catalogue";
+const packaged = "/data/catalogue.json";
+let savedCatalogue: SavedCatalogue | undefined;
+let pending: Promise<boolean> | undefined;
 
 async function loadSnapshot(path: string) {
   const response = await fetch(path, {
-    cache: "no-store",
+    cache: path === api ? "no-store" : "no-cache",
     signal: AbortSignal.timeout(8000),
   });
   if (response.status !== 200) throw new Error();
-  const snapshot: SavedCatalogue = await response.json();
-  if (
-    snapshot.version !== 1 ||
-    !Number.isFinite(Date.parse(snapshot.generated_at)) ||
-    !Array.isArray(snapshot.items) ||
-    !snapshot.items.length
-  ) throw new Error();
+  const value = await response.json();
+  const snapshot = publicCatalogue(value);
+  if (path === api && value.activity) {
+    snapshot.activity = publicActivity(value.activity);
+  }
   return snapshot;
 }
 
-function getSavedCatalogue() {
-  savedCatalogue ??= loadSnapshot("/api/catalogue")
-    .catch(() => loadSnapshot("/data/catalogue.json"))
-    .catch(() => {
-      savedCatalogue = undefined;
-      throw new Error("تعذر تحميل الفهرس المحفوظ. حاول مجددًا.");
-    });
+async function selectLatest() {
+  // A successful API response can predate the catalogue packaged with Pages.
+  const results = await Promise.allSettled([
+    loadSnapshot(api),
+    loadSnapshot(packaged),
+  ]);
+  const before = savedCatalogue;
+  for (const result of results) {
+    if (result.status === "rejected") continue;
+    const next = result.value;
+    if (
+      !savedCatalogue ||
+      Date.parse(next.generated_at) > Date.parse(savedCatalogue.generated_at)
+    ) {
+      savedCatalogue = next;
+    }
+  }
+  return savedCatalogue !== before;
+}
+
+function checkSnapshots() {
+  pending ??= selectLatest().finally(() => {
+    pending = undefined;
+  });
+  return pending;
+}
+
+async function getSavedCatalogue() {
+  if (!savedCatalogue) await checkSnapshots();
+  if (!savedCatalogue)
+    throw new Error("تعذر تحميل الفهرس المحفوظ. حاول مجددًا.");
   return savedCatalogue;
 }
 
 export async function refreshSavedCatalogue() {
-  if (!savedCatalogue) return false;
-  const before = await savedCatalogue;
-  const next = await loadSnapshot("/api/catalogue");
-  if (Date.parse(next.generated_at) <= Date.parse(before.generated_at)) return false;
-  savedCatalogue = Promise.resolve(next);
-  return true;
+  return savedCatalogue ? checkSnapshots() : false;
 }
 
 export async function requestSaved<T>(path: string): Promise<T> {
@@ -80,9 +112,11 @@ export async function requestSaved<T>(path: string): Promise<T> {
     } as T;
   }
   if (route === "/sources") {
-    return (snapshot.activity
-      ? { ...snapshot.activity, saved_at: snapshot.generated_at }
-      : savedSources(snapshot)) as T;
+    return (
+      snapshot.activity
+        ? { ...snapshot.activity, saved_at: snapshot.generated_at }
+        : savedSources(snapshot)
+    ) as T;
   }
   throw new Error("هذه الخدمة متاحة في النسخة المحلية");
 }

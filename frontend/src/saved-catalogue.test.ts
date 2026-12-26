@@ -1,10 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   savedApplicationState,
   savedInsights,
   savedSources,
-  requestSaved,
-  refreshSavedCatalogue,
   searchSavedCatalogue,
 } from "./saved-catalogue";
 import type { Scholarship } from "./types";
@@ -78,30 +76,108 @@ const snapshot = {
 };
 const now = Date.parse(snapshot.generated_at);
 
-describe("saved catalogue", () => {
-  it("falls back to the static snapshot and refreshes listings and source activity together", async () => {
-    const newer = {
-      ...snapshot,
-      generated_at: "2026-12-14T12:00:00Z",
-      items: [...snapshot.items, { ...listing, id: "new" }],
-      activity: { streaming: null, sources: [], schedule: null },
-    };
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(null, { status: 503 }))
-      .mockResolvedValueOnce(Response.json(snapshot))
-      .mockResolvedValueOnce(Response.json(newer))
-      .mockResolvedValueOnce(Response.json(snapshot));
-    vi.stubGlobal("fetch", fetchMock);
-    try {
-      expect(await requestSaved("/scholarships?status=all")).toMatchObject({total: 3});
-      expect(await refreshSavedCatalogue()).toBe(true);
-      expect(await refreshSavedCatalogue()).toBe(false);
-      expect(await requestSaved("/scholarships?status=all")).toMatchObject({total: 4});
-      expect(await requestSaved("/sources")).toEqual({...newer.activity, saved_at: newer.generated_at});
-    } finally {
-      vi.unstubAllGlobals();
-    }
+describe("Pages snapshot selection", () => {
+  const api = "/api/catalogue";
+  const packaged = "/data/catalogue.json";
+  const newer = {
+    ...snapshot,
+    generated_at: "2026-12-14T12:00:00Z",
+    items: [...snapshot.items, { ...listing, id: "new" }],
+  };
+  const activity = {
+    streaming: null,
+    sources: [
+      {
+        id: "official",
+        name: "Official",
+        adapter: true,
+        note: null,
+        url: listing.source_url,
+        last_run: null,
+      },
+    ],
+    schedule: null,
+  };
+
+  async function load(files: Record<string, unknown>) {
+    vi.resetModules();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (path: string) =>
+        path in files
+          ? Response.json(files[path])
+          : new Response(null, { status: 503 }),
+      ),
+    );
+    return import("./saved-catalogue");
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("uses the newer packaged catalogue even when the API succeeds", async () => {
+    const { requestSaved } = await load({
+      [api]: { ...snapshot, activity },
+      [packaged]: newer,
+    });
+    expect(await requestSaved("/scholarships?status=all")).toMatchObject({
+      total: 4,
+    });
+    expect(await requestSaved("/scholarships/new")).toMatchObject({
+      id: "new",
+    });
+    expect(await requestSaved("/sources")).toMatchObject({
+      sources: [{ snapshot: { count: 4 } }],
+    });
   });
+
+  it("picks up a new deployment on refresh and keeps it through outages and rollbacks", async () => {
+    const files: Record<string, unknown> = { [api]: snapshot };
+    const { requestSaved, refreshSavedCatalogue } = await load(files);
+    expect(await requestSaved("/scholarships?status=all")).toMatchObject({
+      total: 3,
+    });
+    files[packaged] = newer;
+    expect(await refreshSavedCatalogue()).toBe(true);
+    delete files[packaged];
+    expect(await refreshSavedCatalogue()).toBe(false);
+    delete files[api];
+    expect(await refreshSavedCatalogue()).toBe(false);
+    expect(await requestSaved("/scholarships?status=all")).toMatchObject({
+      total: 4,
+    });
+  });
+
+  it("refreshes listings and activity together when the API catches up", async () => {
+    const files: Record<string, unknown> = { [packaged]: snapshot };
+    const { requestSaved, refreshSavedCatalogue } = await load(files);
+    expect(await requestSaved("/scholarships?status=all")).toMatchObject({
+      total: 3,
+    });
+    files[api] = { ...newer, activity };
+    expect(await refreshSavedCatalogue()).toBe(true);
+    expect(await refreshSavedCatalogue()).toBe(false);
+    expect(await requestSaved("/scholarships?status=all")).toMatchObject({
+      total: 4,
+    });
+    expect(await requestSaved("/sources")).toEqual({
+      ...activity,
+      saved_at: newer.generated_at,
+    });
+  });
+
+  it("retries after a failed load and ignores invalid snapshots with newer dates", async () => {
+    const files: Record<string, unknown> = {};
+    const { requestSaved } = await load(files);
+    await expect(requestSaved("/scholarships")).rejects.toThrow("تعذر تحميل");
+    files[api] = { ...newer, items: [listing, listing] };
+    files[packaged] = snapshot;
+    expect(await requestSaved("/scholarships?status=all")).toMatchObject({
+      total: 3,
+    });
+  });
+});
+
+describe("saved catalogue", () => {
   it("filters and paginates the listings without limiting the map to the current page", () => {
     const all = searchSavedCatalogue(
       snapshot,
