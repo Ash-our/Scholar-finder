@@ -67,6 +67,12 @@ class ReviewedCallsSuite extends munit.FunSuite {
         "No tuition or course fees. Bachelor of Music and Preparatory Program at the Akademie receive a means-independent, non-repayable monthly grant."))
   }
 
+  test("KAIST checks the regular autumn round and the scholarship election together") {
+    checkCall("finder-6451", "KAIST Scholarship. Applicants of International Student Admission. Application Period Same as Admission Application. Just check “KAIST scholarship” on the Statement of Financial Resources.",
+      "2027-01-14", "2027-01-14T18:00:00+09:00", Seq(
+        "Application Timeline for 2027 Admissions. Regular Admissions Spring Track Fall Track Fall Track Only Application Period & Document Submission November 10, 2026 ~ January 14, 2027, 6:00 PM (KST) Recommendation Letter Submission January 21, 2027, 6:00 PM (KST)"))
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")

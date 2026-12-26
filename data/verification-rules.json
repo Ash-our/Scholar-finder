@@ -2862,5 +2862,52 @@
     },
     "open_evidence": "date_window",
     "note": "الطلب عبر SlideRoom لبكالوريوس الموسيقى أو البرنامج التحضيري. 15 كانون الأول موعد موصى به، وتُقبل الملفات المكتملة حتى 8 كانون الثاني. لا توجد رسوم دراسية ويحصل المسجلون في هذين البرنامجين على منحة شهرية. المبلغ المنشور يخص 2026–2027."
+  },
+  "finder-6451": {
+    "url": "https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist",
+    "match": {
+      "title": "KAIST Scholarship for international bachelor's students, autumn 2027 (South Korea)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-14",
+        "2027-01-14T18:00:00+09:00"
+      ]
+    },
+    "listings": [
+      {
+        "title": "KAIST Undergraduate Scholarships for International Students",
+        "cycle": "Fall 2027",
+        "deadline": [
+          "2027-01-14",
+          "2027-01-14T18:00:00+09:00"
+        ]
+      }
+    ],
+    "patterns": [
+      "KAIST Scholarship",
+      "Applicants of International Student Admission",
+      "Application Period Same as Admission Application",
+      "check “KAIST scholarship” on the Statement of Financial Resources"
+    ],
+    "supporting_pages": [
+      {
+        "url": "https://admission.kaist.ac.kr/intl-undergraduate/application/ApplicationGuide/ApplicationTimeline",
+        "patterns": [
+          "Application Timeline for 2027 Admissions",
+          "Regular Admissions Spring Track Fall Track Fall Track Only",
+          "Application Period & Document Submission.{0,62}November 10, 2026 ~ January 14, 2027, 6:00 PM \\(KST\\)",
+          "Recommendation Letter Submission.{0,50}January 21, 2027, 6:00 PM \\(KST\\)"
+        ]
+      }
+    ],
+    "updates": {
+      "deadline": "2027-01-14T18:00:00+09:00",
+      "deadline_timezone": "Asia/Seoul",
+      "deadline_confidence": "confirmed",
+      "deadline_text": "14 January 2027 · 18:00 KST",
+      "opens_at": "2026-11-10"
+    },
+    "open_evidence": "date_window",
+    "note": "للقبول الدولي العادي في خريف 2027، اختر منحة KAIST ضمن بيان الموارد المالية في طلب القبول. آخر موعد للطلب والوثائق 14 كانون الثاني الساعة 6 مساءً بتوقيت كوريا، وللتوصية 21 كانون الثاني في الساعة نفسها."
   }
 }
