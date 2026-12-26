@@ -62,9 +62,19 @@ Only `/api/catalogue` uses a Pages Function. It checks publisher approval before
 
 The Pages build writes to `frontend/dist-pages` and produces `/data/catalogue.json`, `/downloads/scholar-finder.zip`, and, on Windows, `/downloads/scholar-finder-windows.exe`. It checks the Pages size limit and verifies the release embedded in the launcher. The ZIP uses the Git commit being built and skips runtime directories, `.env` files other than the root `.env.example`, and common credential and private-key filenames. The regular `npm run build` writes `frontend/dist` for the local Scala server.
 
-## Refresh the static fallback
+## Scheduled verification of the Git fallback
 
-The published service reads D1 first. The following manual process updates the fallback when the shared service is unavailable.
+[Refresh Git fallback](https://github.com/Ash-our/Scholar-finder/actions/workflows/refresh-fallback.yml) checks official pages at 04:23 UTC on days 1, 4, 7, 10, 13, 16, 19, 22, 25, 28 and 31 of each month. This leaves at least one more scheduled attempt before the seven-day verification window ends if a check fails. GitHub can delay scheduled jobs. Review failures in Actions, especially if two runs in a row miss the same source.
+
+The job reads the checked-in catalogue and uses the same official evidence rules and source adapters as the local project. It keeps source IDs, original collection dates and intake years intact. An unreachable site leaves its previous verification time untouched. Evidence that contradicts the current call removes the open badge. A deadline still closes a call even if its verification is recent.
+
+A successful refresh checks the public fields, checksum and Pages build before pushing only `data/pages-catalogue.json` to a dedicated branch and `main` together. If `main` moves while checks run, rerun from the updated branch. The job explicitly starts the Windows release for the new commit. Cloudflare D1 and deployments stay separate. The website reads D1 first and uses the packaged fallback if the API is unavailable.
+
+To preview, choose **Run workflow** on `main` with publishing unchecked. Inspect the **reviewed-fallback** artifact. Select the publishing option to update Git on a manual run. For a local check, run `sbt writeRuntimeClasspath` with JDK 21 followed by `npm --prefix frontend run catalogue:refresh` with Node 24. Review the diff before committing.
+
+## Export a full fallback from the live project
+
+Use this process to bring in newly collected listings, changed programme cycles or richer source metadata.
 
 1. Run the ordinary [local project](operations.md) with its live Scala catalogue. Let the collector finish and then confirm Spark has stored its updates. The local API must be healthy and serving the intended catalogue.
 2. Export the public fields from the repository root.

@@ -1,0 +1,101 @@
+name: Refresh Git fallback
+
+on:
+  schedule:
+    # At most three days between attempts, including across month boundaries.
+    - cron: "23 4 1,4,7,10,13,16,19,22,25,28,31 * *"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Push the tested catalogue to a new branch and main
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: refresh-git-fallback
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'Ash-our/Scholar-finder' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.18.0
+      - name: Compile and test the official page checks
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/scala-sbt/sbt-launch/1.13.1/sbt-launch-1.13.1.jar -o "$RUNNER_TEMP/sbt.jar"
+          echo "b73aabc037a4b6e06b5d07d36edd026a97c3ac11c2f7e0d6f581d8efa47472e8  $RUNNER_TEMP/sbt.jar" | sha256sum -c -
+          java -Xmx2g -Dsbt.override.build.repos=true -Dsbt.repository.config="$PWD/infra/sbt-repositories" \
+            -Dsbt.supershell=false -jar "$RUNNER_TEMP/sbt.jar" \
+            'testOnly scholarshipmap.FallbackRefreshSuite scholarshipmap.ReviewedCallsSuite scholarshipmap.VerificationSuite scholarshipmap.AwardPagesSuite' writeRuntimeClasspath
+      - name: Refresh and test the public snapshot
+        run: |
+          set -euo pipefail
+          npm --prefix frontend ci
+          npm --prefix frontend run catalogue:refresh
+          npm --prefix frontend run test:pages
+          npm --prefix frontend run build:pages
+      - id: diff
+        name: Check for changes
+        run: |
+          git diff --check -- data/pages-catalogue.json
+          if ! git diff --quiet -- data/pages-catalogue.json; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          name: reviewed-fallback
+          path: data/pages-catalogue.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  publish:
+    needs: verify
+    if: needs.verify.outputs.changed == 'true' && (github.event_name == 'schedule' || inputs.publish)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: reviewed-fallback
+          path: ${{ runner.temp }}/verified
+      - name: Publish only the tested fallback without overwriting concurrent work
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          branch="data/fallback-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          cp "$RUNNER_TEMP/verified/pages-catalogue.json" data/pages-catalogue.json
+          git add -- data/pages-catalogue.json
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'data(pages): refresh official scholarship evidence'
+          git push --atomic origin "HEAD:refs/heads/$branch" HEAD:refs/heads/main
+      # Push events from GITHUB_TOKEN do not start the normal release workflow.
+      - name: Build the Windows launcher for the new main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run windows-release.yml --ref main
