@@ -28,6 +28,7 @@ Each approval links the listings for one award and intake. The table covers the 
 | [KAUST Fellowship](https://admissions.kaust.edu.sa/fees-funding) | **Approved** | KAUST’s [admissions calendar](https://admissions.kaust.edu.sa/how-to-apply/admission-timelines) identifies 3 January 2027 as round two for Fall 2027. Both entries cover graduate tuition, housing and a stipend for that intake. External sponsorship may affect eligibility. |
 | [KTH Scholarship](https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827) | **Approved** | Both describe the tuition award for a first-choice master’s programme, closing 15 January 2027. The other scholarships mentioned in one listing have separate eligibility rules. |
 | [GLOBE Erasmus Mundus](https://globe-master.eu/apply/) | **Approved** | Both refer to the third edition (2027–29). Stage one closes 4 January 2027. Applicants compete for the same 24-month scholarship with a €1,400 monthly stipend. |
+| [IMIM Erasmus Mundus](https://www.innovativemedicine.eu/application-form) | **Approved** | The IMIM form closes 4 January 2027 for the 2027–28 entry year. Both listings describe its [Erasmus Mundus funding](https://www.innovativemedicine.eu/scholarships), covering participation fees and €1,400 a month. |
 
 ## Record a decision
 
