@@ -25,6 +25,8 @@ logs/
 target/
 project/target/
 project/project/
+.bloop/
+/project/metals.sbt
 .bsp/
 .metals/
 .scala-build/
