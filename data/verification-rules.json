@@ -2316,5 +2316,304 @@
     },
     "open_evidence": "date_window",
     "note": "تحقّق من شروط الجنسية والإقامة والعمر لدى برنامج VLIRUOS. قدّم من خلال الجامعة المعنية واتبع خطوات طلب المنحة للبرنامج المحدد."
+  },
+  "finder-1154": {
+    "url": "https://eesic.eu/admission",
+    "match": {
+      "title": "Erasmus Mundus scholarship — EESIC, Master in Engineering for Environmental Sustainability and International Cooperation",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-18",
+        "2027-01-18T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "2027-2029 cohort of the EESIC EMJM is now open",
+      "APPLY HERE",
+      "deadline to apply is 18 Jan(?:ua|au)ry 2027 - 23:59 CET",
+      "final merit ranking will be awarded scholarships"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في الهندسة المستدامة EESIC",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Madrid",
+      "deadline_text": "18 January 2027, 23:59 CET",
+      "deadline": "2027-01-18T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "تُمنح المنح لأعلى المتقدمين ترتيباً. القبول بمقعد دون منحة يختلف عن الحصول على التمويل."
+  },
+  "finder-1158": {
+    "url": "https://www.kuleuven.be/scholarships/year/2027-2028/erasmus-mundus-joint-master-of-arts-in-sports-ethics-and-integrity-scholarship",
+    "match": {
+      "title": "MAiSI Erasmus Mundus Joint Master Scholarship 2027–2028 (Sports Ethics and Integrity)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-02-01",
+        "2027-02-01T12:00:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Sports Ethics and Integrity Scholarship \\(MAiSI\\)",
+      "Applications open 8 October 2026, 12\\.00 \\(CET\\)",
+      "Application deadline 1 February 2027, 12\\.00 \\(CET\\)",
+      "automatically considered for the EMJM"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في أخلاقيات الرياضة والنزاهة",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "deadline_text": "1 February 2027, 12:00 CET",
+      "opens_at": "2026-10-08T12:00:00+01:00",
+      "deadline": "2027-02-01T12:00:00+01:00"
+    },
+    "open_evidence": "date_window",
+    "note": "يُنظر في أهلية المتقدمين للمنحة مع طلب البرنامج. آخر موعد هو الظهر بتوقيت وسط أوروبا."
+  },
+  "finder-2841": {
+    "url": "https://lawgid.ius.bg.ac.rs/2026/11/30/call-for-applications-now-open-second-edition-of-the-lawgid-erasmus-mundus-joint-master-programme-academic-year-2027-2028/",
+    "match": {
+      "title": "Erasmus Mundus scholarship: LAWGID joint master in Law and Gender, Intersectionality and Diversity",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-15"
+    },
+    "patterns": [
+      "LAWGID",
+      "applications are now open",
+      "academic year 2027/2028\\b",
+      "Application period is from 1st of December 2026 until 15th of February 2027\\b",
+      "Erasmus Mundus scholarships are available to selected candidates"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في القانون والنوع الاجتماعي والتنوع",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Belgrade",
+      "opens_at": "2026-12-01"
+    },
+    "open_evidence": "date_window",
+    "note": "قدّم عبر منصة البرنامج. تتوفر المنح للمرشحين المختارين بعد التقييم."
+  },
+  "finder-2859": {
+    "url": "https://emlds.fcsh.unl.pt/",
+    "match": {
+      "title": "European Master in Linguistic Data Science (EMLDS): Erasmus Mundus Joint Master Scholarships, 2027-2029 cohort",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-29",
+        "2027-01-29T23:59:00Z"
+      ]
+    },
+    "patterns": [
+      "Applications are Open for the EMLDS 2027–2029 Cohort",
+      "exclusively for candidates applying for Erasmus Mundus Joint Master \\(EMJM\\) scholarships",
+      "Opening: 24 November 2026, 00:00 \\(WET\\)",
+      "Deadline: 29 January 2027, 23:59 \\(WET\\)"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في علوم البيانات اللغوية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Lisbon",
+      "deadline_text": "29 January 2027, 23:59 WET",
+      "opens_at": "2026-11-24T00:00:00Z",
+      "deadline": "2027-01-29T23:59:00Z"
+    },
+    "open_evidence": "date_window",
+    "note": "هذه الجولة مخصّصة للمتقدمين لمنح إيراسموس موندوس. للتمويل الذاتي جولة منفصلة."
+  },
+  "finder-2885": {
+    "url": "https://mipdal.eu/admission/",
+    "match": {
+      "title": "Erasmus Mundus scholarship — Master in Intellectual Property and Data Law (MIPDaL)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-15"
+    },
+    "patterns": [
+      "MIPDaL\\) for the academic year 2027/2028\\b",
+      "Erasmus Mundus scholarship",
+      "documents must be submitted in full by January 15th",
+      "scholarship holders and “early birds” will be on 15th January 2027\\b",
+      "APPLY"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في الملكية الفكرية وقانون البيانات",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Berlin"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط تقديم جميع الوثائق في المهلة الخاصة بالمنح. الموعد اللاحق يخص طلبات أخرى."
+  },
+  "finder-2888": {
+    "url": "https://filmmemory.eu/application/call-for-applicants",
+    "match": {
+      "title": "Erasmus Mundus scholarship — FilmMemory, Joint Master in European Film Heritage, History and Cultures",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-20",
+        "2027-01-20T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "FilmMemory is aimed",
+      "Application for 2027-2029 now open",
+      "Open application form",
+      "qualified for Erasmus Mundus Scholarships",
+      "submitted by 20 January 2027 at 11:59 PM \\(CET\\)"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في الذاكرة السينمائية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "deadline_text": "20 January 2027, 23:59 CET",
+      "deadline": "2027-01-20T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "المنحة تنافسية. أرفق ملفك ووثائق الدرجة والمؤهلات المطلوبة ضمن طلب البرنامج."
+  },
+  "finder-2901": {
+    "url": "https://www.replaymasters.eu/",
+    "match": {
+      "title": "Erasmus Mundus Scholarships for REPLAY, the European Master Program in Game Design (4th intake, starting September 2027)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-08"
+    },
+    "patterns": [
+      "REPLAY Game Design Masters",
+      "7 October 2026 – 8 January 2027\\b",
+      "Applications for the 4th intake are open until 8 January 2027\\b",
+      "eligible for an Erasmus Mundus scholarship",
+      "Apply now"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في تصميم الألعاب REPLAY",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Lisbon",
+      "opens_at": "2026-10-07"
+    },
+    "open_evidence": "date_window",
+    "note": "تُمنح منح الدفعة الرابعة على أساس التميز. تحقّق من متطلبات القبول وملف الأعمال."
+  },
+  "finder-4810": {
+    "url": "https://mastergeotech.uji.es/fees-fundings/erasmus-mundus-scholarships/",
+    "match": {
+      "title": "Erasmus Mundus Scholarships – Master of Science in Geospatial Technologies (GeoTech), 2027 intake",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-07"
+    },
+    "patterns": [
+      "Mastergeotech",
+      "Applications for Erasmus Mundus Scholarships 2027 Are Now Open",
+      "Deadline for scholarship application: January 7, 2027\\b",
+      "eligibility and selection criteria"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في تقنيات المعلومات الجغرافية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Madrid"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "راجع شروط البكالوريوس والوثائق المطلوبة في موعد طلب المنحة."
+  },
+  "finder-4982": {
+    "url": "https://master-international-law-erasmusmundus.eu",
+    "match": {
+      "title": "EMJM Scholarships 2027-2029: Erasmus Mundus Joint Master in International Law of Security, Peace and Sustainable Development (ILSPSD)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-04",
+        "2027-01-04T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "ILSPSD \\(2027–2029\\)",
+      "EMJM Scholarship is open until 4 January 2027 \\(23:59 CET\\)",
+      "Self-funded students can apply until 31 March 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في القانون الدولي والأمن والسلام",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "deadline_text": "4 January 2027, 23:59 CET",
+      "deadline": "2027-01-04T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "هذا آخر موعد للمنحة. مهلة مارس تخص الدراسة على النفقة الخاصة فقط."
+  },
+  "finder-4989": {
+    "url": "https://masterlive-vaccinology.eu/",
+    "match": {
+      "title": "Leading International Vaccinology Education (LIVE) — Erasmus Mundus Joint Master in International Vaccinology scholarships, 2027 start",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-20"
+    },
+    "patterns": [
+      "MyLIVE Application is now open",
+      "2027-28 \\(M2, 1-year\\) and 2027-29 \\(M1\\+M2, 2-year\\)",
+      "Master LIVE, is open until January 20, 2027\\b",
+      "EMJM label allows LIVE to grant scholarships"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في علوم اللقاحات LIVE",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Paris"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "التقديم عبر بوابة البرنامج. اختر سنة الدخول المناسبة لمؤهلك. تختلف فرص التمويل بحسب المسار."
+  },
+  "finder-6129": {
+    "url": "https://www.cybersure-master.eu/admission/how-to-apply",
+    "match": {
+      "title": "CYBERSURE Erasmus Mundus Joint Master in Cybersecurity and Assurance",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-04",
+        "2027-01-04T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "CYBERSURE",
+      "Application is open for intake 2027\\b",
+      "offering full scholarships and partial scholarships",
+      "November 16th\\. 2026 from 09:00 AM \\(GMT \\+1\\)",
+      "January 4th\\. 2027 23:59 PM \\(GMT \\+1\\)",
+      "Apply now!"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في الأمن السيبراني CYBERSURE",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "deadline_text": "4 January 2027, 23:59 GMT+1",
+      "opens_at": "2026-11-16T09:00:00+01:00",
+      "deadline": "2027-01-04T23:59:00+01:00"
+    },
+    "open_evidence": "date_window",
+    "note": "يشمل البرنامج منحاً كاملة وجزئية. الموعد النهائي بتوقيت وسط أوروبا."
+  },
+  "finder-6259": {
+    "url": "https://life.univ-cotedazur.eu/international/membiomed/how-to-apply",
+    "match": {
+      "title": "MemBioMed Erasmus Mundus Master: From Membrane Biology to Neuroscience and Experimental Medicine",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-02-28",
+        "2027-02-28T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "MemBioMed",
+      "Erasmus Mundus scholarships available",
+      "2027-2029 Cohort",
+      "December 1st, 2026 Opening of the Application Period",
+      "February 28th, 2027 Application deadline for Partners Countries \\(11:59PM, Paris time\\)"
+    ],
+    "updates": {
+      "title_ar": "منحة الماجستير الأوروبي المشترك في علوم الأغشية الحيوية MemBioMed",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Paris",
+      "deadline_text": "28 February 2027, 23:59 Paris time",
+      "opens_at": "2026-12-01",
+      "deadline": "2027-02-28T23:59:00+01:00"
+    },
+    "open_evidence": "date_window",
+    "note": "الموعد المعروض لدول الشراكة بتوقيت باريس. يختلف موعد المتقدمين من دول البرنامج. راجع تصنيف بلدك."
   }
 }

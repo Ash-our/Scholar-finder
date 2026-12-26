@@ -237,4 +237,31 @@ class ReviewedCallsSuite extends munit.FunSuite {
     checkCall("finder-5829", "Sustainable Land Management · ICP Connect Scholarship · Applications open: 01/11/26 · Application deadline: 01/02/27 · Programme duration: Sept 2027 · Register at UGent Register at VUB",
       "2027-02-01", "2027-02-01")
   }
+
+  test("joint masters evidence uses funded rounds instead of later self-financed deadlines") {
+    checkCall("finder-1154", "2027-2029 cohort of the EESIC EMJM is now open · APPLY HERE · deadline to apply is 18 January 2027 - 23:59 CET · final merit ranking will be awarded scholarships",
+      "2027-01-18", "2027-01-18T23:59:00+01:00")
+    checkCall("finder-1158", "Sports Ethics and Integrity Scholarship (MAiSI) · Applications open 8 October 2026, 12.00 (CET) · Application deadline 1 February 2027, 12.00 (CET) · automatically considered for the EMJM",
+      "2027-02-01", "2027-02-01T12:00:00+01:00")
+    checkCall("finder-2841", "LAWGID · applications are now open · academic year 2027/2028 · Application period is from 1st of December 2026 until 15th of February 2027 · Erasmus Mundus scholarships are available to selected candidates",
+      "2027-02-15", "2027-02-15")
+    checkCall("finder-2859", "Applications are Open for the EMLDS 2027–2029 Cohort · exclusively for candidates applying for Erasmus Mundus Joint Master (EMJM) scholarships · Opening: 24 November 2026, 00:00 (WET) · Deadline: 29 January 2027, 23:59 (WET)",
+      "2027-01-29", "2027-01-29T23:59:00Z")
+    checkCall("finder-2885", "MIPDaL) for the academic year 2027/2028 · Erasmus Mundus scholarship · documents must be submitted in full by January 15th · scholarship holders and “early birds” will be on 15th January 2027 · APPLY",
+      "2027-01-15", "2027-01-15")
+    checkCall("finder-2888", "FilmMemory is aimed · Application for 2027-2029 now open · Open application form · qualified for Erasmus Mundus Scholarships · submitted by 20 January 2027 at 11:59 PM (CET)",
+      "2027-01-20", "2027-01-20T23:59:00+01:00")
+    checkCall("finder-2901", "REPLAY Game Design Masters · 7 October 2026 – 8 January 2027 · Applications for the 4th intake are open until 8 January 2027 · eligible for an Erasmus Mundus scholarship · Apply now",
+      "2027-01-08", "2027-01-08")
+    checkCall("finder-4810", "Mastergeotech · Applications for Erasmus Mundus Scholarships 2027 Are Now Open · Deadline for scholarship application: January 7, 2027 · eligibility and selection criteria",
+      "2027-01-07", "2027-01-07")
+    checkCall("finder-4982", "ILSPSD (2027–2029) · EMJM Scholarship is open until 4 January 2027 (23:59 CET) · Self-funded students can apply until 31 March 2027",
+      "2027-01-04", "2027-01-04T23:59:00+01:00")
+    checkCall("finder-4989", "MyLIVE Application is now open · 2027-28 (M2, 1-year) and 2027-29 (M1+M2, 2-year) · Master LIVE, is open until January 20, 2027 · EMJM label allows LIVE to grant scholarships",
+      "2027-01-20", "2027-01-20")
+    checkCall("finder-6129", "CYBERSURE · Application is open for intake 2027 · offering full scholarships and partial scholarships · November 16th. 2026 from 09:00 AM (GMT +1) · January 4th. 2027 23:59 PM (GMT +1) · Apply now!",
+      "2027-01-04", "2027-01-04T23:59:00+01:00")
+    checkCall("finder-6259", "MemBioMed · Erasmus Mundus scholarships available · 2027-2029 Cohort · December 1st, 2026 Opening of the Application Period · February 28th, 2027 Application deadline for Partners Countries (11:59PM, Paris time)",
+      "2027-02-28", "2027-02-28T23:59:00+01:00")
+  }
 }
