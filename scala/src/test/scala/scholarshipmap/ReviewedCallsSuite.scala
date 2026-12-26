@@ -290,4 +290,19 @@ class ReviewedCallsSuite extends munit.FunSuite {
       assertEquals(Verification.fromHtml(other, rule, evidence, now), other)
     }
   }
+
+  test("admission-linked funding preserves earlier steps and programme-specific closing times") {
+    checkCall("finder-5545", "SENSS offers fully-funded student-led studentships · applications for this competition are OPEN (for studentships starting in October 2027) · deadline for your application is set by your chosen university · submit your application by 12pm GMT on Monday 11 January 2027",
+      "2027-01-11", "2027-01-11T12:00:00Z")
+    checkCall("finder-6168", "SENSS-CAM Studentship Competition · competition is OPEN for applications · apply via HEIApply by 9AM GMT on Wednesday 6 January 2027 · applied for a place to study at the host university by the same deadline",
+      "2027-01-06", "2027-01-06T09:00:00Z")
+    checkCall("finder-6060", "Bloomberg Philanthropies PhD Studentships in Cities are available for September 2027 entry · will be considered for the studentship · Geography and the Environment must be submitted by 13 January 2027 · must be submitted by 3 December 2026",
+      "2027-01-13", "2027-01-13")
+    checkCall("finder-6464", "Graduate Support Scheme · Graduate Financial Support Application (GFSA) is now open · study at LSE in the 2027/28 academic year · deadline to submit your GFSA is 22 April 2027",
+      "2027-04-22", "2027-04-22")
+    checkCall("finder-5881", "Science@Leuven Scholarship · Faculty of Science are invited to apply for the scholarship · Applications open 1 October 2026 · Application deadline 15 February 2027 · Use the KU Leuven application tool",
+      "2027-02-15", "2027-02-15")
+    checkCall("scholars4dev-1507", "KU Leuven Global Minds PhD Scholarships · Scholars from 29 selected countries · start the admissions process at least 2.5 months before the deadline. The call is open. Deadline: 4 February 2027",
+      "2027-02-04", "2027-02-04")
+  }
 }

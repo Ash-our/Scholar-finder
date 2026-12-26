@@ -2674,5 +2674,142 @@
     "open_evidence": "rolling",
     "note": "للطالبات الدوليات في برامج محددة في حرم هوثورن لدخول 2027. يُنظر في استحقاق الخصم تلقائياً عند التقديم للبرنامج. راجعي مواعيد القبول.",
     "review_until": "2027-01-01T00:00:00Z"
+  },
+  "finder-5545": {
+    "url": "https://www.senss.ac.uk/senss-student-led-competition",
+    "match": {
+      "title": "SENSS ESRC Student-Led Studentships 2027/28 (South and East Network for Social Sciences DTP)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-11",
+        "2027-01-11T12:00:00Z"
+      ]
+    },
+    "patterns": [
+      "SENSS offers fully-funded student-led studentships",
+      "applications for this competition are OPEN \\(for studentships starting in October 2027\\)",
+      "deadline for your application is set by your chosen university",
+      "submit your application by 12pm GMT on Monday 11 January 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منح الدكتوراه البحثية بقيادة الطلاب ضمن شبكة SENSS",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "11 January 2027, 12:00 GMT",
+      "deadline": "2027-01-11T12:00:00Z"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يتطلب طلب التمويل التقديم أولاً للدراسة في الجامعة المختارة. تحقّق من موعد تلك الجامعة فقد يسبق موعد المنحة، الذي ينتهي ظهراً بتوقيت غرينتش."
+  },
+  "finder-6168": {
+    "url": "https://www.senss.ac.uk/senss-cam-studentship-competition",
+    "match": {
+      "title": "SENSS-CAM social science PhD studentships",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-06",
+        "2027-01-06T09:00:00Z"
+      ]
+    },
+    "patterns": [
+      "SENSS-CAM Studentship Competition",
+      "competition is OPEN for applications",
+      "apply via HEIApply by 9AM GMT on Wednesday 6 January 2027\\b",
+      "applied for a place to study at the host university by the same deadline"
+    ],
+    "updates": {
+      "title_ar": "منح الدكتوراه في العلوم الاجتماعية ضمن برنامج SENSS-CAM",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "6 January 2027, 09:00 GMT",
+      "deadline": "2027-01-06T09:00:00Z"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يجب تقديم طلب المنحة وطلب الجامعة المضيفة بحلول التاسعة صباحاً بتوقيت غرينتش."
+  },
+  "finder-6060": {
+    "url": "https://www.lse.ac.uk/Cities/education/Bloomberg-Philanthropies-PhD-Studentship-in-Cities",
+    "match": {
+      "title": "Bloomberg Philanthropies PhD Studentships in Cities 2027 (London School of Economics)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-13"
+    },
+    "patterns": [
+      "Bloomberg Philanthropies PhD Studentships in Cities are available for September 2027 entry",
+      "will be considered for the studentship",
+      "Geography and the Environment must be submitted by 13 January 2027\\b",
+      "must be submitted by 3 December 2026\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة بلومبرغ للدكتوراه في دراسات المدن بكلية لندن للاقتصاد",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "الموعد المتبقي لمسار الجغرافيا والبيئة فقط. انتهت مهلة علم الاجتماع والعلوم السياسية والإدارة في ديسمبر. يخضع الترشيح لشروط برنامج الدكتوراه."
+  },
+  "finder-6464": {
+    "url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme",
+    "match": {
+      "title": "LSE Graduate Support Scheme 2027–28 (UK)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-04-22"
+    },
+    "patterns": [
+      "Graduate Support Scheme",
+      "Graduate Financial Support Application \\(GFSA\\) is now open",
+      "study at LSE in the 2027/28 academic year",
+      "deadline to submit your GFSA is 22 April 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "برنامج دعم الدراسات العليا في كلية لندن للاقتصاد",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "قدّم طلب القبول مبكراً حتى تتمكن من إتمام طلب الدعم المالي في الموعد. يخضع التمويل للحاجة المالية وشروط البرنامج."
+  },
+  "finder-5881": {
+    "url": "https://www.kuleuven.be/scholarships/year/2027-2028/science-leuven-scholarship",
+    "match": {
+      "title": "Science@Leuven Scholarship 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-15"
+    },
+    "patterns": [
+      "Science@Leuven Scholarship",
+      "Faculty of Science are invited to apply for the scholarship",
+      "Applications open 1 October 2026\\b",
+      "Application deadline 15 February 2027\\b",
+      "Use the KU Leuven application tool"
+    ],
+    "updates": {
+      "title_ar": "منحة كلية العلوم في جامعة لوفان",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "opens_at": "2026-10-01"
+    },
+    "open_evidence": "date_window",
+    "note": "لبرامج ماجستير محددة في كلية العلوم. ابدأ بطلب البرنامج واتبع خطوات تقديم طلب المنحة."
+  },
+  "scholars4dev-1507": {
+    "url": "https://www.kuleuven.be/global/global-development/research-possibilities",
+    "match": {
+      "title": "KU Leuven Global Minds and PhD Scholarships for Developing Countries",
+      "cycle": "October 2027",
+      "deadline": "2027-02-04"
+    },
+    "patterns": [
+      "KU Leuven Global Minds PhD Scholarships",
+      "Scholars from 29 selected countries",
+      "start the admissions process at least 2\\.5 months before the deadline\\. The call is open\\. Deadline: 4 February 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منح الدكتوراه للباحثين من دول الجنوب في جامعة لوفان",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لمن بدأوا إجراءات القبول مسبقاً. تُوصي الجامعة ببدئها قبل الموعد بشهرين ونصف على الأقل. تحقّق من البلدان المؤهلة وموافقة لجنة الدكتوراه."
   }
 }
