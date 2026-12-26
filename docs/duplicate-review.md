@@ -22,6 +22,7 @@ Each approval links the listings for one award and intake. The table covers the 
 | Pair | Decision | Official evidence |
 | --- | --- | --- |
 | [Amideast Hope Fund](https://www.amideast.org/hope-fund/?country=west-bank) | **Approved** | The older link redirects to Amideast’s regional programme page. Only the West Bank office lists 20 May 2027 for Fall 2027 undergraduate grants. Lebanon closed in December and Jordan is closed. |
+| [Euroculture Erasmus Mundus](https://www.euroculturemaster.eu/application-procedure) | **Approved** | Both cover the [2027–29 scholarship](https://www.euroculturemaster.eu/erasmus-mundus-scholarship) with a tuition waiver and €1,400 monthly for 24 months. The funded application closes 15 January 2027. Later dates apply to self-funded study. |
 
 ## Record a decision
 
