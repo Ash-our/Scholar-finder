@@ -8,7 +8,7 @@
 
 تضمّ [لقطة Git المحفوظة](https://github.com/Ash-our/Scholar-finder/blob/9892f104b19add5244ce17ffb329b92d1b393531/data/pages-catalogue.json) **543 إعلانًا من 14 مصدرًا**. عند حفظ اللقطة كان التقديم مفتوحًا وموثّقًا في **47 إعلانًا**، منها **25 تشمل البكالوريوس**. شمل عرض الاستكشاف 529 إعلانًا بعد استبعاد 14 إعلانًا مغلقًا.
 
-يعيد [سير العمل في GitHub](https://github.com/Ash-our/Scholar-finder/actions/workflows/refresh-fallback.yml) فحص الصفحات الرسمية كل ثلاثة أيام على الأكثر حسب الجدول. تنتهي صلاحية التحقق بعد سبعة أيام من آخر قراءة ناجحة، وقد يُغلق التقديم قبل ذلك. يقرأ الموقع العام بيانات Cloudflare D1 أولًا ويستخدم النسخة المرفقة عند تعذّر تحميلها. تحديث Git لا يغيّر محتوى D1. [تفاصيل القياس والاختبارات](docs/verification.md) · [آلية التحديث](docs/pages.md#scheduled-verification-of-the-git-fallback)
+يعيد [سير العمل في GitHub](https://github.com/Ash-our/Scholar-finder/actions/workflows/refresh-fallback.yml) فحص الصفحات الرسمية كل ثلاثة أيام على الأكثر حسب الجدول. تنتهي صلاحية التحقق بعد سبعة أيام من آخر قراءة ناجحة، وقد يُغلق التقديم قبل ذلك. بعد نشر [نسخة الموقع المحدّثة](docs/pages.md#how-the-website-picks-a-catalogue) مرة واحدة، يختار المتصفّح أحدث فهرس صالح بين Git والنسخة المرفقة وCloudflare D1. يقرأ تحديثات Git اللاحقة تلقائيًا دون تغيير محتوى D1. [تفاصيل القياس والاختبارات](docs/verification.md) · [آلية التحديث](docs/pages.md#scheduled-verification-of-the-git-fallback)
 
 ## التشغيل على جهاز Windows الحالي
 

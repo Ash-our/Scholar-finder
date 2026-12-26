@@ -2,7 +2,7 @@
 
 ## Catalogue and collection on 26 December 2026
 
-The [Git fallback at 17:37 UTC](https://github.com/Ash-our/Scholar-finder/blob/9892f104b19add5244ce17ffb329b92d1b393531/data/pages-catalogue.json) contained **543 source listings**. The local API returned the same counts. The [automated refresh](https://github.com/Ash-our/Scholar-finder/actions/runs/51983605064) renewed all 47 open listings with no failed checks. It updated Git only. The [Pages website](pages.md#scheduled-verification-of-the-git-fallback) loads Cloudflare D1 first.
+The [Git fallback at 17:37 UTC](https://github.com/Ash-our/Scholar-finder/blob/9892f104b19add5244ce17ffb329b92d1b393531/data/pages-catalogue.json) contained **543 source listings**. The local API returned the same counts. The [automated refresh](https://github.com/Ash-our/Scholar-finder/actions/runs/51983605064) renewed all 47 open listings with no failed checks. It updated Git only. At the time of the check, the deployed site preferred the older D1 response. The [updated Pages build](pages.md#how-the-website-picks-a-catalogue) selects the latest valid snapshot after deployment.
 
 | Status at snapshot time | Listings |
 | --- | ---: |

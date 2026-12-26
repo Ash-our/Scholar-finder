@@ -22,6 +22,8 @@ export {
 
 const api = "/api/catalogue";
 const packaged = "/data/catalogue.json";
+const reviewedGit =
+  "https://raw.githubusercontent.com/Ash-our/Scholar-finder/main/data/pages-catalogue.json";
 let savedCatalogue: SavedCatalogue | undefined;
 let pending: Promise<boolean> | undefined;
 
@@ -39,11 +41,33 @@ async function loadSnapshot(path: string) {
   return snapshot;
 }
 
+async function loadReviewedGit() {
+  const response = await fetch(reviewedGit, {
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (response.status !== 200) throw new Error();
+  const value = await response.json();
+  // Match the Pages build checksum over the normalized public fields only.
+  const snapshot = publicCatalogue(value);
+  const bytes = new TextEncoder().encode(JSON.stringify(snapshot));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const checksum = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  if (value.sha256 !== checksum)
+    throw new Error("Invalid Git catalogue checksum");
+  return snapshot;
+}
+
 async function selectLatest() {
   // A successful API response can predate the catalogue packaged with Pages.
   const results = await Promise.allSettled([
     loadSnapshot(api),
     loadSnapshot(packaged),
+    loadReviewedGit(),
   ]);
   const before = savedCatalogue;
   for (const result of results) {

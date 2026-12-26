@@ -1,3 +1,6 @@
+// @vitest-environment node
+import { serializeCatalogue } from "../scripts/pages-catalogue.mjs";
+import { publicCatalogue } from "../scripts/public-catalogue.mjs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   savedApplicationState,
@@ -79,6 +82,8 @@ const now = Date.parse(snapshot.generated_at);
 describe("Pages snapshot selection", () => {
   const api = "/api/catalogue";
   const packaged = "/data/catalogue.json";
+  const git =
+    "https://raw.githubusercontent.com/Ash-our/Scholar-finder/main/data/pages-catalogue.json";
   const newer = {
     ...snapshot,
     generated_at: "2026-12-14T12:00:00Z",
@@ -113,6 +118,58 @@ describe("Pages snapshot selection", () => {
   }
 
   afterEach(() => vi.unstubAllGlobals());
+
+  const reviewed = JSON.parse(
+    serializeCatalogue(publicCatalogue(newer), { includeChecksum: true }),
+  );
+
+  it("reads the latest reviewed Git catalogue once for concurrent views without sending filters", async () => {
+    const { requestSaved } = await load({
+      [api]: snapshot,
+      [packaged]: snapshot,
+      [git]: reviewed,
+    });
+    const [list, insights] = await Promise.all([
+      requestSaved("/scholarships?status=all&q=Engineering"),
+      requestSaved("/insights?status=all"),
+    ]);
+    expect(list).toMatchObject({ generated_at: newer.generated_at });
+    expect(insights).toMatchObject({ data: { catalogue_size: 4 } });
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(fetch).toHaveBeenCalledWith(
+      git,
+      expect.objectContaining({
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        redirect: "error",
+      }),
+    );
+  });
+
+  it("rejects unchecked or changed Git data, then picks up a valid refresh", async () => {
+    const files: Record<string, unknown> = {
+      [packaged]: snapshot,
+      [git]: newer,
+    };
+    const { requestSaved, refreshSavedCatalogue } = await load(files);
+    expect(await requestSaved("/scholarships?status=all")).toMatchObject({
+      total: 3,
+    });
+    files[git] = { ...reviewed, items: snapshot.items };
+    expect(await refreshSavedCatalogue()).toBe(false);
+    files[git] = reviewed;
+    expect(await refreshSavedCatalogue()).toBe(true);
+    expect(await requestSaved("/scholarships?status=all")).toMatchObject({
+      total: 4,
+    });
+    files[api] = {
+      ...snapshot,
+      generated_at: "2026-12-18T00:00:00Z",
+      activity,
+    };
+    expect(await refreshSavedCatalogue()).toBe(true);
+    expect(await requestSaved("/sources")).toMatchObject(activity);
+  });
 
   it("uses the newer packaged catalogue even when the API succeeds", async () => {
     const { requestSaved } = await load({

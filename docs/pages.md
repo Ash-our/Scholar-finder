@@ -32,7 +32,7 @@ The launcher uses `%LOCALAPPDATA%\ScholarFinder` by default. If there is too lit
 
 Choose **إيقاف** then **حفظ وإيقاف** in the local Windows app. Closing a browser tab leaves the services running. The confirmation closes immediately. Wait for the final screen to see whether the save reached Pages.
 
-The API reads the unfiltered catalogue twice and checks the two reads agree. It saves the public fields and source activity as `saved-catalogue.json` in the launcher's persistent state directory. An approved PC can publish that snapshot. The shared catalogue keeps newer listings and IDs absent from the upload. Source counts and windows describe a recorded collection on one PC. Reload the hosted page or switch back to its tab to see changes. If publication fails, save again on the next run. A save failure does not delete the database or checkpoints.
+The API reads the unfiltered catalogue twice and checks the two reads agree. It saves the public fields and source activity as `saved-catalogue.json` in the launcher's persistent state directory. An approved PC can publish that snapshot. The shared catalogue keeps newer listings and IDs absent from the upload. Source counts and windows describe a recorded collection on one PC. The site shows that activity when the API supplies the newest catalogue. If publication fails, save again on the next run. A save failure does not delete the database or checkpoints.
 
 ### Approve a teammate
 
@@ -68,9 +68,21 @@ The Pages build writes to `frontend/dist-pages` and produces `/data/catalogue.js
 
 The job reads the checked-in catalogue and uses the same official evidence rules and source adapters as the local project. It keeps source IDs, original collection dates and intake years intact. An unreachable site leaves its previous verification time untouched. Evidence that contradicts the current call removes the open badge. A deadline still closes a call even if its verification is recent.
 
-A successful refresh checks the public fields, checksum and Pages build before pushing only `data/pages-catalogue.json` to a dedicated branch and `main` together. If `main` moves while checks run, rerun from the updated branch. The job explicitly starts the Windows release for the new commit. Cloudflare D1 and deployments stay separate. The website reads D1 first and uses the packaged fallback if the API is unavailable.
+A successful refresh checks the public fields, checksum and Pages build before pushing only `data/pages-catalogue.json` to a dedicated branch and `main` together. If `main` moves while checks run, rerun from the updated branch. The job explicitly starts the Windows release for the new commit. The workflow leaves Cloudflare D1 and Pages deployments alone.
 
 To preview, choose **Run workflow** on `main` with publishing unchecked. Inspect the **reviewed-fallback** artifact. Select the publishing option to update Git on a manual run. For a local check, run `sbt writeRuntimeClasspath` with JDK 21 followed by `npm --prefix frontend run catalogue:refresh` with Node 24. Review the diff before committing.
+
+### How the website picks a catalogue
+
+Deploy the updated Pages build **once** to enable Git refreshes. Older builds continue to prefer a successful API response even when the packaged file is newer. After deployment, the browser checks three sources in parallel on first use, when the window regains focus and when switching sections.
+
+- The saved catalogue at `/api/catalogue` can include recorded source activity.
+- The file at `/data/catalogue.json` contains the snapshot packaged with the deployment.
+- The [reviewed file on main](https://raw.githubusercontent.com/Ash-our/Scholar-finder/main/data/pages-catalogue.json) updates independently of deployments. The browser requests this public URL without credentials, referrer, filters or profile data. GitHub can cache the file for several minutes.
+
+The browser validates the public fields and checks the Git file’s SHA-256 using the same normalized data as the build. It selects the newest valid `generated_at` and keeps the current snapshot if a refresh fails or returns older data. Only an API snapshot can show recorded collection activity. For either file, Sources summarizes the selected listings. No browser sync writes to D1.
+
+After deployment, compare the date on **الفهرس المحفوظ** with `generated_at` on GitHub in your time zone. Check the total with all statuses selected. Open counts can change as deadlines pass or verification expires.
 
 ## Export a full fallback from the live project
 
@@ -85,6 +97,6 @@ Use this process to bring in newly collected listings, changed programme cycles 
 
    Pass a different loopback API origin after `--` when running locally on another port. For the default Docker Compose setup, that's `npm --prefix frontend run catalogue:export -- http://127.0.0.1:8080`.
 3. Review `data/pages-catalogue.json` before committing it. Check the listing count, source coverage, and changes to official links and deadlines. The exporter reads only the healthy local live Scala API, compares two full paginated reads, and replaces the candidate only after both agree. It retains source links, dated evidence, and factual listing fields. Long source excerpts, profile data, and internal event metadata are excluded.
-4. Open a GitHub pull request with the refreshed file. After it is reviewed and merged, the Cloudflare account owner runs `npm --prefix frontend run build:pages` from that commit and deploys from the repository root as described above. Check the updated date, a listing detail, and the download on the deployed site. To undo a bad refresh, roll back from the Pages deployments screen and revert the catalogue commit on GitHub.
+4. Open a GitHub pull request with the refreshed file. Once merged, the updated website can read the reviewed file directly. Rebuild and deploy to update the packaged fallback and project downloads. To undo a bad refresh, revert the catalogue commit on GitHub. If that snapshot was also packaged, roll back the Pages deployment or redeploy from the corrected commit. Reload the page after the GitHub cache expires.
 
 The Pages build checks the SHA-256 of `data/pages-catalogue.json` before packaging the [Git fallback](verification.md). It uses the historical `data/sample.jsonl` and its manifest only when the reviewed file is absent. A checksum mismatch fails the build. The historical inputs remain available for replay and benchmark runs.
