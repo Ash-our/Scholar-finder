@@ -80,4 +80,27 @@ class ReviewedCallsSuite extends munit.FunSuite {
     checkCall("scholarpal-3f393ad2bc40ae6dad2263af", "ANSO-CAS-TWAS/UNESCO PhD Scholarship. Opening date of call: 17 November 2026. Closing date of call: 28 February 2027. Deadline for Applicants and Referees: 28 February 2027 (Beijing Time)",
       "2027-02-28", "2027-02-28")
   }
+
+  test("sanctuary calls distinguish local midday, evening and date-only cutoffs") {
+    checkCall("finder-6342", "Asylum Seekers Scholarship. Applications for September 2027 are now open. Offer through UCAS from the University of Liverpool. Closing date 12pm on 9 April 2027",
+      "2027-04-09", "2027-04-09T12:00:00+01:00")
+    checkCall("finder-6347", "Royal Holloway Sanctuary Scholarship 2027. Seeking asylum in the UK. Apply now The deadline to apply for this scholarship is Wednesday 14 April, 2027",
+      "2027-04-14", "2027-04-14")
+    checkCall("finder-6346", "WH Revis Article 26 Scholarship. Seeking asylum in the UK. 2027/28 academic year will close on the 30 June 2027. Apply now",
+      "2027-06-30", "2027-06-30")
+    checkCall("finder-6341", "Sanctuary Scholarship. Seeking asylum in the UK. Undergraduate degree course at DMU starting in September 2027. Applications are now open and close at 9am, 10 May 2027",
+      "2027-05-10", "2027-05-10T09:00:00+01:00")
+    checkCall("finder-6348", "Sheffield Hallam University Sanctuary Scholarship. Applications for 2027/2028 are now open. Must be submitted by midnight on the 20 June 2027",
+      "2027-06-20", "2027-06-20")
+    checkCall("finder-6351", "University of Chester’s Sanctuary Award. Seeking sanctuary in the UK. Applications for 2027-28 are now open. 23:59 on Friday, 21st May 2027",
+      "2027-05-21", "2027-05-21T23:59:00+01:00")
+    checkCall("finder-6339", "Undergraduate Sanctuary Scholarship. University of Bath. Asylum seeker living in the UK. Complete the application form to apply for the scholarship. 2027 Sanctuary Scholarship applications is 5pm on 30 April 2027",
+      "2027-04-30", "2027-04-30T17:00:00+01:00")
+    checkCall("finder-6350", "York St John University. 2027 Sanctuary Scholarship are now open. Live within commuting distance. Applications will close at 11.59pm on Tuesday 20 April 2027",
+      "2027-04-20", "2027-04-20T23:59:00+01:00")
+    checkCall("finder-6343", "Newcastle University Sanctuary Scholarships. Commences September 2027. Applicants must hold an offer from Newcastle University. Closing date for applications is Friday 9 April 2027. Downloading and completing our form",
+      "2027-04-09", "2027-04-09")
+    checkCall("finder-6344", "2027/28 UG Sanctuary Scholarships. Undergraduate Sanctuary Scholarship for September 2027. Currently seeking asylum in the UK. APPLY NOW. Applications will close at 17:00 on Friday 23 April 2027",
+      "2027-04-23", "2027-04-23T17:00:00+01:00")
+  }
 }

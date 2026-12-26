@@ -734,5 +734,257 @@
     },
     "open_evidence": "date_window",
     "note": "للمتقدمين من الدول النامية. تحقّق من شرط العمر ومواعيد الجامعة المختارة. لا يجوز التقديم للمنحة في USTC وUCAS معاً. يشمل الموعد خطابات التوصية."
+  },
+  "finder-6342": {
+    "url": "https://www.liverpool.ac.uk/study/fees-and-funding/scholarships-and-bursaries/undergraduate/asylum-seekers-scholarship/",
+    "match": {
+      "title": "University of Liverpool Asylum Seekers Scholarship 2027–28 (bachelor's)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-04-09",
+        "2027-04-09T12:00:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Asylum Seekers Scholarship",
+      "Applications for September 2027 are now open",
+      "offer through UCAS from the University of Liverpool",
+      "Closing date 12pm on 9 April 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة جامعة ليفربول لطالبي اللجوء",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "funding": "full",
+      "deadline": "2027-04-09T12:00:00+01:00",
+      "deadline_text": "2027-04-09, 12:00 UK time"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لمن طلبوا الحماية في بريطانيا. يلزم عرض قبول عبر UCAS لدراسة البكالوريوس بدوام كامل قبل طلب المنحة. الموعد عند الظهر."
+  },
+  "finder-6347": {
+    "url": "https://www.royalholloway.ac.uk/studying-here/fees-and-funding/scholarships/sanctuary-scholarship/",
+    "match": {
+      "title": "Royal Holloway Sanctuary Scholarship 2027",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-04-14"
+    },
+    "patterns": [
+      "Sanctuary Scholarship 2027",
+      "seeking asylum in the UK",
+      "Royal Holloway",
+      "Apply now The deadline to apply for this scholarship is Wednesday 14 April, 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة رويال هولواي لطلاب البكالوريوس طالبي اللجوء",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "funding": "tuition"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يلزم وضع هجرة مؤهل وحق الدراسة في المملكة المتحدة وعرض قبول. يشمل التمويل الرسوم ومساهمة في المعيشة."
+  },
+  "finder-6346": {
+    "url": "https://www.nottingham.ac.uk/study/finance/scholarships-bursaries/uk/undergraduate/scholarships-for-asylum-seekers-and-refugees/wh-revis-article-26-scholarship.html",
+    "match": {
+      "title": "WH Revis Article 26 Scholarship, University of Nottingham 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-06-30"
+    },
+    "patterns": [
+      "WH Revis Article 26 Scholarship",
+      "seeking asylum in the UK",
+      "2027/28 academic year will close on the 30 June 2027",
+      "Apply now"
+    ],
+    "updates": {
+      "title_ar": "منحة المادة 26 في جامعة نوتنغهام",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "funding": "tuition"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لطالبي اللجوء في بريطانيا أو المعالين المؤهلين. تخضع الرسوم لسقف محدد وتبلغ مساهمة المعيشة 500 جنيه إسترليني سنوياً."
+  },
+  "finder-6341": {
+    "url": "https://www.dmu.ac.uk/current-students/student-support/adjusting-to-student-life/transitions/sanctuary-scholarship.aspx",
+    "match": {
+      "title": "De Montfort University Sanctuary Scholarship 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-05-10",
+        "2027-05-10T09:00:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Sanctuary Scholarship",
+      "seeking asylum in the UK",
+      "undergraduate degree course at DMU starting in September 2027",
+      "Applications are now open and close at 9am, 10 May 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة جامعة دي مونتفورت لطالبي اللجوء",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "funding": "tuition",
+      "deadline": "2027-05-10T09:00:00+01:00",
+      "deadline_text": "2027-05-10, 09:00 UK time"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لطالبي اللجوء في بريطانيا وفئات مؤهلة من أفراد أسرهم ممن لا يمكنهم الحصول على التمويل الطلابي. يلزم التقديم لبكالوريوس بدوام كامل، ويمكن طلب المنحة قبل صدور القبول."
+  },
+  "finder-6348": {
+    "url": "https://www.shu.ac.uk/about-us/our-values/a-university-of-sanctuary/sanctuary-scholarships",
+    "match": {
+      "title": "Sheffield Hallam University Sanctuary Scholarships 2027/28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-06-20"
+    },
+    "patterns": [
+      "Sheffield Hallam University",
+      "Sanctuary Scholarship",
+      "Applications for 2027/2028 are now open",
+      "must be submitted by midnight on the 20 June 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة شيفيلد هالام للطلاب طالبي اللجوء",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "funding": "tuition"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للمقيمين في بريطانيا ممن تقدّموا بطلب لجوء ولا يستحقون تمويل الدراسة المعتاد. تشمل إعفاءً من الرسوم ومساهمة في تكاليف الدراسة."
+  },
+  "finder-6351": {
+    "url": "https://www.chester.ac.uk/student-life/student-support/support-packages/university-of-sanctuary/",
+    "match": {
+      "title": "University of Chester Sanctuary Award 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-05-21",
+        "2027-05-21T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "University of Chester.s Sanctuary Award",
+      "seeking sanctuary in the UK",
+      "Applications for 2027-28 are now open",
+      "23:59 on Friday, 21st May 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة جامعة تشستر لطالبي الحماية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "funding": "tuition",
+      "deadline": "2027-05-21T23:59:00+01:00",
+      "deadline_text": "2027-05-21, 23:59 UK time"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يلزم وضع حماية مؤهل في بريطانيا وعرض قبول قبل التقديم. البرامج الممولة من هيئة الصحة الوطنية مستثناة."
+  },
+  "finder-6339": {
+    "url": "https://www.bath.ac.uk/campaigns/undergraduate-sanctuary-scholarship/",
+    "match": {
+      "title": "University of Bath Undergraduate Sanctuary Scholarship 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-04-30",
+        "2027-04-30T17:00:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Undergraduate Sanctuary Scholarship",
+      "University of Bath",
+      "asylum seeker living in the UK",
+      "complete the application form to apply for the scholarship",
+      "2027 Sanctuary Scholarship applications is 5pm on 30 April 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة جامعة باث للبكالوريوس لطالبي اللجوء",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "funding": "full",
+      "deadline": "2027-04-30T17:00:00+01:00",
+      "deadline_text": "2027-04-30, 17:00 UK time"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لطالبي اللجوء المقيمين في بريطانيا ممن يتعذر عليهم الحصول على التمويل الحكومي للدراسة. يلزم التقديم للبكالوريوس بدوام كامل."
+  },
+  "finder-6350": {
+    "url": "https://www.yorksj.ac.uk/study/undergraduate/funding-opportunities/sanctuary-scholarships/",
+    "match": {
+      "title": "York St John University Sanctuary Scholarship 2027",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-04-20",
+        "2027-04-20T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "York St John University",
+      "2027 Sanctuary Scholarship are now open",
+      "live within commuting distance",
+      "Applications will close at 11[.]59pm on Tuesday 20 April 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة جامعة يورك سانت جون لطالبي اللجوء",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "funding": "tuition",
+      "deadline": "2027-04-20T23:59:00+01:00",
+      "deadline_text": "2027-04-20, 23:59 UK time"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يلزم طلب لجوء نشط في بريطانيا وعرض قبول وسكن يتيح التنقل إلى الجامعة وجهة يمكنها تقديم توصية."
+  },
+  "finder-6343": {
+    "url": "https://www.ncl.ac.uk/undergraduate/fees-funding/scholarships-bursaries/sanctuary/",
+    "match": {
+      "title": "Newcastle University Sanctuary Scholarships 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-04-09"
+    },
+    "patterns": [
+      "Newcastle University Sanctuary Scholarships",
+      "Commences September 2027",
+      "Applicants must hold an offer from Newcastle University",
+      "closing date for applications is Friday 9 April 2027\\b",
+      "downloading and completing our form"
+    ],
+    "updates": {
+      "title_ar": "منحة جامعة نيوكاسل لطالبي الحماية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "funding": "full"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للمقيمين في المملكة المتحدة ضمن فئات الحماية المؤهلة ممن تعذر حصولهم على التمويل المعتاد. يلزم عرض قبول من الجامعة."
+  },
+  "finder-6344": {
+    "url": "https://www.northumbria.ac.uk/study-at-northumbria/fees-funding/international-fees-funding/2027-28-ug-sanctuary-scholarships",
+    "match": {
+      "title": "Northumbria University Sanctuary Scholarships 2027/28 (bachelor's)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-04-23",
+        "2027-04-23T17:00:00+01:00"
+      ]
+    },
+    "patterns": [
+      "2027/28 UG Sanctuary Scholarships",
+      "Undergraduate Sanctuary Scholarship for September 2027",
+      "currently seeking asylum in the UK",
+      "APPLY NOW[.] Applications will close at 17:00 on Friday 23 April 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة جامعة نورثمبريا للبكالوريوس لطالبي اللجوء",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "funding": "tuition",
+      "deadline": "2027-04-23T17:00:00+01:00",
+      "deadline_text": "2027-04-23, 17:00 UK time"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لطالبي اللجوء في بريطانيا وأفراد الأسرة المؤهلين. يلزم بدء السنة الأولى في برنامج بكالوريوس مؤهل بدوام كامل وإرفاق نموذج الموافقة."
   }
 }
