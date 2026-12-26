@@ -348,6 +348,7 @@ export default function App() {
         <ScholarshipDetail
           key={selectedId}
           id={selectedId}
+          catalogueRevision={refresh}
           cached={data?.items.find((record) => record.id === selectedId)}
           onClose={() => setSelectedId(null)}
         />

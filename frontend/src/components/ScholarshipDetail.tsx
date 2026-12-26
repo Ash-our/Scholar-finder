@@ -23,10 +23,12 @@ import { Dialog } from "./Dialog";
 
 export function ScholarshipDetail({
   id,
+  catalogueRevision,
   cached,
   onClose,
 }: {
   id: string;
+  catalogueRevision: number;
   cached?: Scholarship;
   onClose: () => void;
 }) {
@@ -38,14 +40,15 @@ export function ScholarshipDetail({
       signal: controller.signal,
     })
       .then((value) => {
-        if (!controller.signal.aborted)
-          setRecord((previous) => ({ ...value, match: previous?.match }));
+        if (controller.signal.aborted) return;
+        setError("");
+        setRecord((previous) => ({ ...value, match: previous?.match }));
       })
       .catch((reason) => {
         if (!controller.signal.aborted) setError(reason.message);
       });
     return () => controller.abort();
-  }, [id]);
+  }, [id, catalogueRevision]);
   return (
     <Dialog title="تفاصيل المنحة" onClose={onClose} wide>
       {error ? (
