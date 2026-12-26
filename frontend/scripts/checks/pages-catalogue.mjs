@@ -246,13 +246,16 @@ test("rejects invalid browser time zones before publishing", () => {
   );
 });
 
-test("source ZIP excludes nested runtime and credential files", () => {
+test("source ZIP excludes generated Bloop files, runtime data and credentials", () => {
   for (const path of [
     "frontend/.env",
     "scripts/.env.local",
     "docs/.env.example",
     "scripts/.envrc",
     "data/.runtime/file",
+    ".bloop/root.json",
+    "project/.bloop/bloop.settings.json",
+    "project/metals.sbt",
     "data/catalogue.device",
     "data/saved-catalogue.json",
     "docs/.git/config",
@@ -267,6 +270,8 @@ test("source ZIP excludes nested runtime and credential files", () => {
   for (const path of [
     ".env.example",
     "docs/pages.md",
+    "project/build.properties",
+    "build.sbt",
     "scripts/Start-Project.ps1",
     "benchmarks/results/scala-streaming-scenario.json",
   ]) {

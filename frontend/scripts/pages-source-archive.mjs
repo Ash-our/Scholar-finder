@@ -24,6 +24,7 @@ const sourcePaths = [
 ];
 const privateFolders = new Set([
   ".runtime",
+  ".bloop",
   ".git",
   ".aws",
   ".ssh",
@@ -37,6 +38,7 @@ const sshKeyName = /^id_(?:rsa|dsa|ecdsa|ed25519)$/i;
 
 export function includeSourcePath(path) {
   if (path === ".env.example") return true;
+  if (path === "project/metals.sbt") return false;
   if (path === "data/pages-catalogue.json" || path.includes("\\")) return false;
   const parts = path.toLowerCase().split("/");
   return !parts.some(
