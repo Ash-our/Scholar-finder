@@ -24,6 +24,7 @@ Each approval links the listings for one award and intake. The table covers the 
 | [Amideast Hope Fund](https://www.amideast.org/hope-fund/?country=west-bank) | **Approved** | The older link redirects to Amideast’s regional programme page. Only the West Bank office lists 20 May 2027 for Fall 2027 undergraduate grants. Lebanon closed in December and Jordan is closed. |
 | [Euroculture Erasmus Mundus](https://www.euroculturemaster.eu/application-procedure) | **Approved** | Both cover the [2027–29 scholarship](https://www.euroculturemaster.eu/erasmus-mundus-scholarship) with a tuition waiver and €1,400 monthly for 24 months. The funded application closes 15 January 2027. Later dates apply to self-funded study. |
 | [University of Twente Scholarship](https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/) | **Approved** | Both describe UTS for September 2027 master’s entrants, worth €3,000–€22,000 for one year. The same form closes on 1 April 2027 at 16:00 CET, as published by Twente. |
+| [GroundwatCh Erasmus Mundus](https://www.groundwatermaster.eu/scholarships) | **Approved** | Both identify the [September 2027 intake](https://www.groundwatermaster.eu/) and the partner-country scholarship deadline of 3 January 2027. The programme-country deadline is 7 February. |
 
 ## Record a decision
 
