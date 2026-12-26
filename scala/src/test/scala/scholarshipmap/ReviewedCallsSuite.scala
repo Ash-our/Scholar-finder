@@ -47,6 +47,11 @@ class ReviewedCallsSuite extends munit.FunSuite {
     assertEquals(verify(other), other, id)
   }
 
+  test("Palestinian university grants require both online and physical submission") {
+    checkCall("finder-6425", "بدء استقبال طلبات منحة الوزارة من الجامعات الفلسطينية للعام 2026. أن لا يقل معدل الثانوية العامة عن (90%) لخريجي الثانوية العامة الفلسطينية للعام 2026 فقط. الطلبة المقيمين في غزة جامعة القدس المفتوحة فقط تحميل جميع الوثائق المطلوبة الى حين عودة الدوام. من 17/12/2026 وحتى يوم الثلاثاء الموافق 29/12/2026. أي طالب يتقدم إلكترونياً فقط دون أن يسلم الوثائق ورقياً لن يدخل ضمن المنافسة",
+      "2026-12-29", "2026-12-29")
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")
