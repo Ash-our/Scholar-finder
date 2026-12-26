@@ -164,6 +164,7 @@ export interface SourceRun {
   records?: number;
   published?: number;
   unchanged?: number;
+  verification_deferred?: number;
   error?: string;
   sink?: string;
 }

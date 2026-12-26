@@ -323,6 +323,37 @@ class CollectorsSuite extends munit.FunSuite {
     val second = run(); assertEquals(second(0)("unchanged"), ujson.Num(1)); assertEquals(store.events.size, 1); assertEquals(store.runs.map(_("status").str).toSeq, Seq("running", "ok", "running", "ok"))
     assertEquals(Files.readAllLines(snapshot).size(), 1)
   }
+  test("ScholarPal records a deferred official check separately from skipped source pages") {
+    val temp = Files.createTempDirectory("scala-deferred-check-")
+    val config = Settings(root = temp)
+    Files.createDirectories(temp.resolve("data"))
+    val rule = Obj("url" -> "https://college.example/apply", "match" -> Obj("title" -> "Alpha Masters"),
+      "patterns" -> Arr("Alpha Masters applications open"))
+    val id = "scholarpal-" + sha256("alpha").take(24)
+    Files.writeString(temp.resolve("data/verification-rules.json"), Obj(id -> rule).render())
+    val index = """<script type="application/ld+json">{"@type":"CollectionPage","itemListElement":[{"url":"https://scholarpal.io/scholarships/alpha"}]}</script>"""
+    val pages = new Pages(Map(Adapters.scholarpalBase + "/scholarships-for-palestinians" -> index,
+      Adapters.scholarpalBase + "/scholarships/fully-funded" -> index,
+      Adapters.scholarpalBase + "/scholarships/deadlines/next-30-days" -> index,
+      Adapters.scholarpalBase + "/scholarships/alpha" -> scholarpal))
+    val store = new MemoryStore
+    val limited = new PageClient { def get(url: String): String = throw new PublicClient.RateLimited(url) }
+    def run(client: PageClient, verifier: PageClient): ujson.Value =
+      Collectors.collectUsing(config, Seq("scholarpal"), Some(1), "mongo", None, store, None, _ => client, () => verifier, identity)(0)
+    val result = run(pages, limited)
+    assertEquals(result("status"), Str("ok"))
+    assertEquals(result("verification_deferred"), ujson.Num(1))
+    assertEquals(result("records"), ujson.Num(1))
+    assertEquals(store.events.head("scholarship")("official_verified_at"), Null)
+    val failing = run(pages, new Pages(Map.empty))
+    assertEquals(failing("status"), Str("partial"))
+    val recovered = run(pages, new Pages(Map(rule("url").str -> "<main>Alpha Masters applications open</main>")))
+    assertEquals(recovered("verification_deferred"), ujson.Num(0))
+    assert(store.events.last("scholarship")("official_verified_at") != Null)
+    intercept[IllegalStateException](run(limited, pages))
+    assertEquals(store.runs.last("status"), Str("error"))
+  }
+
   test("failed broker ack leaves change state untouched and records failure") {
     val temp = Files.createTempDirectory("scala-collector-failure-"); val store = new MemoryStore
     val publisher = new Collectors.Publisher { def publish(key: String, event: Obj): Unit = throw new java.io.IOException("broker unavailable") }

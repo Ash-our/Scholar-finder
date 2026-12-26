@@ -14,6 +14,7 @@ final class PublicClient(hosts: Seq[String], initialDelay: Double = 1.0) extends
   private val allowed = hosts.map(_.toLowerCase(java.util.Locale.ROOT)).toSet
   private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(25)).followRedirects(HttpClient.Redirect.NEVER).build()
   private val last = mutable.Map.empty[String, Long]
+  private val rateLimited = mutable.Set.empty[String]
   private val robots = mutable.Map.empty[String, Robots]
   private var delay = initialDelay.max(0)
   private def uri(url: String): URI = {
@@ -22,12 +23,20 @@ final class PublicClient(hosts: Seq[String], initialDelay: Double = 1.0) extends
     parsed
   }
   private def request(target: URI): HttpResponse[String] = {
+    val host = target.getHost.toLowerCase(java.util.Locale.ROOT)
+    if (rateLimited(host)) throw new RateLimited(target.toString)
     val elapsed = (System.nanoTime() - last.getOrElse(target.getHost, 0L)).toDouble / 1e9
     val sleep = ((delay - elapsed).max(0) * 1000).toLong
     if (sleep > 0) Thread.sleep(sleep)
     last(target.getHost) = System.nanoTime()
     val response = http.send(HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(25)).header("User-Agent", UserAgent).GET().build(), HttpResponse.BodyHandlers.ofInputStream())
     val stream = response.body()
+    // Stop contacting this host for the rest of this collector run, including redirects.
+    if (response.statusCode() == 429) {
+      rateLimited += host
+      stream.close()
+      throw new RateLimited(target.toString)
+    }
     val bytes = try stream.readNBytes(3000001) finally stream.close()
     require(bytes.length <= 3000000, "Source page exceeds the collection size limit")
     new HttpResponse[String] {
@@ -70,6 +79,7 @@ final class PublicClient(hosts: Seq[String], initialDelay: Double = 1.0) extends
 }
 
 object PublicClient {
+  final class RateLimited(url: String) extends IllegalStateException(s"Source HTTP 429 for $url")
   val UserAgent = "ScholarshipMapCourseProject/0.1"
   /** Encode transport-unsafe characters, retaining existing escapes and URL separators.
     * Public record identities keep the source's original spelling (including IEFA quotes).

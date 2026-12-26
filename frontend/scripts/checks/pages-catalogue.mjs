@@ -269,7 +269,7 @@ test("closing saves locally and only approved devices can merge public data", as
   const activity = {
     sources: [{
       id: "finder", name: "Finder", url: "https://example.org", adapter: true,
-      last_run: { status: "ok", records: 10, error: "private", sink: "private" },
+      last_run: { status: "ok", records: 10, verification_deferred: 1, error: "private", sink: "private" },
     }],
     streaming: { windows: [], processed_events: 26, invalid_events: 0, runtime: "private" },
   };
@@ -312,6 +312,7 @@ test("closing saves locally and only approved devices can merge public data", as
   assert.equal(latest.items.length, 101);
   assert.equal(latest.items.find(row => row.id === data[0].id).title, data[0].title);
   assert.equal(latest.activity.streaming.processed_events, 26);
+  assert.equal(latest.activity.sources[0].last_run.verification_deferred, 1);
   db.exec("DELETE FROM publishers");
   assert.equal((await pages("PUT", local)).status, 403);
   assert.deepEqual(await saveCatalogue(8000, dir, token, (url, options) => {

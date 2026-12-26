@@ -20,6 +20,9 @@ export function publicActivity({ sources, streaming, schedule }) {
         last_success_at: timestamp(run.last_success_at, "last_success_at", true),
         last_started_at: timestamp(run.last_started_at, "last_started_at", true),
         records: run.records == null ? undefined : count(run.records),
+        verification_deferred: run.verification_deferred == null
+          ? undefined
+          : count(run.verification_deferred),
       },
     })),
     schedule: schedule && {

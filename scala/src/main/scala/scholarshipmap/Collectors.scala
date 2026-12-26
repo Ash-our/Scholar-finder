@@ -62,7 +62,14 @@ object Collectors {
         errors += Obj("url" -> url, "error" -> Option(error.getMessage).getOrElse(error.toString).take(300))
         System.err.println(s"[$source] partial error: $url: ${Option(error.getMessage).getOrElse(error.toString)}")
       }
-      store.saveRun(source, Obj("status" -> "running", "last_started_at" -> started.toString, "planned_limit" -> sourceLimit, "sink" -> sink, "run_id" -> runId))
+      var deferred = 0
+      val onVerificationError: Adapters.OnError = (url, error) => error match {
+        case limited: PublicClient.RateLimited =>
+          deferred += 1
+          System.err.println(s"[$source] verification deferred: $url: $limited")
+        case other => onError(url, other)
+      }
+      store.saveRun(source, Obj("status" -> "running", "verification_deferred" -> 0, "last_started_at" -> started.toString, "planned_limit" -> sourceLimit, "sink" -> sink, "run_id" -> runId))
       var client: Option[PageClient] = None; var verifier: Option[PageClient] = None
       val summary = try {
         client = Some(sourceClient(source)); verifier = Some(verificationClient())
@@ -72,7 +79,7 @@ object Collectors {
         var sent = 0; var unchanged = 0
         collected.foreach { raw =>
           val curated = Enrichment.curate(raw, config.root)
-          val verified = if (source == "official") curated else Verification.verifyOne(curated, knownRules, verifier.get, onError)
+          val verified = if (source == "official") curated else Verification.verifyOne(curated, knownRules, verifier.get, onVerificationError)
           val record = Domain.scholarship(enrich(verified)); records += record
           val key = str(record, "source_id") + ":" + str(record, "source_record_id"); val prior = store.priorHash(key); val digest = Events.contentHash(record)
           if (prior.contains(digest)) unchanged += 1
@@ -86,6 +93,7 @@ object Collectors {
         Obj("status" -> (if (errors.nonEmpty) "partial" else "ok"), "last_started_at" -> started.toString, "last_success_at" -> Instant.now().toString, "records" -> collected.size, "published" -> sent, "unchanged" -> unchanged, "errors" -> Arr.from(errors), "sink" -> sink, "run_id" -> runId)
       } catch { case NonFatal(error) => Obj("status" -> "error", "last_started_at" -> started.toString, "last_error_at" -> Instant.now().toString, "error" -> Option(error.getMessage).getOrElse(error.toString).take(500), "errors" -> Arr.from(errors), "sink" -> sink, "run_id" -> runId) }
       finally { try client.foreach(_.close()) finally verifier.foreach(_.close()) }
+      summary("verification_deferred") = deferred
       store.saveRun(source, summary); summaries += merge(Obj("source_id" -> source), summary)
       println(ujson.write(summaries.last))
     }

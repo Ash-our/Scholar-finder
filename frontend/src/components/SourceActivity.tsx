@@ -148,7 +148,13 @@ export function SourceActivity() {
                                 ? "جمع جزئي"
                                 : "تعذر الجمع"}
                     </span>
-                    {!isSavedCatalogue && source.last_run?.error && (
+                    {!!source.last_run?.verification_deferred && (
+                      <small>
+                        التحقق الرسمي مؤجّل بسبب حدّ الطلبات (عدد الإعلانات{" "}
+                        {number(source.last_run.verification_deferred)})
+                      </small>
+                    )}
+                    {!isSavedCatalogue && source.last_run?.status === "error" && source.last_run.error && (
                       <small>{source.last_run.error}</small>
                     )}
                   </td>

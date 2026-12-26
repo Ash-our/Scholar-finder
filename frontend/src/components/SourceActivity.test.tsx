@@ -74,3 +74,19 @@ it("keeps records-only catalogues free of invented activity", async () => {
   expect(screen.queryByText("جدول الجمع المحفوظ")).toBeNull();
   expect(screen.queryByText("المعالجة المتدفقة")).toBeNull();
 });
+
+it("shows deferred official checks alongside a successful collection", async () => {
+  vi.mocked(request).mockResolvedValueOnce({
+    saved_at: savedAt,
+    sources: [
+      {
+        ...source,
+        last_run: { status: "ok", records: 29, verification_deferred: 1 },
+      },
+    ],
+    streaming: null,
+  });
+  render(<SourceActivity />);
+  expect(await screen.findByText("تم الجمع")).toBeInTheDocument();
+  expect(screen.getByText(/التحقق الرسمي مؤجّل/)).toHaveTextContent("1");
+});

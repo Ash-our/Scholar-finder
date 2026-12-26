@@ -20,3 +20,7 @@ Important distinctions:
 - Reading's programme is automatic consideration, not a separate scholarship application deadline.
 
 The frozen50-record MinHash experiment remains a historical benchmark. Adding real catalogue data does not alter or inflate its original sample size or measured outcomes.
+
+## Rate-limited verification
+
+A source can return every listing while a separate official website limits requests. When that verification request returns HTTP 429, the client stops contacting that host for the rest of its run. A later collection can try again. The listing keeps its source facts and gains no new verification timestamp. The Sources view and saved catalogue show the count in `verification_deferred`. The local collector log identifies each affected URL. Failures reading the source itself still produce `partial` or `error`, as do other verification errors.
