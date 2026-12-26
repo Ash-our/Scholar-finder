@@ -1,6 +1,7 @@
 import { titleOf } from "./labels";
 import { dateKey, savedApplicationState } from "./saved-application-state";
 import { locationFilter, mapData } from "./saved-map";
+import { mapRecord, reviewedPartners, withSources } from "./saved-pairs";
 import type {
   CatalogueResponse,
   Scholarship,
@@ -17,10 +18,31 @@ export interface SavedCatalogue {
 
 const statuses: Status[] = ["open", "upcoming", "unverified", "closed"];
 
+function statusMatches(state: Status, filter: string) {
+  return (
+    filter === "all" ||
+    (filter === "discover" ? state !== "closed" : filter === state)
+  );
+}
+
+function compareSources(a: Scholarship, b: Scholarship) {
+  // A date without a time lasts through the day. Prefer an earlier timed cutoff.
+  const deadline = (value: string | null) =>
+    (dateKey(value) || Infinity) + (value?.length === 10 ? 86_399_999 : 0);
+  return (
+    statuses.indexOf(a.application_state) -
+      statuses.indexOf(b.application_state) ||
+    Number(b.identity_resolved) - Number(a.identity_resolved) ||
+    deadline(a.deadline) - deadline(b.deadline) ||
+    (a.id < b.id ? -1 : 1)
+  );
+}
+
 export function matchingListings(
   snapshot: SavedCatalogue,
   query: URLSearchParams,
   now: number,
+  status = query.get("status") || "discover",
 ): Scholarship[] {
   const search = query.get("q")?.toLowerCase();
   const country = query.get("country")?.toUpperCase();
@@ -28,7 +50,6 @@ export function matchingListings(
   const field = query.get("field");
   const funding = query.get("funding");
   const placement = query.get("placement");
-  const status = query.get("status") || "discover";
   const inBounds = locationFilter(query);
   const records: Scholarship[] = [];
 
@@ -48,12 +69,7 @@ export function matchingListings(
     )
       continue;
     const state = savedApplicationState(record, now);
-    if (
-      status === "discover"
-        ? state === "closed"
-        : status !== "all" && status !== state
-    )
-      continue;
+    if (!statusMatches(state, status)) continue;
     records.push({ ...record, application_state: state });
   }
   return records;
@@ -64,7 +80,21 @@ export function searchSavedCatalogue(
   query: URLSearchParams,
   now = Date.now(),
 ): CatalogueResponse {
-  const records = matchingListings(snapshot, query, now);
+  const matches = matchingListings(snapshot, query, now, "all");
+  const byId = new Map(matches.map((record) => [record.id, record]));
+  const partners = reviewedPartners(snapshot.items);
+  function matchingPartner(record: Scholarship) {
+    const other = partners.get(record.id);
+    return other && byId.get(other.id);
+  }
+  const status = query.get("status") || "discover";
+  const records = matches.filter((record) => {
+    const other = matchingPartner(record);
+    return (
+      (!other || compareSources(record, other) < 0) &&
+      statusMatches(record.application_state, status)
+    );
+  });
   const statusCounts: Partial<Record<Status, number>> = {};
   let lastFetched: string | null = null;
   for (const record of records) {
@@ -92,9 +122,14 @@ export function searchSavedCatalogue(
 
   const offset = Number(query.get("offset") ?? 0);
   const limit = Number(query.get("limit") ?? 30);
-  const map = mapData(records, query);
+  const map = mapData(
+    records.map((row) => mapRecord(row, matchingPartner(row))),
+    query,
+  );
   return {
-    items: records.slice(offset, offset + limit),
+    items: records
+      .slice(offset, offset + limit)
+      .map((row) => withSources(row, partners, now)),
     total: records.length,
     offset,
     limit,

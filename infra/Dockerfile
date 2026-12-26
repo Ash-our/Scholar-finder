@@ -4,6 +4,7 @@ COPY frontend/package*.json ./
 RUN npm ci --ignore-scripts --no-fund --no-audit
 COPY frontend/ ./
 COPY data/countries.json data/catalogue-manifest.json /data/
+COPY scala/src/main/resources/approved-duplicates.json /scala/src/main/resources/
 RUN npm run build
 
 FROM eclipse-temurin:21-jdk-jammy AS scala-build

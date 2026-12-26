@@ -9,6 +9,7 @@ import {
   searchSavedCatalogue,
 } from "./saved-catalogue";
 import type { Scholarship } from "./types";
+import approvals from "../../scala/src/main/resources/approved-duplicates.json";
 
 const listing: Scholarship = {
   id: "first",
@@ -118,6 +119,27 @@ describe("Pages snapshot selection", () => {
   }
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps the requested source on detail lookup and projects each listing's own status", async () => {
+    const { left, right } = approvals[0];
+    const { requestSaved } = await load({
+      [packaged]: {
+        ...snapshot,
+        items: [
+          { ...listing, ...left, reported_status: "closed" },
+          { ...listing, ...right, verification_note: "Second source" },
+        ],
+      },
+    });
+    const detail = await requestSaved<Scholarship>("/scholarships/" + right.id);
+    expect(detail).toMatchObject({
+      id: right.id,
+      verification_note: "Second source",
+      related_listings: [
+        { id: left.id, deadline: left.deadline, application_state: "closed" },
+      ],
+    });
+  });
 
   const reviewed = JSON.parse(
     serializeCatalogue(publicCatalogue(newer), { includeChecksum: true }),
@@ -235,6 +257,55 @@ describe("Pages snapshot selection", () => {
 });
 
 describe("saved catalogue", () => {
+  it("groups only unchanged approvals before sorting, counts, map and pages", () => {
+    const items = approvals.flatMap(({ left, right }) =>
+      [left, right].map(
+        (source) =>
+          ({
+            ...listing,
+            ...source,
+            verification_note: source.id,
+          }) as Scholarship,
+      ),
+    );
+    const saved = { ...snapshot, items };
+    const search = (params: string) =>
+      searchSavedCatalogue(saved, new URLSearchParams(params), now);
+    expect(items).toHaveLength(30);
+    expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
+    const results = search("status=all&limit=1");
+    expect(results.total).toBe(15);
+    expect(results.items).toHaveLength(1);
+    expect(results.map.groups[0].scholarship_ids).toHaveLength(15);
+    expect(results.map.placement_count).toBe(15);
+    expect(search("status=all&offset=15").items).toEqual([]);
+    expect(
+      savedInsights(saved, new URLSearchParams("status=all"), now)
+        .total_listings,
+    ).toBe(30);
+    expect(search("q=Galway").items).toMatchObject([
+      {
+        id: "finder-6240",
+        deadline: "2027-01-08",
+        related_listings: [
+          { deadline: "2027-02-02", verification_note: "scholars4dev-32418" },
+        ],
+      },
+    ]);
+    expect(
+      search("q=Galway+PhD+Scholarships+for+International").items[0].id,
+    ).toBe("scholars4dev-32418");
+    expect(items.every((row) => !("related_listings" in row))).toBe(true);
+    items[0].official_verified_at = null;
+    expect(search("q=Galway&status=open").items[0].id).toBe(items[1].id);
+    expect(search("q=Galway&status=unverified").total).toBe(0);
+    items[1].deadline_text = "New round";
+    expect(search("status=all").total).toBe(16);
+    expect(
+      search("q=Galway").items.every((row) => !("related_listings" in row)),
+    ).toBe(true);
+  });
+
   it("filters and paginates the listings without limiting the map to the current page", () => {
     const all = searchSavedCatalogue(
       snapshot,

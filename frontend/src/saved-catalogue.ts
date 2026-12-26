@@ -6,6 +6,7 @@ import { degreeLabels, fieldLabels } from "./labels";
 import register from "../../data/countries.json";
 import type { Metadata } from "./types";
 import { savedApplicationState } from "./saved-application-state";
+import { reviewedPartners, withSources } from "./saved-pairs";
 import { savedInsights } from "./saved-insights";
 import {
   searchSavedCatalogue,
@@ -120,10 +121,12 @@ export async function requestSaved<T>(path: string): Promise<T> {
     const id = decodeURIComponent(route.slice("/scholarships/".length));
     const record = snapshot.items.find((item) => item.id === id);
     if (!record) throw new Error("المنحة غير موجودة في الفهرس المحفوظ");
-    return {
-      ...record,
-      application_state: savedApplicationState(record, Date.now()),
-    } as T;
+    const now = Date.now();
+    return withSources(
+      { ...record, application_state: savedApplicationState(record, now) },
+      reviewedPartners(snapshot.items),
+      now,
+    ) as T;
   }
   if (route === "/scholarships" || route === "/map") {
     const results = searchSavedCatalogue(snapshot, new URLSearchParams(search));

@@ -60,6 +60,7 @@ export interface Scholarship {
   last_observed_at: string | null;
   ingestion_mode: "live" | "import" | "replay" | "test" | null;
   match?: MatchResult;
+  related_listings?: Scholarship[];
 }
 export interface Profile {
   nationality: string;
