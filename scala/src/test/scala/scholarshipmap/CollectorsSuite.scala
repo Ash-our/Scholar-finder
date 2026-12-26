@@ -184,9 +184,59 @@ class CollectorsSuite extends munit.FunSuite {
     assertEquals(award("fields").arr.map(_.str).toSet, Set("arts", "social_sciences", "natural_sciences", "technology", "engineering"))
     assert(!award("fields").arr.exists(_.str == "medicine")); assert(award("eligibility_text").str.toLowerCase.contains("clinical studies"))
   }
+  test("Amideast follows current programme links once and preserves the original record IDs") {
+    val hub = Adapters.amideastBase + "/west-bank/"
+    val sgfp = hub + "sousou-graduate-fellows-program-sgfp/"
+    val hope = Adapters.amideastBase + "/hope-fund/?country=west-bank"
+    val fulbright = Adapters.amideastBase + "/fulbright/?country=west-bank"
+    val ireland = hub + "ireland-palestine-scholarship-programme/"
+    val pages = new Pages(Map(
+      hub -> s"""<main id="main-content"><a href="$sgfp">Details</a><a href="$sgfp">SGFP</a>
+        <a href="$hope">Hope Fund</a><a href="$fulbright#country">Fulbright</a>
+        <a href="$ireland">Ireland</a><a href="tel:+970">Call</a><a href="/hope-fund/?country=lebanon">Lebanon</a></main>""",
+      sgfp -> """<main id="main-content"><h1>Sousou Graduate Fellows Program (SGFP)</h1>
+        <p>Applications currently closed. The application will open on January 15, 2027.</p>
+        <p>Tuition-gap support. Opens: January 15, 2027 Closes: April 15, 2027</p></main>""",
+      hope -> """<main id="main-content"><h1>Hope Fund</h1>
+        <div data-apb-state="jordan">Applications closed.</div>
+        <div data-apb-state="lebanon">Deadline to apply: December 20, 2026</div>
+        <div data-apb-state="west-bank">Currently recruiting. Amideast West Bank is accepting Hope Fund applications
+        until May 20, 2027. Fall 2027 undergraduate admission at a U.S. university or a top university in Europe or the UK. Deadline to apply: May 20, 2027</div></main>""",
+      fulbright -> """<main id="main-content"><p>Graduate study in the United States</p>
+        <h1>Fulbright Foreign Student Program</h1><div data-apb-state="west-bank">Applications closed.
+        Hold a bachelor's degree.</div><div data-apb-state="jordan">Applications are open.</div></main>""",
+      ireland -> """<main id="main-content"><h1>Ireland-Palestine Scholarship Programme</h1>
+        <p>Applications for the 2027-28 cycle closed on October 20, 2026.</p>
+        <p>Deadline 20 Oct 2026, 23:59</p><p>Master’s degree programs in Ireland for applicants living in Palestine.</p></main>"""))
+    val byUrl = Adapters.collect("amideast", root, pages, 10, now, noErrors).map(r => r("source_url").str -> r).toMap
+    assertEquals(pages.visited.size, 5)
+    assertEquals(byUrl(sgfp)("id"), Str("amideast-2652624957f7af8343e0"))
+    assertEquals(byUrl(sgfp)("reported_status"), Str("upcoming"))
+    assertEquals(byUrl(sgfp)("deadline"), Str("2027-04-15"))
+    assertEquals(byUrl(hope)("id"), Str("amideast-e6d674cd1c35c70f4b35"))
+    assertEquals(byUrl(hope)("deadline"), Str("2027-05-20"))
+    assertEquals(byUrl(hope)("countries"), Arr("GB", "US"))
+    assertEquals(byUrl(hope)("reported_status"), Str("open"))
+    assertEquals(byUrl(fulbright)("reported_status"), Str("closed"))
+    assertEquals(byUrl(fulbright)("countries"), Arr("US"))
+    assertEquals(byUrl(fulbright)("degrees"), Arr())
+    assertEquals(byUrl(ireland)("countries"), Arr("IE"))
+    assertEquals(byUrl(ireland)("cycle"), Str("2027-2028"))
+    assertEquals(byUrl(ireland)("deadline"), Str("2026-10-20"))
+  }
+  test("Amideast rejects missing West Bank guidance and does not infer an open call from a link") {
+    val url = Adapters.amideastBase + "/hope-fund/?country=west-bank"
+    val html = """<main id="main-content"><h1>Hope Fund</h1>
+      <div data-apb-state="jordan">Applications open until May 20, 2027.</div></main>"""
+    intercept[IllegalArgumentException](Adapters.parseAmideastDetail(html, url, now))
+    val local = html.replace("jordan", "west-bank").replace("Applications open until", "Open application form. Deadline:")
+    assertEquals(Adapters.parseAmideastDetail(local, url, now)("official_verified_at"), Null)
+  }
   test("Amideast discovers individual programmes and retains older closed calls without an invented opening") {
     val html = "<main id='content'><h1 class='page-title'>Fulbright Scholarship</h1><div class='field--name-body'>Graduate study in the United States. Applications closed on May 1, 2025.</div></main>"
-    val pages = new Pages(Map(Adapters.sgfp -> html, Adapters.amideastBase + "/west-bank/find-a-scholarship/graduate-study" -> "<main id='content'><h2 class='sublanding-header2'><a href='/west-bank/fulbright'>Fulbright</a></h2></main>", Adapters.amideastBase + "/west-bank/find-a-scholarship/undergraduate-study" -> "", Adapters.amideastBase + "/west-bank/fulbright" -> html))
+    val ireland = Adapters.amideastBase + "/west-bank/ireland-palestine-scholarship-programme/"
+    val hub = s"""<main><a href="${Adapters.sgfp}">SGFP</a><a href="$ireland">Ireland</a></main>"""
+    val pages = new Pages(Map(Adapters.sgfp -> html, Adapters.amideastBase + "/west-bank/" -> hub, ireland -> html))
     val records = Adapters.collect("amideast", root, pages, 10, now, noErrors)
     assertEquals(records.size, 2); records.foreach { record => assertEquals(record("reported_status"), Str("closed")); assertEquals(record("deadline"), Str("2025-05-01")); assertEquals(record("official_verified_at"), Null); assertEquals(record("opens_at"), Null) }
   }

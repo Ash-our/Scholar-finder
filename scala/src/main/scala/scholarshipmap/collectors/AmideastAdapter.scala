@@ -9,9 +9,20 @@ import Normalize._
 
 private[collectors] trait AmideastAdapter extends SourceAdapter {
   val amideastBase = "https://www.amideast.org"
-  val sgfp = amideastBase + "/west-bank/find-a-scholarship/graduate-study/sousou-graduate-fellows-program-sgfp"
+  private val hub = amideastBase + "/west-bank/"
+  val sgfp = hub + "sousou-graduate-fellows-program-sgfp/"
+  private val fulbright = amideastBase + "/fulbright/?country=west-bank"
+  private val hopeFund = amideastBase + "/hope-fund/?country=west-bank"
+  // Preserve the record IDs used by MongoDB and Kafka before the site moved.
+  private val legacyPaths = Map(
+    sgfp -> "graduate-study/sousou-graduate-fellows-program-sgfp",
+    (hub + "ireland-palestine-scholarship-programme/") -> "graduate-study/ireland-palestine-scholarship-programme",
+    fulbright -> "graduate-study/fulbright-foreign-student-program",
+    hopeFund -> "undergraduate-study/hope-fund-supplemental"
+  )
 
   private val amideastDateValue = "(?i)(?:" +
+    """\b\d{1,2} [a-z]{3,9} 20\d{2}\b|""" +
     "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+20\\d{2}(?!\\d))?" +
     "(?:\\s+at\\s+(?:\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?)?|noon|midnight)(?:\\s+(?:[A-Z]{2,6}|UTC[+-]\\d{1,2}(?::?\\d{2})?|GMT[+-]\\d{1,2}(?::?\\d{2})?)|\\s+\\((?:[A-Z]{2,6}|UTC[+-]\\d{1,2}(?::?\\d{2})?|GMT[+-]\\d{1,2}(?::?\\d{2})?)\\))?)?" +
     "|20\\d{2}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/20\\d{2}(?!\\d))"
@@ -80,15 +91,26 @@ private[collectors] trait AmideastAdapter extends SourceAdapter {
       "(?i)\\bprogrammes?\\s+in\\s+([^.;]+)",
       "(?i)\\bprograms?\\s+in\\s+([^.;]+)"
     ).flatMap(_.r.findAllMatchIn(text).map(_.group(1)))
-    destinationPhrases.flatMap(countriesIn).distinct.sorted
+    destinationPhrases.flatMap(phrase => countriesIn(phrase.split("(?i)\\s+for (?:applicants|students)\\b", 2).head)).distinct.sorted
   }
   private def amideastCycle(text: String): Option[String] =
-    "(?i)\\b(?:Fall|Spring)\\s+20\\d{2}\\b".r.findFirstIn(text).orElse("\\b20\\d{2}[–-]20\\d{2}\\b".r.findFirstIn(text))
+    "(?i)\\b(?:Fall|Spring)\\s+20\\d{2}\\b".r.findFirstIn(text)
+      .orElse("\\b20\\d{2}[–-]20\\d{2}\\b".r.findFirstIn(text))
+      .orElse("""\b(20\d{2})[–-](\d{2})\b""".r.findFirstMatchIn(text).collect {
+        case m if (m.group(1).toInt + 1) % 100 == m.group(2).toInt => m.group(1) + "-" + (m.group(1).toInt + 1)
+      })
 
   def parseAmideastDetail(html: String, url: String, fetchedAt: Instant): Obj = {
-    val parsed = soup(html); val title = first(parsed, "main#content h1.page-title").orElse(first(parsed, "h1")).getOrElse(throw new IllegalArgumentException("No official programme title"))
-    val body = first(parsed, "main#content .field--name-body").getOrElse(throw new IllegalArgumentException("No official programme content"))
-    val name = title.text(); val bodyText = body.text(); val pageText = first(parsed, "main#content").map(_.text()).getOrElse(parsed.text())
+    val main = first(soup(html), "main#content, main#main-content").getOrElse(throw new IllegalArgumentException("No official programme content"))
+    val name = first(main, "h1").map(_.text()).getOrElse(throw new IllegalArgumentException("No official programme title"))
+    // Regional pages render every country's application window in the same HTML.
+    val regional = url == fulbright || url == hopeFund || first(main, "[data-apb-state]").nonEmpty
+    val body = if (regional) first(main, "[data-apb-state=west-bank]").getOrElse(
+      throw new IllegalArgumentException("No West Bank application guidance"))
+    else if (main.id() == "main-content") main
+    else first(main, ".field--name-body").getOrElse(throw new IllegalArgumentException("No official programme content"))
+    val bodyText = body.text()
+    val pageText = if (regional) bodyText else main.text()
     require("(?i)scholarship|fellow|fulbright|hope fund|SGFP".r.findFirstIn(name).nonEmpty, "Reference page is not an individual funding programme")
     val (opening, openText, _) = amideastDate(pageText, amideastOpeningLabel)
     val deadlineLabels = amideastDeadlineLabels.mkString("(?:", "|", ")")
@@ -97,16 +119,31 @@ private[collectors] trait AmideastAdapter extends SourceAdapter {
     val openingDate = opening.map(value => java.time.LocalDate.parse(value))
     val deadlineDate = deadline.map(value => java.time.LocalDate.parse(value))
     val explicitlyClosed = "(?i)(?:applications?|application period|competition).{0,90}(?:\\bclosed\\b|no longer accepting applications)".r.findFirstIn(pageText).nonEmpty
-    val explicitlyOpen = "(?i)(?:applications?\\s+(?:are\\s+)?(?:now\\s+)?open|currently accepting applications|accepting applications now)".r.findFirstIn(pageText).nonEmpty
-    val closed = explicitlyClosed || deadlineDate.exists(_.isBefore(observedDate))
+    val explicitlyOpen = "(?i)(?:applications?\\s+(?:are\\s+)?(?:now\\s+)?open\\b|currently accepting applications|accepting applications now)".r.findFirstIn(pageText).nonEmpty
+    val recruiting = regional && pageText.contains("Currently recruiting") &&
+      "(?i)\\bis accepting [^.]{0,100}applications until\\b".r.findFirstIn(pageText).nonEmpty && deadlineDate.nonEmpty
+    val closed = deadlineDate.exists(_.isBefore(observedDate))
     val dateWindowOpen = openingDate.exists(!_.isAfter(observedDate)) && deadlineDate.exists(!_.isBefore(observedDate))
-    val status = if (closed) "closed" else if (openingDate.exists(_.isAfter(observedDate))) "upcoming" else if (dateWindowOpen || explicitlyOpen) "open" else "unknown"
+    val status =
+      if (closed) "closed"
+      else if (openingDate.exists(_.isAfter(observedDate))) "upcoming"
+      else if (explicitlyClosed) "closed"
+      else if (dateWindowOpen || explicitlyOpen || recruiting) "open"
+      else "unknown"
     val isSgfp = name.toLowerCase(Locale.ROOT).contains("sgfp") || name.toLowerCase(Locale.ROOT).contains("sousou")
-    val key = sha256(url).take(20); val record = base("amideast-" + key, "amideast", key, name, url, fetchedAt)
+    val identityUrl = legacyPaths.get(url).map(hub + "find-a-scholarship/" + _).getOrElse(url)
+    val key = sha256(identityUrl).take(20)
+    val record = base("amideast-" + key, "amideast", key, name, url, fetchedAt)
     record("title_ar") = if (isSgfp) Str("برنامج سوسو لزملاء الدراسات العليا") else Null
-    record("provider") = "Amideast"; record("official_url") = url; record("countries") = strings(amideastDestinations(bodyText)); record("degrees") = strings(degreesIn(bodyText.take(900).replace('’', '\'')))
+    record("provider") = "Amideast"; record("official_url") = url
+    val studyText = if (url == fulbright) text(main.selectFirst("p")) else bodyText
+    val placements = """(?i)\bat a U\.S\. university or a top university in Europe or the UK\b""".r
+    val destinations = if (url == hopeFund && placements.findFirstIn(studyText).nonEmpty) Seq("GB", "US")
+      else amideastDestinations(studyText)
+    record("countries") = strings(destinations)
+    record("degrees") = strings(degreesIn(studyText.take(900)))
     record("fields") = strings(amideastFields(bodyText))
-    record("funding") = (if ("(?i)fully funded|full funding|full scholarships?".r.findFirstIn(bodyText).nonEmpty) "full" else if ("(?i)tuition gap|supplemental|supplementary|partial funding".r.findFirstIn(bodyText).nonEmpty) "partial" else "unknown")
+    record("funding") = (if ("(?i)fully funded|full funding|full scholarships?".r.findFirstIn(bodyText).nonEmpty) "full" else if ("(?i)tuition[- ]gap|supplemental|supplementary|partial funding|supports costs beyond tuition".r.findFirstIn(bodyText).nonEmpty) "partial" else "unknown")
     record("description") = bodyText.take(800); record("eligibility_text") = bodyText.take(2800); record("nationalities") = Arr()
     record("extra_requirements") = Arr()
     record("cycle") = opt(amideastCycle(bodyText)); record("opens_at") = opt(opening); record("deadline") = opt(deadline)
@@ -119,8 +156,10 @@ private[collectors] trait AmideastAdapter extends SourceAdapter {
     Domain.scholarship(record)
   }
   protected def collectAmideast(client: PageClient, limit: Int, fetchedAt: Instant, onError: OnError): Seq[Obj] = {
-    val categories = Seq("/west-bank/find-a-scholarship/graduate-study", "/west-bank/find-a-scholarship/undergraduate-study")
-    val urls = (Seq(sgfp) ++ categories.flatMap(path => attempt(amideastBase + path, onError)(nodes(soup(client.get(amideastBase + path)), "main#content h2.sublanding-header2 a[href]").map(a => absolute(amideastBase, a.attr("href")))).getOrElse(Seq.empty))).distinct
+    val index = org.jsoup.Jsoup.parse(client.get(hub), hub)
+    val urls = nodes(index, "main a[href]").map(a => a.absUrl("href").takeWhile(_ != '#'))
+      .filter(legacyPaths.contains).distinct
+    require(urls.nonEmpty, "No West Bank scholarship links found")
     urls.take(limit).flatMap(url => attempt(url, onError)(parseAmideastDetail(client.get(url), url, fetchedAt)))
   }
 }
