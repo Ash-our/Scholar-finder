@@ -978,5 +978,305 @@
     },
     "open_evidence": "accepting_applications",
     "note": "لطالبي اللجوء في بريطانيا وأفراد الأسرة المؤهلين. يلزم بدء السنة الأولى في برنامج بكالوريوس مؤهل بدوام كامل وإرفاق نموذج الموافقة."
+  },
+  "finder-6457": {
+    "url": "https://www.st-andrews.ac.uk/study/scholarships/scholarships-catalogue/undergraduate-scholarships/international-undergraduate-scholarship/",
+    "match": {
+      "title": "International Undergraduate Scholarship at the University of St Andrews 2027 (UK)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-27"
+    },
+    "patterns": [
+      "International Undergraduate Scholarship",
+      "Application period opens Monday 17 August 2026",
+      "Application period closes Wednesday 27 January 2027\\b",
+      "overseas fee status"
+    ],
+    "updates": {
+      "title_ar": "منحة سانت أندروز الدولية للبكالوريوس",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "opens_at": "2026-08-17"
+    },
+    "open_evidence": "date_window",
+    "note": "تخفيض للرسوم لمن تنطبق عليهم رسوم الطلبة الدوليين. يمكن تقديم طلب المنحة قبل صدور عرض القبول."
+  },
+  "finder-6036": {
+    "url": "https://www.birmingham.ac.uk/study/scholarships-funding/llb-and-llb-for-graduates-scholarships",
+    "match": {
+      "title": "Birmingham Law School Centenary Scholars Award",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-04-23"
+    },
+    "patterns": [
+      "Birmingham Law School Centenary Scholars Award",
+      "Apply now",
+      "Application deadline 23 April 2027\\b",
+      "Study level Undergraduate",
+      "LLB programmes in 2027/28"
+    ],
+    "updates": {
+      "title_ar": "منحة المئوية لكلية الحقوق في جامعة برمنغهام",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للطلاب الدوليين في برامج الحقوق المؤهلة. الدعم للسنة الأولى فقط ويتطلب تقديم نموذج المنحة واستيفاء شروط القبول."
+  },
+  "finder-6042": {
+    "url": "https://www.shu.ac.uk/funding/scholarships-and-bursaries/transform-together-scholarships",
+    "match": {
+      "title": "Transform Together Scholarships, Sheffield Hallam University (50% off first-year fees)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-05-31"
+    },
+    "patterns": [
+      "Transform Together Scholarships",
+      "now accepting scholarship applications for courses starting in September 2027",
+      "Undergraduate scholarships apply to the first year",
+      "submitting your scholarship application is 31 May 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة التحول معاً في جامعة شيفيلد هالام",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لدخول سبتمبر 2027 فقط. يشترط عرض قبول والتمويل الذاتي. يغطي الخصم نصف رسوم السنة الأولى للبكالوريوس."
+  },
+  "finder-4679": {
+    "url": "https://www.sciencespo.fr/students/en/fees-funding/bursaries-financial-aid/emile-boutmy-scholarship/",
+    "match": {
+      "title": "Émile Boutmy Scholarship",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-13"
+    },
+    "patterns": [
+      "Émile Boutmy scholarship",
+      "Applicants from foreign secondary schools must indicate",
+      "Deadline for undergraduate programme \\(applicants from foreign secondary schools\\): January 13, 2027\\b",
+      "total exemption or an exemption"
+    ],
+    "updates": {
+      "title_ar": "منحة إميل بوتمي للبكالوريوس في معهد العلوم السياسية بباريس",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Paris",
+      "funding": "tuition"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "الموعد لخريجي المدارس الثانوية خارج فرنسا. تُطلب المنحة ضمن طلب القبول الأول، وتطبق شروط الجنسية والإقامة الضريبية للأسرة."
+  },
+  "finder-688": {
+    "url": "https://apply.stipendiumhungaricum.hu/news/new/142-application-deadline-extended-1-february-2027-important-updates-applicants",
+    "match": {
+      "title": "Stipendium Hungaricum",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-02-01",
+        "2027-02-01T14:00:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Stipendium Hungaricum",
+      "deadline for the 2027/2028 academic year",
+      "extended to 1 February 2027, 2 p\\.m\\. \\(CET\\)",
+      "submit your application"
+    ],
+    "updates": {
+      "title_ar": "منحة الحكومة المجرية للدراسة في المجر",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Budapest",
+      "deadline": "2027-02-01T14:00:00+01:00",
+      "deadline_text": "1 February 2027, 14:00 CET"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "مُدّد موعد المنصة المركزية حتى الثانية ظهراً بتوقيت وسط أوروبا. تحقّق من المواعيد والشروط لدى جهة الترشيح في بلدك."
+  },
+  "finder-5822": {
+    "url": "https://www.vliruos.be/get-funded/bachelor-hotel-management",
+    "match": {
+      "title": "Bachelor of Hotel Management, VIVES Noord in Belgium (VLIRUOS ICP Connect Scholarship)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-31"
+    },
+    "patterns": [
+      "Bachelor of Hotel Management",
+      "ICP Connect Scholarship",
+      "VIVES Noord",
+      "Applications open: 10/11/2026",
+      "Application deadline: 31/01/2027\\b",
+      "Apply Now"
+    ],
+    "updates": {
+      "title_ar": "منحة VLIRUOS لبكالوريوس إدارة الفنادق في بلجيكا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "opens_at": "2026-11-10"
+    },
+    "open_evidence": "date_window",
+    "note": "تخضع الجنسية والإقامة لقائمة البلدان المؤهلة. لا يُسمح بطلب أكثر من منحة واحدة من هذا البرنامج سنوياً."
+  },
+  "finder-5823": {
+    "url": "https://www.vliruos.be/get-funded/bachelor-applied-computer-science",
+    "match": {
+      "title": "Bachelor of Applied Computer Science, Thomas More in Geel (VLIRUOS ICP Connect Scholarship)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-15"
+    },
+    "patterns": [
+      "Bachelor of Applied Computer Science",
+      "ICP Connect Scholarship",
+      "Thomas More campus Geel",
+      "Applications open: 30/10/26",
+      "Application deadline: 15/01/27\\b",
+      "Programme duration: Sept 2027",
+      "Apply Now"
+    ],
+    "updates": {
+      "title_ar": "منحة VLIRUOS لبكالوريوس علوم الحاسوب التطبيقية في بلجيكا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "opens_at": "2026-10-30"
+    },
+    "open_evidence": "date_window",
+    "note": "يشترط حمل جنسية دولة مؤهلة والإقامة في إحدى الدول المؤهلة عند التقديم. يُسمح بطلب واحد فقط ضمن هذا البرنامج سنوياً."
+  },
+  "finder-6176": {
+    "url": "https://www.jusoor.ngo/scholarships/juna-foundation-scholarship-in-partnership-with-jusoor",
+    "match": {
+      "title": "Juna Foundation Scholarship with Jusoor (Palestinians in Syria)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-17"
+    },
+    "patterns": [
+      "Juna Foundation Scholarship x Jusoor",
+      "Palestinian residing in Syria",
+      "recognized public Syrian university",
+      "Applications Open 30 November 2026",
+      "Applications Close 17 January 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة مؤسسة جونا وجسور للفلسطينيين في سوريا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Asia/Damascus",
+      "nationalities": [
+        "PS"
+      ],
+      "opens_at": "2026-11-30"
+    },
+    "open_evidence": "date_window",
+    "note": "للفلسطينيين المقيمين في سوريا الحاملين لوثيقة سفر فلسطينية. يلزم إتمام سنتين على الأقل في تخصص مؤهل بجامعة حكومية سورية."
+  },
+  "finder-6321": {
+    "url": "https://admissions.xmu.edu.cn/info/1061/3880.htm",
+    "match": {
+      "title": "Xiamen University scholarships for new international students 2027",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-04-30"
+    },
+    "patterns": [
+      "2027 Xiamen University New International Students Scholarships",
+      "undergraduate, master",
+      "high school diploma",
+      "Application Period: Dec\\. 1, 2026 to April 30, 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منح جامعة شيامن للطلاب الدوليين الجدد",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Asia/Shanghai",
+      "opens_at": "2026-12-01"
+    },
+    "open_evidence": "date_window",
+    "note": "ينظر في المنحة بعد القبول. على المتقدمين للبكالوريوس استيفاء شرط العمر والشهادة الثانوية. يختلف التمويل بحسب فئة المنحة."
+  },
+  "finder-6323": {
+    "url": "https://admissions.dukekunshan.edu.cn/en/duke-kunshan-university-full-scholarship/",
+    "match": {
+      "title": "Duke Kunshan University Global Leaders Full Scholarship 2027",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-04"
+    },
+    "patterns": [
+      "DKU Global Leaders Full Scholarship",
+      "Fall 2027 entry term",
+      "Common Application",
+      "January 4 for RD",
+      "January 15 for RD",
+      "Full Scholarship Application form",
+      "February 1 for RD"
+    ],
+    "updates": {
+      "title_ar": "منحة القادة العالميين الكاملة للبكالوريوس في جامعة ديوك كونشان",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Asia/Shanghai"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لمسار القبول العادي. قدّم طلب القبول بحلول 4 يناير، ووثائق المساعدة المالية بحلول 15 يناير، ونموذج المنحة بحلول 1 فبراير. يشترط إثبات الحاجة المالية."
+  },
+  "finder-6180": {
+    "url": "https://daughtersforlife.com/programs/scholarship-2027-2028/",
+    "match": {
+      "title": "Daughters for Life Scholarship",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-22"
+    },
+    "patterns": [
+      "Daughters for Life Foundation",
+      "DFL Scholarship Application Period \\(2027/2028\\)",
+      "Application Opens: November 10, 2026",
+      "Application Closes: January 22, 2027\\b",
+      "Undergraduate Scholarships York University"
+    ],
+    "updates": {
+      "title_ar": "منحة بنات من أجل الحياة للطالبات من الشرق الأوسط وشمال أفريقيا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "America/Toronto",
+      "opens_at": "2026-11-10"
+    },
+    "open_evidence": "date_window",
+    "note": "لطالبات المنطقة. مسار البكالوريوس في جامعة يورك بكندا. لكل جامعة شريكة طلب قبول ومتطلبات ومواعيد مستقلة."
+  },
+  "finder-6175": {
+    "url": "https://www.uni-marburg.de/en/international/from-abroad/refugees/hessenfonds-scholarships",
+    "match": {
+      "title": "HessenFonds scholarships at Marburg University (refugees and researchers at risk)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-15"
+    },
+    "patterns": [
+      "HessenFonds Scholarships",
+      "current call for proposals at Marburg University runs until January 15, 2027",
+      "funding from April 1, 2027",
+      "refugee students, doctoral students or researchers"
+    ],
+    "updates": {
+      "title_ar": "منح هيسن للطلاب والباحثين اللاجئين في جامعة ماربورغ",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Berlin"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يتطلب المسار الطلابي إثبات وضع اللجوء واستيفاء شروط القيد والإقامة في ألمانيا. التمويل يبدأ في أبريل 2027."
+  },
+  "finder-6205": {
+    "url": "https://admission.nusaputra.ac.id/en/international-undergraduate-scholarship",
+    "match": {
+      "title": "Nusa Putra University International Undergraduate Scholarships",
+      "cycle": "2026 application cycle",
+      "deadline": "2026-12-31"
+    },
+    "patterns": [
+      "International Undergraduate Scholarship",
+      "Nusa Putra University",
+      "S1 Genusian Scholarship 01 November 2026 [–-] 31 December 2026\\b",
+      "100% Tuition Fee waiver"
+    ],
+    "updates": {
+      "title_ar": "منح البكالوريوس الدولية في جامعة نوسا بوترا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Asia/Jakarta",
+      "opens_at": "2026-11-01"
+    },
+    "open_evidence": "date_window",
+    "note": "تختلف تغطية المعيشة بحسب فئة المنحة. راجع شروط الاختبارات والمقابلات لكل مسار."
   }
 }

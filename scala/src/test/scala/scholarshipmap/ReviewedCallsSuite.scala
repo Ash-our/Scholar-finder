@@ -32,7 +32,7 @@ class ReviewedCallsSuite extends munit.FunSuite {
     assertEquals(verify(result), result, id)
     val cutoff = Catalog.deadlineSortKey(result)
     assertEquals(Catalog.applicationState(result, cutoff.plusSeconds(1)), "closed", id)
-    for (changed <- Seq(evidence.replace("2027", "2028"), evidence + " Applications are closed.", "<footer>" + evidence + "</footer>")) {
+    for (changed <- Seq(evidence.replace("2027", "2028").replace("2026", "2025"), evidence + " Applications are closed.", "<footer>" + evidence + "</footer>")) {
       assertEquals(Verification.fromHtml(result, rule, changed, now)("official_verified_at"), Null, id)
     }
     val other = Json.merge(record, Obj("deadline" -> "2028-01-01"))
@@ -104,5 +104,34 @@ class ReviewedCallsSuite extends munit.FunSuite {
       "2027-04-09", "2027-04-09")
     checkCall("finder-6344", "2027/28 UG Sanctuary Scholarships. Undergraduate Sanctuary Scholarship for September 2027. Currently seeking asylum in the UK. APPLY NOW. Applications will close at 17:00 on Friday 23 April 2027",
       "2027-04-23", "2027-04-23T17:00:00+01:00")
+  }
+
+  test("undergraduate calls check their own intake, application route and deadline") {
+    checkCall("finder-6457", "International Undergraduate Scholarship. Overseas fee status. Application period opens Monday 17 August 2026. Application period closes Wednesday 27 January 2027",
+      "2027-01-27", "2027-01-27")
+    checkCall("finder-6036", "Birmingham Law School Centenary Scholars Award. Study level Undergraduate. LLB programmes in 2027/28. Application deadline 23 April 2027. Apply now",
+      "2027-04-23", "2027-04-23")
+    checkCall("finder-6042", "Transform Together Scholarships. Now accepting scholarship applications for courses starting in September 2027. Undergraduate scholarships apply to the first year. Deadline for submitting your scholarship application is 31 May 2027",
+      "2027-05-31", "2027-05-31")
+    checkCall("finder-4679", "Émile Boutmy scholarship. Total exemption or an exemption. Applicants from foreign secondary schools must indicate their interest. Deadline for undergraduate programme (applicants from foreign secondary schools): January 13, 2027",
+      "2027-01-13", "2027-01-13")
+    checkCall("finder-688", "Stipendium Hungaricum. Deadline for the 2027/2028 academic year extended to 1 February 2027, 2 p.m. (CET). Submit your application",
+      "2027-02-01", "2027-02-01T14:00:00+01:00")
+    checkCall("finder-5822", "Bachelor of Hotel Management. ICP Connect Scholarship. VIVES Noord. Applications open: 10/11/2026. Application deadline: 31/01/2027. Apply now",
+      "2027-01-31", "2027-01-31")
+    checkCall("finder-5823", "Bachelor of Applied Computer Science. ICP Connect Scholarship. Thomas More campus Geel. Applications open: 30/10/26. Application deadline: 15/01/27. Programme duration: Sept 2027. Apply now",
+      "2027-01-15", "2027-01-15")
+    checkCall("finder-6176", "Juna Foundation Scholarship x Jusoor. Palestinian residing in Syria. Recognized public Syrian university. Applications Open 30 November 2026. Applications Close 17 January 2027",
+      "2027-01-17", "2027-01-17")
+    checkCall("finder-6321", "2027 Xiamen University New International Students Scholarships. Undergraduate, master. High school diploma. Application Period: Dec. 1, 2026 to April 30, 2027",
+      "2027-04-30", "2027-04-30")
+    checkCall("finder-6323", "DKU Global Leaders Full Scholarship. Fall 2027 entry term. Common Application January 4 for RD. Aid January 15 for RD. Full Scholarship Application form February 1 for RD",
+      "2027-01-04", "2027-01-04")
+    checkCall("finder-6180", "Daughters for Life Foundation. DFL Scholarship Application Period (2027/2028). Application Opens: November 10, 2026. Application Closes: January 22, 2027. Undergraduate Scholarships York University",
+      "2027-01-22", "2027-01-22")
+    checkCall("finder-6175", "HessenFonds Scholarships. Refugee students, doctoral students or researchers. Current call for proposals at Marburg University runs until January 15, 2027. Funding from April 1, 2027",
+      "2027-01-15", "2027-01-15")
+    checkCall("finder-6205", "International Undergraduate Scholarship. Nusa Putra University. 100% Tuition Fee waiver. S1 Genusian Scholarship 01 November 2026 – 31 December 2026",
+      "2026-12-31", "2026-12-31")
   }
 }
