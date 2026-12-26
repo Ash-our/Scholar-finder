@@ -264,4 +264,30 @@ class ReviewedCallsSuite extends munit.FunSuite {
     checkCall("finder-6259", "MemBioMed · Erasmus Mundus scholarships available · 2027-2029 Cohort · December 1st, 2026 Opening of the Application Period · February 28th, 2027 Application deadline for Partners Countries (11:59PM, Paris time)",
       "2027-02-28", "2027-02-28T23:59:00+01:00")
   }
+
+  test("admission-based undergraduate aid needs live evidence and has no invented scholarship cutoff") {
+    val calls = Seq(
+      ("finder-2414", "2027-01-07", "Gaza Scholarship. University of the People is offering scholarships. Students residing in, or originally from, Gaza. A bachelor’s degree online. Students may apply online and do not need to complete a separate scholarship application."),
+      ("finder-5672", "2027-01-08", "Women in Engineering Leadership Scholarship. Female international students. Hawthorn campus for the first time in 2027. 30 per cent off. Bachelor of Engineering (Honours). No extra application needed. We automatically consider you.")
+    )
+    for ((id, date, evidence) <- calls) {
+      val rule = rules(id)
+      val source = Domain.scholarship(Obj("id" -> id, "source_id" -> "finder", "source_record_id" -> id,
+        "title" -> rule("match")("title"), "source_url" -> ("https://example.org/" + id),
+        "cycle" -> "2027 application cycle", "deadline" -> date, "fetched_at" -> now.toString))
+      val verified = Verification.fromHtml(source, rule, evidence, now)
+      assertEquals(Catalog.applicationState(verified, now), "open")
+      assertEquals(verified("open_evidence"), Str("rolling"))
+      assertEquals(verified("deadline"), Null)
+      assertEquals(verified("deadline_confidence"), Str("unknown"))
+      assertEquals(Verification.fromHtml(verified, rule, evidence, now), verified)
+      val later = Instant.parse("2027-01-02T00:00:00Z")
+      assertEquals(Verification.fromHtml(verified, rule, evidence, later)("official_verified_at"), Null)
+      for (text <- Seq("Apply now", evidence + " Applications have closed.")) {
+        assertEquals(Verification.fromHtml(verified, rule, text, now)("official_verified_at"), Null)
+      }
+      val other = Json.merge(source, Obj("cycle" -> "2028 application cycle"))
+      assertEquals(Verification.fromHtml(other, rule, evidence, now), other)
+    }
+  }
 }

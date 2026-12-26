@@ -2615,5 +2615,64 @@
     },
     "open_evidence": "date_window",
     "note": "الموعد المعروض لدول الشراكة بتوقيت باريس. يختلف موعد المتقدمين من دول البرنامج. راجع تصنيف بلدك."
+  },
+  "finder-2414": {
+    "url": "https://www.uopeople.edu/tuition-free/scholarships/gaza-scholarship/",
+    "match": {
+      "title": "University of the People Gaza Scholarship (online bachelor's degree)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-07",
+        null
+      ]
+    },
+    "patterns": [
+      "Gaza Scholarship",
+      "University of the People is offering scholarships",
+      "residing in, or originally from, Gaza",
+      "bachelor’s degree online",
+      "do not need to complete a separate scholarship application",
+      "Students may apply online"
+    ],
+    "updates": {
+      "title_ar": "منحة غزة لدراسة البكالوريوس عبر الإنترنت في جامعة الشعب",
+      "deadline_confidence": "unknown",
+      "deadline_timezone": null,
+      "deadline": null,
+      "deadline_text": ""
+    },
+    "open_evidence": "rolling",
+    "note": "للمقيمين في غزة أو المنحدرين منها. لا يلزم طلب منفصل للمنحة. راجع القبول وتوفّر الدعم مع الجامعة.",
+    "review_until": "2027-01-01T00:00:00Z"
+  },
+  "finder-5672": {
+    "url": "https://www.swinburne.edu.au/courses/scholarships/international-scholarships/",
+    "match": {
+      "title": "Swinburne Women in Engineering Leadership Scholarship (2027 intakes)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-08",
+        null
+      ]
+    },
+    "patterns": [
+      "Women in Engineering Leadership Scholarship",
+      "female international students",
+      "Hawthorn campus for the first time in 2027\\b",
+      "30 per cent off",
+      "Bachelor of Engineering \\(Honours\\)",
+      "No extra application needed",
+      "we automatically consider you"
+    ],
+    "updates": {
+      "title_ar": "منحة القيادة للنساء في الهندسة في جامعة سوينبرن",
+      "deadline_confidence": "unknown",
+      "deadline_timezone": null,
+      "deadline": null,
+      "deadline_text": ""
+    },
+    "open_evidence": "rolling",
+    "note": "للطالبات الدوليات في برامج محددة في حرم هوثورن لدخول 2027. يُنظر في استحقاق الخصم تلقائياً عند التقديم للبرنامج. راجعي مواعيد القبول.",
+    "review_until": "2027-01-01T00:00:00Z"
   }
 }
