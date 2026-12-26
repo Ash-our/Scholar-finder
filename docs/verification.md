@@ -60,6 +60,12 @@ JS
 - **189 tests passed** during the cleanup. Scala passed 135 tests with `SM_TEST_SERVICES=1`, including the MongoDB and Spark suites. The frontend passed 37, Pages passed 11 and the Linux launcher passed six. The optional legacy hash comparison was skipped because its migration fixture was unavailable. The Scala build, runtime staging, frontend and Pages builds succeeded.
 - Git and Docker ignore generated `.bloop/` directories and `project/metals.sbt`. The source ZIP excludes them as well. The extracted archive compiled with JDK 21 and sbt 1.13.1 using `build.sbt` and `project/build.properties`.
 
+## Cross-source duplicate review on 26 December 2026
+
+The [cross-source evaluation](../benchmarks/README.md#cross-source-review-26-december-2026) compared all 63,622 pairs from different sources. The exhaustive check, isolated Spark batch and local batch agreed on all 19 ID pairs and their evidence. Of these, 13 appeared to describe the same award and six need clarification. The original 58 MinHash pairs stayed unchanged. All 543 source listings remained separate.
+
+The full run passed 156 Scala tests with Spark and MongoDB enabled, 45 frontend tests, 11 Pages checks and six Linux launcher tests. One optional historical comparison was skipped. Chromium at 1380 × 850 and 390 × 844 showed the queue in Insights, listed the two deadline conflicts first and opened the two Imperial records independently. Both the local and Pages builds passed.
+
 ## Big Data evaluation on 26 December 2026
 
 [Recovery after a forced crash](../benchmarks/README.md#forced-driver-crash-26-december-2026) passed with intact records, recovered audit history and independent query offsets. The [watermark replay](../benchmarks/README.md#ten-minute-watermark-26-december-2026) compared four delays on 627 live observations. The [full MinHash benchmark](../benchmarks/README.md#full-catalogue-minhash-26-december-2026) matched all 58 default candidate pairs against exhaustive Jaccard on the same 543 listings.

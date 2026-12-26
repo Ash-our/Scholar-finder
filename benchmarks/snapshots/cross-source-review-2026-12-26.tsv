@@ -1,0 +1,35 @@
+left_id	right_id	label	rationale
+amideast-e6d674cd1c35c70f4b35	scholarpal-bcc164eeb75c1913387a736f	likely	Hope Fund at Amideast with the same May closing day.
+euroculture-award	finder-2950	likely	Euroculture Erasmus Mundus scholarship with the same intake and closing day.
+finder-1841	twente-award	likely	UTS at Twente with the same 2027 closing day despite time precision.
+finder-2414	scholarpal-92fded882ed7f19553e30510	uncertain	Same Gaza scholarship page but neither record supplies a closing day and one lacks a cycle.
+finder-2900	scholarpal-10c20af329849d2d84f4095f	likely	Groundwater and Global Change with the same programme website and January deadline.
+finder-3895	scholarpal-c5c88f405314a6bf9b763452	likely	KAUST fellowship for graduate study with the same deadline.
+finder-3947	scholars4dev-14048	likely	KTH scholarship with the same page number on different paths and the same deadline.
+finder-4063	scholarpal-abdf12c92966843ac87646a0	uncertain	Imperial President's PhD award with January and March deadlines, possibly separate rounds.
+finder-5895	scholarpal-36d1e8c2b1fccb19df87e952	likely	GLOBE joint master with the same 2027–2029 intake and closing day.
+finder-6041	scholarpal-89faeab5143713a484c87203	uncertain	EMLE Outreach waiver versus a broader programme entry on the same application page.
+finder-6056	scholars4dev-14487	uncertain	Edinburgh arts and humanities call versus a university-wide listing with school-specific dates.
+finder-6130	scholarpal-c321ae789b741f4fcd062c34	likely	Innovative Medicine joint master with the same site and deadline.
+finder-6134	scholarpal-e990241e1ea803de82064b25	likely	Same Mundus Journalism degree and closing day with different time precision.
+finder-6151	scholars4dev-31418	likely	DTU non-EU tuition fee waiver for master's students with the same deadline.
+finder-6240	scholars4dev-32418	uncertain	Galway government award versus a general PhD call with a different deadline.
+finder-6451	scholars4dev-31417	likely	KAIST undergraduate award with the same autumn intake and deadline.
+finder-654	scholarpal-7003d97ded5c121f38dbec3c	likely	St Andrews STEPS postgraduate award with the same deadline.
+finder-729	scholarpal-1aac548d94c7930e0f01b76b	likely	Salam at Ulster with the same precise deadline.
+scholarpal-d4762850545ce2afd35aff54	scholars4dev-32382	uncertain	KAIST graduate page with no shared explicit cycle or closing day.
+cambridge-trust-award	finder-6371	uncertain	Bseisu at Cambridge with no intake on the Trust entry and course-dependent deadlines.
+finder-4544	scholars4dev-14865	uncertain	Flanders Master Mind umbrella listing versus a participating university's application route.
+finder-6401	scholarpal-3f393ad2bc40ae6dad2263af	uncertain	General CAS-ANSO listing versus a named TWAS and UNESCO PhD track with the same deadline.
+finder-6451	scholars4dev-32382	different	KAIST undergraduate and graduate tracks.
+scholarpal-d4762850545ce2afd35aff54	scholars4dev-31417	different	KAIST graduate and undergraduate tracks in the opposite source combination.
+finder-6376	scholarpal-abdf12c92966843ac87646a0	different	Imperial design engineering versus President's PhD award, even on the same day.
+finder-6375	scholarpal-abdf12c92966843ac87646a0	different	Imperial Janet Watson versus President's PhD award with a shared deadline.
+finder-6187	scholarpal-663a5eebee5f63357e01c6e6	different	Alberta virtual residency versus tuition support for displaced students.
+finder-3895	scholarpal-559e422e21c8739d9f674684	different	KAUST fellowship versus a degree pathway with the same January deadline.
+finder-1544	scholarpal-7003d97ded5c121f38dbec3c	different	St Leonard's and STEPS awards at St Andrews.
+finder-5116	scholarpal-92fded882ed7f19553e30510	different	Hoffmann and Gaza awards at University of the People.
+finder-6493	official-reading-masters-2027	different	Reading PhD studentships and master's excellence scholarship.
+finder-6346	scholars4dev-2763	different	Nottingham Article 26 and Developing Solutions scholarships.
+finder-978	scholarpal-d39bc8a69b6c2a278ee8c710	different	Durham Inspiring Excellence and Palestine Educational Trust awards.
+amideast-e6d674cd1c35c70f4b35	iefa-3729	different	Amideast Hope Fund and Anonymous Hope Fund for aspiring African students.

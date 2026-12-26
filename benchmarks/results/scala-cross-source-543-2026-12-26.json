@@ -1,0 +1,187 @@
+{
+  "input_sha256": "1fac3399a36eb6883256475049a9f6e93ab81d07e5d80f23b5b92f87d8454054",
+  "labels_sha256": "5605f8441d2a96023fd841046d055a685bffd880b9911fcd2575cb3a70ae5a70",
+  "records": 543,
+  "sources": 14,
+  "cross_source_comparisons": 63622,
+  "review_sample": {
+    "pairs": 34,
+    "likely": 13,
+    "different": 12,
+    "uncertain": 9
+  },
+  "minhash_total": 58,
+  "minhash_cross_source": {
+    "pairs": 0,
+    "likely": 0,
+    "different": 0,
+    "uncertain": 0
+  },
+  "identical_url": {
+    "pairs": 11,
+    "likely": 6,
+    "different": 0,
+    "uncertain": 5
+  },
+  "exhaustive_rule_matches": 19,
+  "spark_cross_source": {
+    "pairs": 19,
+    "likely": 13,
+    "different": 0,
+    "uncertain": 6
+  },
+  "review_pairs": [
+    {
+      "left": "amideast-e6d674cd1c35c70f4b35",
+      "right": "scholarpal-bcc164eeb75c1913387a736f",
+      "reason": "title_host_deadline",
+      "cycle": "unknown",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "euroculture-award",
+      "right": "finder-2950",
+      "reason": "title_host_deadline",
+      "cycle": "same_year",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-1841",
+      "right": "twente-award",
+      "reason": "official_url",
+      "cycle": "same_year",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-2414",
+      "right": "scholarpal-92fded882ed7f19553e30510",
+      "reason": "official_url",
+      "cycle": "unknown",
+      "deadline": "unknown",
+      "label": "uncertain"
+    },
+    {
+      "left": "finder-2900",
+      "right": "scholarpal-10c20af329849d2d84f4095f",
+      "reason": "title_host_deadline",
+      "cycle": "unknown",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-3895",
+      "right": "scholarpal-c5c88f405314a6bf9b763452",
+      "reason": "title_provider",
+      "cycle": "unknown",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-3947",
+      "right": "scholars4dev-14048",
+      "reason": "title_host_deadline",
+      "cycle": "same_year",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-4063",
+      "right": "scholarpal-abdf12c92966843ac87646a0",
+      "reason": "official_url",
+      "cycle": "unknown",
+      "deadline": "different_days",
+      "label": "uncertain"
+    },
+    {
+      "left": "finder-5895",
+      "right": "scholarpal-36d1e8c2b1fccb19df87e952",
+      "reason": "official_url",
+      "cycle": "unknown",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-6041",
+      "right": "scholarpal-89faeab5143713a484c87203",
+      "reason": "official_url",
+      "cycle": "unknown",
+      "deadline": "same_day",
+      "label": "uncertain"
+    },
+    {
+      "left": "finder-6056",
+      "right": "scholars4dev-14487",
+      "reason": "official_url",
+      "cycle": "same_year",
+      "deadline": "unknown",
+      "label": "uncertain"
+    },
+    {
+      "left": "finder-6130",
+      "right": "scholarpal-c321ae789b741f4fcd062c34",
+      "reason": "title_host_deadline",
+      "cycle": "unknown",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-6134",
+      "right": "scholarpal-e990241e1ea803de82064b25",
+      "reason": "official_url",
+      "cycle": "unknown",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-6151",
+      "right": "scholars4dev-31418",
+      "reason": "title_provider",
+      "cycle": "same_year",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-6240",
+      "right": "scholars4dev-32418",
+      "reason": "official_url",
+      "cycle": "same_year",
+      "deadline": "different_days",
+      "label": "uncertain"
+    },
+    {
+      "left": "finder-6451",
+      "right": "scholars4dev-31417",
+      "reason": "official_url",
+      "cycle": "same_year",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-654",
+      "right": "scholarpal-7003d97ded5c121f38dbec3c",
+      "reason": "official_url",
+      "cycle": "unknown",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "finder-729",
+      "right": "scholarpal-1aac548d94c7930e0f01b76b",
+      "reason": "official_url",
+      "cycle": "unknown",
+      "deadline": "same_day",
+      "label": "likely"
+    },
+    {
+      "left": "scholarpal-d4762850545ce2afd35aff54",
+      "right": "scholars4dev-32382",
+      "reason": "official_url",
+      "cycle": "unknown",
+      "deadline": "unknown",
+      "label": "uncertain"
+    }
+  ]
+}

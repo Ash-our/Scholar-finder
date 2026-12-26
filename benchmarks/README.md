@@ -8,6 +8,36 @@ Approximate timing includes Spark feature processing, vocabulary/index construct
 
 The `snapshots` directory freezes the evaluated input. Use the report's SHA-256 and snapshot path when reproducing a particular run. The initial 50-record sample was retrieved on 26 November 2026. Earlier snapshots can contain earlier normalization/curation labels; benchmark features are title, provider and description, not eligibility decisions. Snapshots are historical inputs, not promises of currently open calls.
 
+## Cross-source review, 26 December 2026
+
+Spark flagged **19 pairs across sources** on 543 listings from 14 sources. The [review notes](snapshots/cross-source-review-2026-12-26.tsv) identify 13 likely matches and six uncertain cases among those 19. No listing was merged. The [recorded results](results/scala-cross-source-543-2026-12-26.json) include the IDs, evidence and input checksums.
+
+| Candidate rule | Cross-source pairs | Likely | Different | Uncertain |
+| --- | ---: | ---: | ---: | ---: |
+| Existing MinHash at 0.65 | 0 | 0 | 0 | 0 |
+| Identical non-empty official URL | 11 | 6 | 0 | 5 |
+| New cross-source review | 19 | 13 | 0 | 6 |
+
+The local batch reproduced all 58 original MinHash pair IDs. All 58 were within one source. Spark now also groups records by normalized award link, provider with cycle year or closing day, and website with closing day. Each pair is evaluated once even when it shares several keys. The [matching rules](../scala/src/main/scala/scholarshipmap/CrossSource.scala) require title evidence and reject conflicting explicit years, seasons, months and disjoint degree tracks. Missing cycles remain unknown. A shared provider alone cannot establish a match.
+
+- Twelve pairs shared a normalized link, including Imperial’s President’s PhD scholarship with and without a trailing slash. The two deadlines differed. Galway also had conflicting deadlines. Both appear first for review.
+- Five pairs shared a programme name, website and closing day across different URLs. Two others matched by title, provider and timing. Examples include the Amideast Hope Fund and DTU tuition fee waivers.
+- The 34 hand-reviewed pairs include all 19 flags, 12 distinct lookalikes and three further ambiguous cases. Likely matches share a named award and supporting timing evidence. Different awards include KAIST's undergraduate and graduate tracks. Missing intake evidence, conflicting rounds or a broad programme page paired with a specific waiver can leave identity unresolved. For example, the two Bseisu Cambridge listings lacked a shared date and were left out.
+- These judgments use the saved listings and were made during development. The sample is deliberately selected. It cannot estimate catalogue-wide precision or recall. Exhaustive comparison checks that grouping preserves the rule's output across all 63,622 cross-source pairs. It does not validate scholarship identity.
+
+The local Insights page shows up to 20 examples from the full Spark snapshot through `data.cross_source_review` in `/api/insights`, independent of search filters. To retrieve every pair, filter MongoDB's `cross_source_candidates` by `run_id` equal to the latest `snapshot_run_id`. Keep the two detectors' counts separate because a pair could qualify for both on future inputs. The static Git catalogue has no Spark review queue.
+
+### Reproduce the cross-source comparison
+
+Run the [evaluation](../scala/src/test/scala/scholarshipmap/CrossSourceEvaluation.scala) from a Git checkout with the recorded input commit. It runs Spark locally without MongoDB. The eight matching fields of all 543 Git records agreed with the local Spark snapshot. The comparison uses the saved MinHash IDs, which were computed with the fuller local descriptions.
+
+```sh
+work=$(mktemp -d)
+git show 9df16841eedd403e39be4c592c3a770f6b48ba94:data/pages-catalogue.json > "$work/catalogue.json"
+SPARK_LOCAL_IP=127.0.0.1 sbt "Test / runMain scholarshipmap.CrossSourceEvaluation $work/catalogue.json $work/results.json"
+cmp "$work/results.json" benchmarks/results/scala-cross-source-543-2026-12-26.json
+```
+
 ## Full catalogue MinHash, 26 December 2026
 
 **Keep eight tables and the 0.65 threshold for candidate review.** On 543 listings, this configuration found all 58 reference pairs on every run. The live batch contained exactly the same 58 ID pairs. Four tables missed one pair each time. Sixteen and 32 tables took longer without finding more pairs. Exact Jaccard was faster here. The reference measures similarity under this token rule. It cannot establish which scholarship calls are genuinely identical.
