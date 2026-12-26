@@ -66,6 +66,12 @@ The [cross-source evaluation](../benchmarks/README.md#cross-source-review-26-dec
 
 The full run passed 156 Scala tests with Spark and MongoDB enabled, 45 frontend tests, 11 Pages checks and six Linux launcher tests. One optional historical comparison was skipped. Chromium at 1380 × 850 and 390 × 844 showed the queue in Insights, listed the two deadline conflicts first and opened the two Imperial records independently. Both the local and Pages builds passed.
 
+### Local duplicate approval workflow
+
+The [review queue](duplicate-review.md) loaded all 19 pairs from the current batch and prioritized the six uncertain pairs from the evaluation. Chromium opened all 12 underlying listings at both 1366 × 960 and 390 × 844. An isolated copy exercised deferral, reload, separation, reopening and approval. The resulting history had five entries after a second reopening. No decisions were submitted to the working catalogue.
+
+The run passed 162 Scala, 47 frontend, 11 Pages and six Linux launcher tests. The optional legacy hash fixture was unavailable. Real MongoDB tests covered evidence changes, refreshes, simultaneous decisions, immutable source rows and history. Local API tests covered rejected cross-origin requests, stale submissions and missing reasons.
+
 ## Big Data evaluation on 26 December 2026
 
 [Recovery after a forced crash](../benchmarks/README.md#forced-driver-crash-26-december-2026) passed with intact records, recovered audit history and independent query offsets. The [watermark replay](../benchmarks/README.md#ten-minute-watermark-26-december-2026) compared four delays on 627 live observations. The [full MinHash benchmark](../benchmarks/README.md#full-catalogue-minhash-26-december-2026) matched all 58 default candidate pairs against exhaustive Jaccard on the same 543 listings.
