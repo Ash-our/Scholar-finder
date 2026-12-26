@@ -2,7 +2,7 @@ package scholarshipmap
 
 import java.sql.Timestamp
 import java.util.Date
-import org.apache.spark.sql.{DataFrame, Encoders, Row}
+import org.apache.spark.sql.{DataFrame, Dataset, Encoders, Row}
 import org.apache.spark.sql.functions._
 import org.bson.Document
 import scala.jdk.CollectionConverters._
@@ -21,7 +21,11 @@ private[scholarshipmap] object ObservationWindows {
       }
     }(Encoders.product[Observation])
 
-    observations.withWatermark("observed_at", Delay)
+    counts(observations, Delay)
+  }
+
+  def counts(observations: Dataset[Observation], delay: String): DataFrame = {
+    observations.withWatermark("observed_at", delay)
       .groupBy(window(col("observed_at"), Width), col("source_id"), col("event_type")).count()
       .select(col("source_id"), col("event_type"), col("count"),
         date_format(col("window.start"), TimeFormat).alias("window_start"),

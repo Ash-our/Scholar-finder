@@ -22,6 +22,38 @@ All 24 approximate rows had zero observed false positives and false negatives on
 
 For the 50-record, 0.65 case, exact sampled JVM peak usage was 215,367,864 bytes (baseline 209,829,520); eight-table LSH peak was 441,982,600 bytes (baseline 379,043,888). The 3,200-byte signature payload estimate excludes the vocabulary, vectors, join and JVM/Spark runtime. The historical Python process-tree RSS and current JVM JMX memory values measure different quantities and must not be compared as a memory saving.
 
+## Ten-minute watermark, 26 December 2026
+
+**Keep ten minutes for now.** The local checkpoint history covers about 96 minutes on one day. Five minutes also retained every observed event in this sample. At ten minutes Spark kept the eight-minute-late control and needed two more peak state rows on the measured trace. Recheck after several collection cycles and outages before tightening the delay.
+
+[Measured trace](snapshots/windows-2026-12-26.jsonl) · [Replay results and per-source lags](results/scala-watermark-2026-12-26.json) · [Capture](../scala/src/test/scala/scholarshipmap/WatermarkTrace.scala) · [Evaluation](../scala/src/test/scala/scholarshipmap/WatermarkEvaluation.scala)
+
+The trace covers **627 live deliveries** from 14 sources. Every Kafka position in the three committed partition ranges matched a MongoDB audit. All 26 stored window totals matched the ten-minute calculation. Each line contains the batch's input and next watermarks in UTC milliseconds, exclusive partition end offsets and tuples of source, event type and observation time. No scholarship text is needed.
+
+Lag is the positive difference between the greatest observation timestamp in preceding batches and this observation's timestamp, with zero for events at or ahead of it. No ordering is assumed within a batch. **400 Finder** observations trailed by 308.477 seconds and **80 IEFA** observations by 44.686 seconds. The other 147 had zero lag. The collector timestamps a source run at its start, so many rows share one delay. These values measure event-time disorder, separate from database write latency.
+
+| Delay | Observations counted | Excluded | Peak state rows | Groups written |
+| --- | ---: | ---: | ---: | ---: |
+| 3 | 227 | 400 | 14 | 25 |
+| 5 | 627 | 0 | 14 | 26 |
+| 10 | 627 | 0 | 16 | 26 |
+| 15 | 627 | 0 | 16 | 26 |
+
+The replay used the production five-minute aggregation with fresh checkpoints. A file per batch preserved all 86 batch boundaries, including 27 idle batches represented by a placeholder filtered before aggregation. Spark reported 12 dropped partial aggregates at three minutes. These represented 400 Finder observations. The table uses input count minus the sum of final window totals. Peak state rows count active groups. They do not measure memory usage.
+
+[Apache Spark 4.0.3](https://github.com/apache/spark/blob/v4.0.3/sql/core/src/main/scala/org/apache/spark/sql/execution/streaming/WatermarkPropagator.scala#L264-L270) uses the preceding batch's input watermark to classify late events and the current one to evict state. A window ending at or before the late-event cutoff is excluded. In a separate control, an observation in the window ending at 12:10 UTC counted before the cutoff advanced, then the same timestamp in another group was excluded once the cutoff reached 12:10. The ten-minute setting also counted an observation 10 minutes 30 seconds behind the latest event because its window ended at 12:15. Only fifteen minutes retained the fourteen-minute control. All four settings rejected the forty-minute control. The independent catalogue query does not filter late records.
+
+After running `sbt 'Test/compile' writeRuntimeClasspath`, reproduce the comparison from the repository root on Linux without Kafka or MongoDB. Use a new output filename each time.
+
+```sh
+export SPARK_LOCAL_IP=127.0.0.1
+java -Xmx1850m -XX:ActiveProcessorCount=4 @infra/jvm.options -Duser.timezone=UTC \
+  -cp "target/scala-2.13/test-classes:$(cat target/runtime-classpath.txt)" scholarshipmap.WatermarkEvaluation \
+  benchmarks/snapshots/windows-2026-12-26.jsonl .runtime/watermark.json
+```
+
+For a new local capture, point `SM_CHECKPOINT_DIR`, `SM_MONGO_URI`, `SM_MONGO_DATABASE` and `SM_KAFKA_TOPIC` at the same stable run. Invoke `scholarshipmap.WatermarkTrace` with one new output path on the same classpath. Capture requires complete checkpoints from batch zero and one live audit per position. Gaps, duplicate positions or concurrent advancement invalidate the sample. The replay uses Spark's recent progress history and accepts fewer than 100 batches.
+
 ## Forced driver crash, 26 December 2026
 
 [CrashRecovery](../scala/src/test/scala/scholarshipmap/CrashRecovery.scala) ran against real Kafka, Spark 4.0.3 and MongoDB with three synthetic events. The [report](results/scala-crash-2026-12-26.json) records the checkpoint IDs, run IDs, input ranges and sink checks. A supervisor forcibly stopped its own child JVM after MongoDB acknowledged the second listing and before the audit write. The catalogue had an offset log for batch 1 but no commit. The independent window query had committed both observations.

@@ -1,0 +1,214 @@
+{
+  "spark": "4.0.3",
+  "trace_sha256": "c5e5225f38bdc67087de1e5745c00ebd2eb4e939649bede70642784fc961b3ff",
+  "first_observed_at": "2026-12-26T15:54:00.003Z",
+  "last_observed_at": "2026-12-26T17:29:36.676Z",
+  "committed_batches": 86,
+  "nonempty_batches": 59,
+  "width": "5 minutes",
+  "configured_delay": "10 minutes",
+  "lag": {
+    "overall": {
+      "events": 627,
+      "behind_prior_max": 480,
+      "p95_ms": 308477,
+      "p99_ms": 308477,
+      "max_ms": 308477
+    },
+    "by_source": {
+      "amideast": {
+        "events": 5,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "bilkent": {
+        "events": 1,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "bristol": {
+        "events": 2,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "cambridge-trust": {
+        "events": 1,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "euroculture": {
+        "events": 2,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "finder": {
+        "events": 469,
+        "behind_prior_max": 400,
+        "p95_ms": 308477,
+        "p99_ms": 308477,
+        "max_ms": 308477
+      },
+      "goldsmiths": {
+        "events": 1,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "hohenheim": {
+        "events": 1,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "iefa": {
+        "events": 80,
+        "behind_prior_max": 80,
+        "p95_ms": 44686,
+        "p99_ms": 44686,
+        "max_ms": 44686
+      },
+      "official": {
+        "events": 11,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "scholarpal": {
+        "events": 33,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "scholars4dev": {
+        "events": 18,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "twente": {
+        "events": 2,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      },
+      "ucl": {
+        "events": 1,
+        "behind_prior_max": 0,
+        "p95_ms": 0,
+        "p99_ms": 0,
+        "max_ms": 0
+      }
+    }
+  },
+  "synthetic_control": [
+    {
+      "minutes": 3,
+      "retained": 3,
+      "dropped": 5,
+      "operator_rows_dropped": 5,
+      "groups_written": 3,
+      "peak_state_rows": 2,
+      "accepted": [
+        "advance",
+        "before_cutoff_advances",
+        "initial"
+      ]
+    },
+    {
+      "minutes": 5,
+      "retained": 3,
+      "dropped": 5,
+      "operator_rows_dropped": 5,
+      "groups_written": 3,
+      "peak_state_rows": 2,
+      "accepted": [
+        "advance",
+        "before_cutoff_advances",
+        "initial"
+      ]
+    },
+    {
+      "minutes": 10,
+      "retained": 5,
+      "dropped": 3,
+      "operator_rows_dropped": 3,
+      "groups_written": 5,
+      "peak_state_rows": 4,
+      "accepted": [
+        "advance",
+        "before_cutoff_advances",
+        "eight_minutes",
+        "initial",
+        "ten_minutes_thirty_seconds"
+      ]
+    },
+    {
+      "minutes": 15,
+      "retained": 7,
+      "dropped": 1,
+      "operator_rows_dropped": 1,
+      "groups_written": 7,
+      "peak_state_rows": 7,
+      "accepted": [
+        "advance",
+        "before_cutoff_advances",
+        "eight_minutes",
+        "ends_at_cutoff",
+        "fourteen_minutes",
+        "initial",
+        "ten_minutes_thirty_seconds"
+      ]
+    }
+  ],
+  "observed_replay": [
+    {
+      "minutes": 3,
+      "retained": 227,
+      "dropped": 400,
+      "operator_rows_dropped": 12,
+      "groups_written": 25,
+      "peak_state_rows": 14
+    },
+    {
+      "minutes": 5,
+      "retained": 627,
+      "dropped": 0,
+      "operator_rows_dropped": 0,
+      "groups_written": 26,
+      "peak_state_rows": 14
+    },
+    {
+      "minutes": 10,
+      "retained": 627,
+      "dropped": 0,
+      "operator_rows_dropped": 0,
+      "groups_written": 26,
+      "peak_state_rows": 16
+    },
+    {
+      "minutes": 15,
+      "retained": 627,
+      "dropped": 0,
+      "operator_rows_dropped": 0,
+      "groups_written": 26,
+      "peak_state_rows": 16
+    }
+  ],
+  "completed_at": "2026-12-26T18:30:01.734804046Z"
+}

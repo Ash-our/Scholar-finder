@@ -39,7 +39,7 @@ The collector uses the source scan's start as `observed_at`. That is event time.
 | Older A update at 13:52:30 | Older title rejected | Eight minutes late. Window ends at 13:55, so the update counts |
 | Different B at 13:20:30 | B saved as a new scholarship | Forty minutes late. Window ended at 13:25. Spark reported one dropped row |
 
-**Why choose ten?** At a five-minute delay the watermark could reach 13:55:30 and close the delayed update's group. Ten minutes kept it open. Beyond ten minutes an event can sometimes still count if its window remains open. Ten is the diagram's design choice. Only ten was tested. To tune it, measure how far events trail the largest timestamp seen when they arrive. Storage latency answers a different question.
+**Why choose ten?** At a five-minute delay the watermark could reach 13:55:30 and close the delayed update's group. Ten minutes kept it open. Beyond ten minutes an event can sometimes still count if its window remains open. The original experiment tested only ten minutes. The [26 December comparison](../benchmarks/README.md#ten-minute-watermark-26-december-2026) replayed 627 real observations using delays of 3, 5, 10 and 15 minutes. Three minutes excluded 400 observations. The others retained all 627. Ten minutes also retained the eight-minute control that five minutes excluded.
 
 ## 3. Prove recovery and measure delay
 
