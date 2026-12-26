@@ -134,4 +134,21 @@ class ReviewedCallsSuite extends munit.FunSuite {
     checkCall("finder-6205", "International Undergraduate Scholarship. Nusa Putra University. 100% Tuition Fee waiver. S1 Genusian Scholarship 01 November 2026 – 31 December 2026",
       "2026-12-31", "2026-12-31")
   }
+
+  test("undergraduate grants and competitions distinguish registration, admission and funding cutoffs") {
+    checkCall("finder-6174", "طلبة الشتات الفلسطيني · المنح الدراسية الكاملة المقدمة من حكومة جمهورية الصين الشعبية · (CSC) للعام الدراسي 2027/2028 · درجة البكالوريوس: الطب والهندسة · تعبئة الطلب الإلكتروني الخاص بالدائرة · آخر موعد لتقديم الطلبات يوم الخميس الموافق 14 / 1 / 2027",
+      "2027-01-14", "2027-01-14")
+    checkCall("finder-6188", "German Scholarship Program · outstanding Israeli and Palestinian students · undergraduate and graduate students · German-language proficiency of at least B2 · HSF Jerusalem Office · 15.12.2026-31.01.2027 for a start date of 01.04.2027",
+      "2027-01-31", "2027-01-31")
+    checkCall("finder-6224", "Carnegie Mellon University Qatar · undergraduate degree programs · Apply now! · Regular Decision, Admission 2027 January 15 Application Deadline February 01 QF Need-based Grant Application",
+      "2027-01-15", "2027-01-15")
+    checkCall("finder-6432", "RUDN Open Olympiad for Foreign Citizens · Registration is now open · Bachelor’s degree · significant tuition discount · 3 december 2026 - 14 january 2027 Registration (active)",
+      "2027-01-14", "2027-01-14")
+    checkCall("finder-6461", "МЕЖДУНАРОДНЫЕ ОЛИМПИАДЫ СПбГУ · за счет бюджетных ассигнований · поступление на программы бакалавриата · 02.11.2026−05.02.2027 Сроки приема документов · до 5 февраля 2027 года",
+      "2027-02-05", "2027-02-05")
+    checkCall("finder-729", "Supporting Palestinian Women · 2027/28 Salam Scholarships Call Is Now Open · 2 x Undergraduate students · Applications for the Salam Scholarships 2027/28 close on Friday 15 January 2027 (23:59 UK time)",
+      "2027-01-15", "2027-01-15T23:59:00Z")
+    checkCall("scholarpal-1aac548d94c7930e0f01b76b", "Supporting Palestinian Women · 2027/28 Salam Scholarships Call Is Now Open · 2 x Undergraduate students · Applications for the Salam Scholarships 2027/28 close on Friday 15 January 2027 (23:59 UK time)",
+      "2027-01-15", "2027-01-15T23:59:00Z")
+  }
 }

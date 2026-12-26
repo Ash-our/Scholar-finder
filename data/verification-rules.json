@@ -1278,5 +1278,180 @@
     },
     "open_evidence": "date_window",
     "note": "تختلف تغطية المعيشة بحسب فئة المنحة. راجع شروط الاختبارات والمقابلات لكل مسار."
+  },
+  "finder-6174": {
+    "url": "https://plo-scholarships.netlify.app/scholarships",
+    "match": {
+      "title": "Chinese Government Scholarship for Palestinians in the diaspora (PLO route)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-14"
+    },
+    "patterns": [
+      "طلبة الشتات الفلسطيني",
+      "المنح الدراسية الكاملة المقدمة من حكومة جمهورية الصين الشعبية",
+      "\\(CSC\\) للعام الدراسي 2027/2028\\b",
+      "درجة البكالوريوس: الطب والهندسة",
+      "تعبئة الطلب الإلكتروني الخاص بالدائرة",
+      "آخر موعد لتقديم الطلبات يوم الخميس الموافق 14 / 1 / 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة الحكومة الصينية لطلبة الشتات الفلسطيني",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Asia/Hebron",
+      "nationalities": [
+        "PS"
+      ]
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لطلبة الشتات الفلسطيني. يُشترط طلب الحكومة الصينية ثم طلب الدائرة مع الوثائق. البكالوريوس للطب والهندسة باللغة الصينية فقط."
+  },
+  "finder-6188": {
+    "url": "https://jerusalem.hss.de/scholarships",
+    "match": {
+      "title": "Hanns Seidel Foundation scholarships for Palestinian and Israeli students in Germany",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-31"
+    },
+    "patterns": [
+      "German Scholarship Program",
+      "outstanding Israeli and Palestinian students",
+      "undergraduate and graduate students",
+      "German-language proficiency of at least B2\\b",
+      "HSF Jerusalem Office",
+      "15\\.12\\.2026-31\\.01\\.2027 for a start date of 01\\.04\\.2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منح مؤسسة هانس زايدل للدراسة والبحث في ألمانيا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Asia/Jerusalem",
+      "opens_at": "2026-12-15"
+    },
+    "open_evidence": "date_window",
+    "note": "لدورة أبريل لدى مكتب القدس. يلزم مستوى ألمانية B2 على الأقل ونشاط مدني. يحتاج طلبة الدرجات العلمية إلى قبول جامعي في ألمانيا."
+  },
+  "finder-6224": {
+    "url": "https://www.qatar.cmu.edu/admission/how-to-apply/",
+    "match": {
+      "title": "Qatar Foundation need-based grants at Carnegie Mellon University in Qatar",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-15"
+    },
+    "patterns": [
+      "Carnegie Mellon University Qatar",
+      "undergraduate degree programs",
+      "Apply now!",
+      "Regular Decision, Admission 2027 January 15 Application Deadline February 01 QF Need-based Grant Application"
+    ],
+    "updates": {
+      "title_ar": "منح مؤسسة قطر القائمة على الحاجة المالية في جامعة كارنيغي ميلون بقطر",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Asia/Qatar"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يجب تقديم طلب القبول العادي بحلول 15 يناير ثم طلب منحة مؤسسة قطر بحلول 1 فبراير. يخضع الدعم لتقييم الحاجة المالية."
+  },
+  "finder-6432": {
+    "url": "https://olymp.rudn.ru/eng/main",
+    "match": {
+      "title": "RUDN University Open Olympiad for foreign applicants 2027 (Russia)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-14"
+    },
+    "patterns": [
+      "RUDN Open Olympiad for Foreign Citizens",
+      "Registration is now open",
+      "Bachelor’s degree",
+      "significant tuition discount",
+      "3 december 2026 - 14 january 2027 Registration \\(active\\)"
+    ],
+    "updates": {
+      "title_ar": "أولمبياد جامعة الصداقة الروسية للمتقدمين الدوليين",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Moscow",
+      "opens_at": "2026-12-03"
+    },
+    "open_evidence": "date_window",
+    "note": "الموعد للتسجيل في المسابقة. قد يتيح الفوز خصماً على الرسوم أو مقعداً ضمن الحصة الحكومية وفق المسار والنتائج."
+  },
+  "finder-6461": {
+    "url": "https://int-olimpiada.spbu.ru/",
+    "match": {
+      "title": "St Petersburg University olympiads 2027: free places for international students (Russia)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-05"
+    },
+    "patterns": [
+      "МЕЖДУНАРОДНЫЕ ОЛИМПИАДЫ СПбГУ",
+      "за счет бюджетных ассигнований",
+      "поступление на программы бакалавриата",
+      "02\\.11\\.2026−05\\.02\\.2027 Сроки приема документов",
+      "до 5 февраля 2027 года"
+    ],
+    "updates": {
+      "title_ar": "أولمبياد جامعة سانت بطرسبورغ الدولي للمقاعد الممولة",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Moscow",
+      "opens_at": "2026-11-02"
+    },
+    "open_evidence": "date_window",
+    "note": "مسابقة للطلاب الدوليين على مقاعد ضمن الحصة الحكومية. راجع شروط اللغة والاختبارات الخاصة بالمرحلة والمادة المختارة."
+  },
+  "finder-729": {
+    "url": "https://www.ulster.ac.uk/scholarships/the-salam-scholarships",
+    "match": {
+      "title": "Salam Scholarships for Palestinian women (Ulster University)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-15",
+        "2027-01-15T23:59:00Z"
+      ]
+    },
+    "patterns": [
+      "Supporting Palestinian Women",
+      "2027/28 Salam Scholarships Call Is Now Open",
+      "2 x Undergraduate students",
+      "Applications for the Salam Scholarships 2027/28 close on Friday 15 January 2027 \\(23:59 UK time\\)"
+    ],
+    "updates": {
+      "title_ar": "منح سلام للنساء الفلسطينيات في جامعة ألستر",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "15 January 2027, 23:59 UK time",
+      "deadline": "2027-01-15T23:59:00Z",
+      "nationalities": [
+        "PS"
+      ]
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للنساء الفلسطينيات. الموعد لطلب المنحة بتوقيت بريطانيا. تختلف شروط القبول ومواعيده باختلاف البرنامج، خصوصاً الطب."
+  },
+  "scholarpal-1aac548d94c7930e0f01b76b": {
+    "url": "https://www.ulster.ac.uk/scholarships/the-salam-scholarships",
+    "match": {
+      "title": "Ulster University – Salam Scholarships",
+      "cycle": null,
+      "deadline": [
+        "2027-01-15",
+        "2027-01-15T23:59:00Z"
+      ]
+    },
+    "patterns": [
+      "Supporting Palestinian Women",
+      "2027/28 Salam Scholarships Call Is Now Open",
+      "2 x Undergraduate students",
+      "Applications for the Salam Scholarships 2027/28 close on Friday 15 January 2027 \\(23:59 UK time\\)"
+    ],
+    "updates": {
+      "title_ar": "منح سلام للنساء الفلسطينيات في جامعة ألستر",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "15 January 2027, 23:59 UK time",
+      "deadline": "2027-01-15T23:59:00Z",
+      "nationalities": [
+        "PS"
+      ]
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للنساء الفلسطينيات. الموعد لطلب المنحة بتوقيت بريطانيا. تختلف شروط القبول ومواعيده باختلاف البرنامج، خصوصاً الطب."
   }
 }
