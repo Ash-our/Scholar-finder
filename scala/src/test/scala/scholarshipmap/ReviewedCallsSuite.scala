@@ -222,4 +222,19 @@ class ReviewedCallsSuite extends munit.FunSuite {
     checkCall("finder-683", "School of Public Health Master's Scholarships · Academic year 2027/2028 · Applications are welcomed · before submitting their scholarship application · Application deadline Friday 30 April 2027 at 23:59 (UK local time)",
       "2027-04-28", "2027-04-30T23:59:00+01:00")
   }
+
+  test("ICP Connect applications match the specific Belgian masters programme and window") {
+    checkCall("finder-5824", "Master of Aquaculture (IMAQUA) · ICP Connect Scholarship · Applications open: 01/10/26 · Application deadline: 28/02/27 · Programme duration: Sept 2027 · Apply Now",
+      "2027-02-28", "2027-02-28")
+    checkCall("finder-5825", "Master of Science in Food Technology · ICP Connect Scholarship · Applications open: 12/10/26 · Application deadline: 01/02/27 · Programme duration: Sept 2027 · Apply Now",
+      "2027-02-01", "2027-02-01")
+    checkCall("finder-5826", "Marine and Lacustrine Science and Management · ICP Connect Scholarship · Applications open: 01/11/26 · Application deadline: 01/02/27 · Programme duration: Sept 2027 · Apply Now",
+      "2027-02-01", "2027-02-01")
+    checkCall("finder-5827", "Transportation Sciences - Road Safety · ICP Connect Scholarship · Applications open: 15/10/26 · Application deadline: 01/02/27 · Programme duration: Sept 2027 · Apply Now",
+      "2027-02-01", "2027-02-01")
+    checkCall("finder-5828", "Nutrition and Food Systems · ICP Connect Scholarship · Applications open: 01/10/26 · Application deadline: 28/02/27 · Programme duration: Sept 2027 · Apply Now",
+      "2027-02-28", "2027-02-28")
+    checkCall("finder-5829", "Sustainable Land Management · ICP Connect Scholarship · Applications open: 01/11/26 · Application deadline: 01/02/27 · Programme duration: Sept 2027 · Register at UGent Register at VUB",
+      "2027-02-01", "2027-02-01")
+  }
 }

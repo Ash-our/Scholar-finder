@@ -2172,5 +2172,149 @@
     },
     "open_evidence": "accepting_applications",
     "note": "يجب تقديم طلب الماجستير قبل طلب المنحة. يلزم عرض قبول قبل منح التمويل. صحّحنا موعد المنحة وفق إعلان الجامعة."
+  },
+  "finder-5824": {
+    "url": "https://www.vliruos.be/get-funded/master-aquaculture-imaqua",
+    "match": {
+      "title": "Master of Science in Aquaculture (IMAQUA), Ghent University (VLIRUOS ICP Connect Scholarship)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-28"
+    },
+    "patterns": [
+      "Master of Aquaculture \\(IMAQUA\\)",
+      "ICP Connect Scholarship",
+      "Applications open: 01/10/26\\b",
+      "Application deadline: 28/02/27\\b",
+      "Programme duration: Sept 2027\\b",
+      "Apply Now"
+    ],
+    "updates": {
+      "title_ar": "منحة ماجستير في الاستزراع المائي في بلجيكا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "opens_at": "2026-10-01"
+    },
+    "open_evidence": "date_window",
+    "note": "تحقّق من شروط الجنسية والإقامة والعمر لدى برنامج VLIRUOS. قدّم من خلال الجامعة المعنية واتبع خطوات طلب المنحة للبرنامج المحدد."
+  },
+  "finder-5825": {
+    "url": "https://www.vliruos.be/get-funded/master-science-food-technology",
+    "match": {
+      "title": "Master of Science in Food Technology, KU Leuven and Ghent University (VLIRUOS ICP Connect Scholarship)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-01"
+    },
+    "patterns": [
+      "Master of Science in Food Technology",
+      "ICP Connect Scholarship",
+      "Applications open: 12/10/26\\b",
+      "Application deadline: 01/02/27\\b",
+      "Programme duration: Sept 2027\\b",
+      "Apply Now"
+    ],
+    "updates": {
+      "title_ar": "منحة ماجستير في تكنولوجيا الأغذية في بلجيكا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "opens_at": "2026-10-12"
+    },
+    "open_evidence": "date_window",
+    "note": "تحقّق من شروط الجنسية والإقامة والعمر لدى برنامج VLIRUOS. قدّم من خلال الجامعة المعنية واتبع خطوات طلب المنحة للبرنامج المحدد."
+  },
+  "finder-5826": {
+    "url": "https://www.vliruos.be/get-funded/master-science-marine-and-lacustrine-science-and-management",
+    "match": {
+      "title": "Master of Science in Marine and Lacustrine Science and Management (Oceans & Lakes), VUB, Ghent and Antwerp (VLIRUOS ICP Connect Scholarship)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-01"
+    },
+    "patterns": [
+      "Marine and Lacustrine Science and Management",
+      "ICP Connect Scholarship",
+      "Applications open: 01/11/26\\b",
+      "Application deadline: 01/02/27\\b",
+      "Programme duration: Sept 2027\\b",
+      "Apply Now"
+    ],
+    "updates": {
+      "title_ar": "منحة ماجستير في علوم البحار والبحيرات وإدارتها في بلجيكا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "opens_at": "2026-11-01"
+    },
+    "open_evidence": "date_window",
+    "note": "تحقّق من شروط الجنسية والإقامة والعمر لدى برنامج VLIRUOS. قدّم من خلال الجامعة المعنية واتبع خطوات طلب المنحة للبرنامج المحدد."
+  },
+  "finder-5827": {
+    "url": "https://www.vliruos.be/get-funded/master-transportation-sciences-road-safety",
+    "match": {
+      "title": "Master of Transportation Sciences - Road Safety, Hasselt University (VLIRUOS ICP Connect Scholarship)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-01"
+    },
+    "patterns": [
+      "Transportation Sciences - Road Safety",
+      "ICP Connect Scholarship",
+      "Applications open: 15/10/26\\b",
+      "Application deadline: 01/02/27\\b",
+      "Programme duration: Sept 2027\\b",
+      "Apply Now"
+    ],
+    "updates": {
+      "title_ar": "منحة ماجستير في علوم النقل والسلامة المرورية في بلجيكا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "opens_at": "2026-10-15"
+    },
+    "open_evidence": "date_window",
+    "note": "تحقّق من شروط الجنسية والإقامة والعمر لدى برنامج VLIRUOS. قدّم من خلال الجامعة المعنية واتبع خطوات طلب المنحة للبرنامج المحدد."
+  },
+  "finder-5828": {
+    "url": "https://www.vliruos.be/get-funded/master-science-nutrition-and-food-systems",
+    "match": {
+      "title": "Master of Science in Nutrition and Food Systems, Ghent University (VLIRUOS ICP Connect Scholarship)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-28"
+    },
+    "patterns": [
+      "Nutrition and Food Systems",
+      "ICP Connect Scholarship",
+      "Applications open: 01/10/26\\b",
+      "Application deadline: 28/02/27\\b",
+      "Programme duration: Sept 2027\\b",
+      "Apply Now"
+    ],
+    "updates": {
+      "title_ar": "منحة ماجستير في التغذية والنظم الغذائية في بلجيكا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "opens_at": "2026-10-01"
+    },
+    "open_evidence": "date_window",
+    "note": "تحقّق من شروط الجنسية والإقامة والعمر لدى برنامج VLIRUOS. قدّم من خلال الجامعة المعنية واتبع خطوات طلب المنحة للبرنامج المحدد."
+  },
+  "finder-5829": {
+    "url": "https://www.vliruos.be/get-funded/master-science-sustainable-land-management",
+    "match": {
+      "title": "Master of Science in Sustainable Land Management, Ghent University and VUB (VLIRUOS ICP Connect Scholarship)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-01"
+    },
+    "patterns": [
+      "Sustainable Land Management",
+      "ICP Connect Scholarship",
+      "Applications open: 01/11/26\\b",
+      "Application deadline: 01/02/27\\b",
+      "Programme duration: Sept 2027\\b",
+      "Register at UGent Register at VUB"
+    ],
+    "updates": {
+      "title_ar": "منحة ماجستير في الإدارة المستدامة للأراضي في بلجيكا",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "opens_at": "2026-11-01"
+    },
+    "open_evidence": "date_window",
+    "note": "تحقّق من شروط الجنسية والإقامة والعمر لدى برنامج VLIRUOS. قدّم من خلال الجامعة المعنية واتبع خطوات طلب المنحة للبرنامج المحدد."
   }
 }
