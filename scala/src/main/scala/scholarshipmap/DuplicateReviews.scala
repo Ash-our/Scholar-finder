@@ -41,7 +41,9 @@ private[scholarshipmap] object DuplicateReviews {
     val cases = pairs.map { pair =>
       val left = rows.getOrElse(pair("left_id").str, conflict())
       val right = rows.getOrElse(pair("right_id").str, conflict())
-      Obj("review_id" -> key(left, right), "left" -> left, "right" -> right,
+      val question = ReviewPriorities.question(left("id").str, right("id").str)
+      Obj("question" -> question.map(ujson.Str(_)).getOrElse(ujson.Null: Value),
+        "review_id" -> key(left, right), "left" -> left, "right" -> right,
         "reason" -> pair("reason"), "deadline" -> pair("deadline"), "cycle" -> pair("cycle"))
     }
     val keys = cases.map(_("review_id").str)
@@ -53,7 +55,7 @@ private[scholarshipmap] object DuplicateReviews {
       item("status") = saved.map(_("status")).getOrElse(ujson.Str("pending"))
       item("history") = saved.map(_("history")).getOrElse(Arr())
     }
-    val ordered = cases.sortBy(item => (item("status").str != "pending", item("deadline").str, item("left")("id").str, item("right")("id").str))
+    val ordered = cases.sortBy(ReviewPriorities.order)
     Obj("run_id" -> run, "items" -> Arr.from(ordered))
   }
 
