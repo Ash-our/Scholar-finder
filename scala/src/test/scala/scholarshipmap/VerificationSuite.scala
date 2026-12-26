@@ -58,6 +58,29 @@ class VerificationSuite extends munit.FunSuite {
 
   private val reviewTime = Instant.parse("2026-12-10T12:00:00Z")
   private val known = Verification.rules(Paths.get(""))
+  test("Westminster's January notice confirms closure only for the reviewed award and intake") {
+    val root = Paths.get("")
+    val seed = Adapters.programmes(root).find(_("id").str == "official-westminster-jan2027").get
+    val rule = known("official-westminster-jan2027")
+    val notice = """<main><h1>International Postgraduate Excellence Award – January 2027</h1>
+      <p>Applications are currently closed.</p></main>"""
+    val reviewedAt = Instant.parse("2026-12-26T12:00:00Z")
+    val record = Verification.fromHtml(Domain.scholarship(seed), rule, notice, reviewedAt)
+    assertEquals(record("reported_status"), Str("closed"))
+    assertEquals(record("official_verified_at"), Null)
+    assertEquals(record("open_evidence"), Null)
+    for (wrong <- Seq(notice.replace("2027", "2028"), notice.replace("Excellence Award", "Bursary"),
+      notice.replace("currently closed", "under review"), "<footer>" + notice + "</footer>")) {
+      assertEquals(Verification.fromHtml(Domain.scholarship(seed), rule, wrong, reviewedAt)("reported_status"), Str("unknown"))
+    }
+    val errors = scala.collection.mutable.ArrayBuffer.empty[String]
+    val pages = new PageClient { def get(url: String): String = if (url == rule("url").str) notice else "<main>Unrelated</main>" }
+    val records = Adapters.collect("official", root, pages, 4, reviewedAt, (url, _) => errors += url)
+    assertEquals(records.count(_("reported_status") == Str("closed")), 1)
+    assertEquals(errors.size, 3)
+    assert(!errors.contains(rule("url").str))
+  }
+
   private def listing(id: String, title: String): Obj = Domain.scholarship(Obj(
     "id" -> id, "source_id" -> "finder", "source_record_id" -> id, "title" -> title,
     "source_url" -> ("https://example.org/" + id), "fetched_at" -> reviewTime.toString))

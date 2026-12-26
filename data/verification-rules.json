@@ -256,6 +256,10 @@
       "Deadline 30 November 2026",
       "Apply now"
     ],
+    "closed_patterns": [
+      "International Postgraduate Excellence Award\\s*[-–—]\\s*January 2027\\b",
+      "\\bApplications are currently closed\\b"
+    ],
     "open_evidence": "accepting_applications",
     "note": "تحقق من القبول والشروط الكاملة وتوفر التمويل في الصفحة الرسمية.",
     "review_until": "2027-03-01T00:00:00+00:00"

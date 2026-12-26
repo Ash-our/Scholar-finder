@@ -8,7 +8,7 @@ import org.jsoup.nodes.{Document, Element}
 import scala.jdk.CollectionConverters._
 import scala.util.control.NonFatal
 import scholarshipmap.Domain
-import ujson.{Null, Obj}
+import ujson.Obj
 import Json._
 import Normalize._
 
@@ -53,7 +53,7 @@ object Adapters extends FinderAdapter with IefaAdapter with ScholarPalAdapter wi
           val record = copy(seed); record("fetched_at") = fetchedAt.toString
           val validated = Domain.scholarship(record); val rule = known.obj.get(str(record, "id")).getOrElse(throw new IllegalArgumentException("Official programme has no reviewed verification rule"))
           val verified = Verification.fromHtml(validated, rule, client.get(str(record, "source_url")), fetchedAt)
-          if (verified("official_verified_at") == Null) onError(str(record, "source_url"), new IllegalArgumentException("Current official call no longer matches the reviewed evidence"))
+          if (!Verification.hasOutcome(verified)) onError(str(record, "source_url"), new IllegalArgumentException("Current official call no longer matches the reviewed evidence"))
           verified
         } }
       case id if AwardPages.byId.contains(id) =>

@@ -49,13 +49,23 @@ object Verification {
     "official_verified_at" -> Null, "open_evidence" -> Null, "reported_status" -> "unknown",
     "verification_note" -> "القراءة الرسمية الأحدث لم تؤكد أدلة هذه الدورة؛ يرجى مراجعة البرنامج مباشرة.")))
 
+  def hasOutcome(record: Obj): Boolean =
+    record("official_verified_at") != Null || str(record, "reported_status") == "closed"
+
   def fromHtml(record: Obj, rule: Value, html: String, checkedAt: Instant): Obj = {
     if (!matchesRecord(record, rule)) return record
     val parsed = Jsoup.parse(html); parsed.select("script,style,nav,header,footer,aside,template,[hidden]").remove(); val text = parsed.text()
     val expired = rule.obj.get("review_until").filter(_ != Null).exists(v => checkedAt.isAfter(OffsetDateTime.parse(v.str.replace("Z", "+00:00")).toInstant))
-    val patterns = arr(rule, "patterns")
-    val patternsMatch = patterns.nonEmpty && patterns.forall(pattern => ("(?i)" + pattern.str).r.findFirstIn(text).nonEmpty)
-    if (expired || withdrawn(text) || !patternsMatch) return unconfirmed(record)
+    def matchesAll(key: String): Boolean = {
+      val patterns = arr(rule, key)
+      patterns.nonEmpty && patterns.forall(pattern => ("(?i)" + pattern.str).r.findFirstIn(text).nonEmpty)
+    }
+    if (expired) return unconfirmed(record)
+    // Only a reviewed, intake-specific closure can replace the open-call evidence.
+    if (matchesAll("closed_patterns")) return Domain.scholarship(merge(record, Obj(
+      "official_url" -> rule("url"), "official_verified_at" -> Null, "open_evidence" -> Null,
+      "reported_status" -> "closed", "verification_note" -> "أعلنت الجهة الرسمية إغلاق التقديم لهذه الدورة.")))
+    if (withdrawn(text) || !matchesAll("patterns")) return unconfirmed(record)
     val values = merge(record, rule.obj.getOrElse("updates", Obj()))
     values("official_url") = rule("url"); values("official_verified_at") = checkedAt.toString; values("identity_resolved") = true
     values("reported_status") = "open"; values("open_evidence") = str(rule, "open_evidence", "accepting_applications")
@@ -66,7 +76,7 @@ object Verification {
   def verifyOne(record: Obj, known: Obj, client: PageClient, onError: Adapters.OnError, checkedAt: Instant = Instant.now()): Obj = {
     def check(url: String)(parse: String => Obj): Obj = try {
       val verified = parse(client.get(url))
-      if (verified("official_verified_at") == Null) onError(url, new IllegalArgumentException("Current official call did not match the reviewed evidence"))
+      if (!hasOutcome(verified)) onError(url, new IllegalArgumentException("Current official call did not match the reviewed evidence"))
       verified
     } catch { case NonFatal(error) => onError(url, error); record }
 
