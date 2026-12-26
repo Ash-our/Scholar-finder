@@ -1,4 +1,5 @@
 import { CollectionAnalytics } from "./CollectionAnalytics";
+import { CrossSourceReview } from "./CrossSourceReview";
 import { MinHashBenchmark } from "./MinHashBenchmark";
 import { useEffect, useState } from "react";
 import { BarChart3, CalendarDays, RefreshCw } from "lucide-react";
@@ -141,7 +142,12 @@ export function Insights({
         </>
       )}
       <CollectionAnalytics />
-      {data && !error && <MinHashBenchmark data={data} />}
+      {data && !error && (
+        <>
+          <CrossSourceReview review={data.cross_source_review} onOpen={onOpen} />
+          <MinHashBenchmark data={data} />
+        </>
+      )}
     </main>
   );
 }

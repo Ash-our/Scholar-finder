@@ -213,4 +213,19 @@ export interface InsightsData {
   by_status: { status: string; listings: number }[];
   upcoming_deadlines: { id: string; title: string; deadline: string }[];
   near_duplicate_pairs?: number;
+  cross_source_review?: {
+    scope: "full_snapshot";
+    pairs: number;
+    examples: {
+      left_id: string;
+      right_id: string;
+      left_source: string;
+      right_source: string;
+      left_title: string;
+      right_title: string;
+      reason: "official_url" | "title_provider" | "title_host_deadline";
+      cycle: "same_year" | "unknown";
+      deadline: "same_day" | "different_days" | "unknown";
+    }[];
+  };
 }

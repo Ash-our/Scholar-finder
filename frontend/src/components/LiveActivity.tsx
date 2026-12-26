@@ -8,25 +8,8 @@ import {
 } from "lucide-react";
 import { request } from "../api";
 import type { ActivityResponse, StreamEvent } from "../types";
-import { formatDate, number } from "../labels";
+import { formatDate, number, sourceNames } from "../labels";
 
-const sourceNames: Record<string, string> = {
-  finder: "مبادرة منح غزة",
-  iefa: "IEFA",
-  scholarpal: "ScholarPal",
-  official: "جهة رسمية",
-  scholars4dev: "Scholars4dev",
-  amideast: "Amideast",
-  hohenheim: "جامعة هوهنهايم",
-  euroculture: "Euroculture",
-  bilkent: "جامعة بيلكنت",
-  bristol: "جامعة بريستول",
-  "cambridge-trust": "Cambridge Trust",
-  goldsmiths: "جامعة غولدسميث",
-  ucl: "University College London",
-  american: "American University",
-  twente: "جامعة توينتي",
-};
 const eventNames: Record<StreamEvent["event_type"], string> = {
   discovered: "إضافة",
   updated: "تحديث",

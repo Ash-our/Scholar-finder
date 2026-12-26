@@ -68,3 +68,21 @@ export function formatDate(
   return `${day} في\u00a0${time}`;
 }
 export const titleOf = (record: Scholarship) => record.title_ar || record.title;
+
+export const sourceNames: Record<string, string> = {
+  finder: "مبادرة منح غزة",
+  iefa: "IEFA",
+  scholarpal: "ScholarPal",
+  official: "جهة رسمية",
+  scholars4dev: "Scholars4dev",
+  amideast: "Amideast",
+  hohenheim: "جامعة هوهنهايم",
+  euroculture: "Euroculture",
+  bilkent: "جامعة بيلكنت",
+  bristol: "جامعة بريستول",
+  "cambridge-trust": "Cambridge Trust",
+  goldsmiths: "جامعة غولدسميث",
+  ucl: "University College London",
+  american: "American University",
+  twente: "جامعة توينتي",
+};

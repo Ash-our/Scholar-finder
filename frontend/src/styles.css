@@ -2782,3 +2782,73 @@ legend .muted {
     padding: 10px;
   }
 }
+
+.cross-review {
+  margin-top: 40px;
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
+}
+.cross-review h2,
+.cross-review ol {
+  margin: 0;
+  padding: 0;
+}
+.cross-review p {
+  line-height: 1.7;
+  color: #625b72;
+  margin: 8px 0 16px;
+}
+.cross-review summary {
+  width: fit-content;
+  color: var(--accent-dark);
+  font-weight: 700;
+  cursor: pointer;
+}
+.cross-review li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px 18px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cross-evidence {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.cross-evidence span {
+  color: #625b72;
+  font-size: 14px;
+}
+.cross-evidence [data-deadline="different_days"] {
+  color: #a1401a;
+  font-weight: 700;
+}
+.cross-review button {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: white;
+  padding: 14px 16px;
+  color: inherit;
+  text-align: start;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cross-review button bdi {
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+.cross-review button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+@media (max-width: 640px) {
+  .cross-review li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
