@@ -197,4 +197,29 @@ class ReviewedCallsSuite extends munit.FunSuite {
     checkCall("finder-6483", "prediction of coastal structure deterioration · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 18 February 2027 at 23:59 CET",
       "2027-02-18", "2027-02-18T23:59:00+01:00")
   }
+
+  test("UK graduate funding distinguishes morning, evening and prerequisite application deadlines") {
+    checkCall("finder-1544", "St Leonard's Masters Scholarship (International students) · Application period opens Monday 17 August 2026 · Application period closes Wednesday 3 February 2027 · Entry 2027",
+      "2027-02-03", "2027-02-03")
+    checkCall("finder-5613", "Dr Mai Yamani Scholarship · now open for the 2027/28 academic year · Deadline date 12 February 2027 · apply for this scholarship via the admissions portal · 11:59 AM (UK local time) on 12 February 2027",
+      "2027-02-12", "2027-02-12T11:59:00Z")
+    checkCall("finder-5614", "Felix Non-Indian Scholarship · developing country for entry in September 2027 · Deadline date 26 February 2027 · apply for this scholarship via the admissions portal · 11:59 AM (UK local time) on 26 February 2027",
+      "2027-02-26", "2027-02-26T11:59:00Z")
+    checkCall("finder-6269", "Salah Al-Hejailan Law Scholarship · offer of study for the 2027/28 academic year · Deadline date 12 March 2027 · apply for this scholarship via the admissions portal · 11:59am (UK local time) on 12 March 2027",
+      "2027-03-12", "2027-03-12T11:59:00Z")
+    checkCall("finder-6385", "AHRC Doctoral Landscape Awards · for entry in September 2027 · Deadline date 29 January 2027 · apply for this scholarship via the admissions portal · 11:59 AM (UK local time) on 29 January 2027",
+      "2027-01-29", "2027-01-29T11:59:00Z")
+    checkCall("finder-6386", "CAMHRA Masters Scholarships · 2027/2028 Master’s Scholarships (MA and MRes) · Deadline date 26 March 2027 · apply for this scholarship via the admissions portal · 11:59 AM UK local time on 26 March 2027",
+      "2027-03-26", "2027-03-26T11:59:00Z")
+    checkCall("finder-6387", "Shapoorji Pallonji Scholarships · Zoroastrian Studies · Deadline date 19 February 2027 · apply for this scholarship via the admissions portal · 11:59 AM (UK local time) on 19 February 2027",
+      "2027-02-19", "2027-02-19T11:59:00Z")
+    checkCall("finder-6179", "Call for applications: SOAS Gaza Virtual Fellowship Programme · academics affiliated with Gaza's universities · email your completed application · application deadline is 11:59pm (UK time) on 20 January 2027",
+      "2027-01-20", "2027-01-20T23:59:00Z")
+    checkCall("finder-6349", "Warwick Postgraduate Taught Sanctuary Scholarships · (2027 entry) are now open · asylum application · 18:00 on Wednesday 31st March 2027 · postgraduate course by 31 March 2027",
+      "2027-03-31", "2027-03-31T18:00:00+01:00")
+    checkCall("finder-976", "Ada Lovelace PhD Scholarship in Computational and Data Science · Academic year 2027/2028 · Application deadline 11/01/2027 · If supported, submit a PhD application via Imperial’s online portal by 11 January 2027 · clearly stating you wish to be considered",
+      "2027-01-11", "2027-01-11")
+    checkCall("finder-683", "School of Public Health Master's Scholarships · Academic year 2027/2028 · Applications are welcomed · before submitting their scholarship application · Application deadline Friday 30 April 2027 at 23:59 (UK local time)",
+      "2027-04-28", "2027-04-30T23:59:00+01:00")
+  }
 }

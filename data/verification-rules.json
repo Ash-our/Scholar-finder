@@ -1886,5 +1886,291 @@
     },
     "open_evidence": "accepting_applications",
     "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-1544": {
+    "url": "https://www.st-andrews.ac.uk/study/scholarships/scholarships-catalogue/postgraduate-scholarships/st-leonards-masters-scholarship-international/",
+    "match": {
+      "title": "St Leonard's Masters Scholarship for international students (University of St Andrews)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-03"
+    },
+    "patterns": [
+      "St Leonard's Masters Scholarship \\(International students\\)",
+      "Application period opens Monday 17 August 2026\\b",
+      "Application period closes Wednesday 3 February 2027\\b",
+      "Entry 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة سانت ليوناردز الدولية للماجستير في سانت أندروز",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "opens_at": "2026-08-17"
+    },
+    "open_evidence": "date_window",
+    "note": "للدراسة في سانت أندروز. راجع البرنامج المؤهل وتصنيف الرسوم والحاجة المالية قبل تقديم طلب المنحة."
+  },
+  "finder-5613": {
+    "url": "https://www.soas.ac.uk/study/student-life/finance/scholarships/dr-mai-yamani-scholarship",
+    "match": {
+      "title": "Dr Mai Yamani Scholarship",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-02-12",
+        "2027-02-12T11:59:00Z"
+      ]
+    },
+    "patterns": [
+      "Dr Mai Yamani Scholarship",
+      "now open for the 2027/28 academic year",
+      "Deadline date 12 February 2027\\b",
+      "apply for this scholarship via the admissions portal",
+      "11:59 AM \\(UK local time\\) on 12 February 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة مي يماني في جامعة سواس بلندن",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "12 February 2027, 11:59 UK time",
+      "deadline": "2027-02-12T11:59:00Z"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للدارسين الدوليين الجدد في برامج الماجستير المؤهلة بدوام كامل. ابدأ بطلب البرنامج وتحقّق من شروط القبول. يغلق طلب المنحة قبل الظهر بتوقيت لندن."
+  },
+  "finder-5614": {
+    "url": "https://www.soas.ac.uk/study/student-life/finance/scholarships/felix-non-indian-scholarship",
+    "match": {
+      "title": "Felix Non-Indian Scholarship",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-02-26",
+        "2027-02-26T11:59:00Z"
+      ]
+    },
+    "patterns": [
+      "Felix Non-Indian Scholarship",
+      "developing country for entry in September 2027\\b",
+      "Deadline date 26 February 2027\\b",
+      "apply for this scholarship via the admissions portal",
+      "11:59 AM \\(UK local time\\) on 26 February 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة فيليكس لغير الهنود في جامعة سواس بلندن",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "26 February 2027, 11:59 UK time",
+      "deadline": "2027-02-26T11:59:00Z"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للمتقدمين المؤهلين من الدول النامية. تحقّق من شروط الجنسية والدرجة والعرض الأكاديمي. ابدأ بطلب البرنامج وتحقّق من شروط القبول. يغلق طلب المنحة قبل الظهر بتوقيت لندن."
+  },
+  "finder-6269": {
+    "url": "https://www.soas.ac.uk/study/student-life/finance/scholarships/salah-al-hejailan-law-scholarship",
+    "match": {
+      "title": "Salah Al-Hejailan Law Scholarship at SOAS 2027/28",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-03-12",
+        "2027-03-12T11:59:00Z"
+      ]
+    },
+    "patterns": [
+      "Salah Al-Hejailan Law Scholarship",
+      "offer of study for the 2027/28 academic year",
+      "Deadline date 12 March 2027\\b",
+      "apply for this scholarship via the admissions portal",
+      "11:59am \\(UK local time\\) on 12 March 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة صلاح الحجيلان للقانون في جامعة سواس بلندن",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "12 March 2027, 11:59 UK time",
+      "deadline": "2027-03-12T11:59:00Z"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لبرامج الماجستير القانونية المحددة. راجع شروط الجنسية وعرض القبول. ابدأ بطلب البرنامج وتحقّق من شروط القبول. يغلق طلب المنحة قبل الظهر بتوقيت لندن."
+  },
+  "finder-6385": {
+    "url": "https://www.soas.ac.uk/study/student-life/finance/scholarships/ahrc-doctoral-landscape-awards",
+    "match": {
+      "title": "AHRC Doctoral Landscape Awards at SOAS 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-29",
+        "2027-01-29T11:59:00Z"
+      ]
+    },
+    "patterns": [
+      "AHRC Doctoral Landscape Awards",
+      "for entry in September 2027\\b",
+      "Deadline date 29 January 2027\\b",
+      "apply for this scholarship via the admissions portal",
+      "11:59 AM \\(UK local time\\) on 29 January 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة مجلس أبحاث الآداب والعلوم الإنسانية للدكتوراه في جامعة سواس بلندن",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "29 January 2027, 11:59 UK time",
+      "deadline": "2027-01-29T11:59:00Z"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للدكتوراه ضمن التخصصات المؤهلة. يُشترط عرض قبول غير مشروط بحلول موعد المنحة. ابدأ بطلب البرنامج وتحقّق من شروط القبول. يغلق طلب المنحة قبل الظهر بتوقيت لندن."
+  },
+  "finder-6386": {
+    "url": "https://www.soas.ac.uk/study/student-life/finance/scholarships/camhra-masters-scholarships",
+    "match": {
+      "title": "CAMHRA Master's Scholarships in anthropology and mental health, SOAS 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-03-26",
+        "2027-03-26T11:59:00Z"
+      ]
+    },
+    "patterns": [
+      "CAMHRA Masters Scholarships",
+      "2027/2028 Master’s Scholarships \\(MA and MRes\\)",
+      "Deadline date 26 March 2027\\b",
+      "apply for this scholarship via the admissions portal",
+      "11:59 AM UK local time on 26 March 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة مركز أبحاث الصحة النفسية والأنثروبولوجيا في جامعة سواس بلندن",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "26 March 2027, 11:59 UK time",
+      "deadline": "2027-03-26T11:59:00Z"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لبرامج الماجستير المحددة. راجع نوع البرنامج وتغطية الرسوم. ابدأ بطلب البرنامج وتحقّق من شروط القبول. يغلق طلب المنحة قبل الظهر بتوقيت لندن."
+  },
+  "finder-6387": {
+    "url": "https://www.soas.ac.uk/study/student-life/finance/scholarships/shapoorji-pallonji-scholarships",
+    "match": {
+      "title": "Shapoorji Pallonji Scholarships, SOAS 2027–28 (master's with Zoroastrian studies)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-02-19",
+        "2027-02-19T11:59:00Z"
+      ]
+    },
+    "patterns": [
+      "Shapoorji Pallonji Scholarships",
+      "Zoroastrian Studies",
+      "Deadline date 19 February 2027\\b",
+      "apply for this scholarship via the admissions portal",
+      "11:59 AM \\(UK local time\\) on 19 February 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة شابورجي بالونجي للدراسات الزرادشتية في جامعة سواس بلندن",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "19 February 2027, 11:59 UK time",
+      "deadline": "2027-02-19T11:59:00Z"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "تتطلب ارتباط الدراسة بالدراسات الزرادشتية واستيفاء شروط البرنامج. ابدأ بطلب البرنامج وتحقّق من شروط القبول. يغلق طلب المنحة قبل الظهر بتوقيت لندن."
+  },
+  "finder-6179": {
+    "url": "https://www.soas.ac.uk/about/news/call-applications-soas-gaza-virtual-fellowship-programme",
+    "match": {
+      "title": "SOAS Gaza Virtual Fellowship Programme",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-20",
+        "2027-01-20T23:59:00Z"
+      ]
+    },
+    "patterns": [
+      "Call for applications: SOAS Gaza Virtual Fellowship Programme",
+      "academics affiliated with Gaza's universities",
+      "email your completed application",
+      "application deadline is 11:59pm \\(UK time\\) on 20 January 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "زمالة سواس البحثية الافتراضية لأكاديميي غزة",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "20 January 2027, 23:59 UK time",
+      "deadline": "2027-01-20T23:59:00Z"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "زمالة بحثية افتراضية لأكاديميي الجامعات المؤهلة في غزة. تُرسل الوثائق بالبريد الإلكتروني وفق تعليمات الجامعة."
+  },
+  "finder-6349": {
+    "url": "https://warwick.ac.uk/study/outreach/universityofsanctuary/scholarships/pgt_sanctuary/",
+    "match": {
+      "title": "Warwick Postgraduate Taught Sanctuary Scholarships 2027",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-03-31",
+        "2027-03-31T18:00:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Warwick Postgraduate Taught Sanctuary Scholarships",
+      "\\(2027 entry\\) are now open",
+      "asylum application",
+      "18:00 on Wednesday 31st March 2027\\b",
+      "postgraduate course by 31 March 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة الملاذ للدراسات العليا في وارويك",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "31 March 2027, 18:00 UK time",
+      "deadline": "2027-03-31T18:00:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لمن تنطبق عليهم شروط الحماية والإقامة. قدّم طلب البرنامج وطلب المنحة قبل الموعد."
+  },
+  "finder-976": {
+    "url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/ada-lovelace-phd-scholarship-in-computational-and-data-science-2026-20272028.php",
+    "match": {
+      "title": "Ada Lovelace PhD Scholarship in Computational and Data Science 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-11"
+    },
+    "patterns": [
+      "Ada Lovelace PhD Scholarship in Computational and Data Science",
+      "Academic year 2027/2028\\b",
+      "Application deadline 11/01/2027\\b",
+      "If supported, submit a PhD application via Imperial’s online portal by 11 January 2027\\b",
+      "clearly stating you wish to be considered"
+    ],
+    "updates": {
+      "title_ar": "منحة آدا لوفلايس للدكتوراه في إمبريال",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "تواصل مع المشرف أولاً. عند الحصول على دعمه، اذكر رغبتك في المنحة صراحة في طلب الدكتوراه."
+  },
+  "finder-683": {
+    "url": "https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/school-of-public-health-masters-scholarships-20272028.php",
+    "match": {
+      "title": "School of Public Health Master's Scholarships 2027–28",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-04-28",
+        "2027-04-30T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "School of Public Health Master's Scholarships",
+      "Academic year 2027/2028\\b",
+      "Applications are welcomed",
+      "before submitting their scholarship application",
+      "Application deadline Friday 30 April 2027 at 23:59 \\(UK local time\\)"
+    ],
+    "updates": {
+      "title_ar": "منح الماجستير في كلية الصحة العامة في إمبريال",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "30 April 2027, 23:59 UK time",
+      "deadline": "2027-04-30T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يجب تقديم طلب الماجستير قبل طلب المنحة. يلزم عرض قبول قبل منح التمويل. صحّحنا موعد المنحة وفق إعلان الجامعة."
   }
 }
