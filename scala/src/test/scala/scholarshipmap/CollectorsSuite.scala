@@ -132,6 +132,35 @@ class CollectorsSuite extends munit.FunSuite {
     val index = """<script type="application/ld+json">[{"@type":"CollectionPage","itemListElement":[{"url":"https://scholarpal.io/scholarships/alpha"},{"url":"https://evil.example/scholarships/private"},{"url":"https://scholarpal.io/scholarships/alpha"}]}]</script>"""
     assertEquals(Adapters.parseScholarpalIndex(index), Seq("https://scholarpal.io/scholarships/alpha"))
   }
+  private def currentScholarPal(state: String, label: String): Obj = {
+    val html = s"""<main><script type="application/ld+json">{"@type":"EducationalOccupationalProgram",
+      "name":"Example scholarship","provider":{"@type":"Organization","name":"Example College"}}</script>
+      <p data-testid="detail-deadline" data-deadline-state="$state">$label
+      <span data-testid="detail-deadline-provenance">Official page checked Dec 6, 2026</span></p>
+      <a href="https://college.example/apply">Apply on the official site</a></main>"""
+    Adapters.parseScholarpalDetail(html, "https://scholarpal.io/scholarships/example", now)
+  }
+  test("ScholarPal reads the programme provider, application link and closing date independently of check dates") {
+    val r = currentScholarPal("dated", "Closes Jan 4, 2027")
+    assertEquals(r("deadline"), Str("2027-01-04"))
+    assertEquals(r("deadline_text"), Str("Closes Jan 4, 2027"))
+    assertEquals(r("provider"), Str("Example College"))
+    assertEquals(r("official_url"), Str("https://college.example/apply"))
+    assertEquals(r("official_verified_at"), Null)
+    assertEquals(Catalog.applicationState(r, now), "unverified")
+  }
+  test("ScholarPal keeps prior closures and uncertain future estimates out of verified open results") {
+    val past = currentScholarPal("closed_next", "Closed Dec 7, 2026. Next deadline usually around Dec 2027")
+    assertEquals(past("deadline"), Str("2026-12-07"))
+    assertEquals(past("reported_status"), Str("closed"))
+    for ((state, label) <- Seq("unconfirmed" -> "Closes Jan 4, 2027", "estimated" -> "Closes Jan 4, 2027",
+      "rolling" -> "Rolling", "open_no_deadline" -> "Open now, closing date not posted")) {
+      val r = currentScholarPal(state, label)
+      assertEquals(r("deadline"), Null)
+      assertEquals(Catalog.applicationState(r, now), "unverified")
+    }
+  }
+
   test("ScholarPal discovery deduplicates across public indexes and reports a failed index") {
     val index = """<script type="application/ld+json">{"@type":"CollectionPage","itemListElement":[{"url":"https://scholarpal.io/scholarships/alpha"}]}</script>"""
     val pages = new Pages(Map(Adapters.scholarpalBase + "/scholarships-for-palestinians" -> index, Adapters.scholarpalBase + "/scholarships/fully-funded" -> index, Adapters.scholarpalBase + "/scholarships/alpha" -> scholarpal))

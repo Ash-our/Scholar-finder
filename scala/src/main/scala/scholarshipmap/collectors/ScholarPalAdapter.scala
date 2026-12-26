@@ -18,15 +18,29 @@ private[collectors] trait ScholarPalAdapter extends SourceAdapter {
   def parseScholarpalDetail(html: String, url: String, fetchedAt: Instant): Obj = {
     val parsed = soup(html); val programme = structured(parsed).find(v => str(v, "@type") == "EducationalOccupationalProgram").getOrElse(throw new IllegalArgumentException("No public scholarship structured data"))
     def fact(label: String): String = nodes(parsed, "p").find(_.text().trim == label).flatMap(n => Option(n.nextElementSibling()).filter(_.tagName() == "p")).map(_.text()).getOrElse("")
-    val deadline = first(parsed, "[data-testid=detail-deadline]"); val raw = deadline.map(_.text()).getOrElse("")
+    val deadline = first(parsed, "[data-testid=detail-deadline]")
+    val state = deadline.map(_.attr("data-deadline-state")).getOrElse("")
+    // The nested provenance badge contains a second date (when the page was checked).
+    val raw = deadline.map(_.ownText().trim).getOrElse("")
+    val cutoff = state match {
+      case "dated" => raw.replaceFirst("(?i)^Closes\\s+", "")
+      case "closed_next" => raw.takeWhile(_ != '.').replaceFirst("(?i)^Closed\\s+", "")
+      case "unconfirmed" | "rolling" | "open_no_deadline" | "estimated" => ""
+      case _ => raw
+    }
     val official = nodes(parsed, "main a[href]").find { a =>
       val href = Try(URI.create(absolute(scholarpalBase, a.attr("href")))).toOption
-      Set("apply on official website", "visit official website", "official scholarship page", "apply on official site", "apply now")(a.text().trim.toLowerCase(Locale.ROOT)) && href.exists(u => u.getScheme == "https" && u.getHost != null && !Set("scholarpal.io", "www.google.com")(u.getHost))
+      Set("apply on official website", "visit official website", "official scholarship page", "apply on official site", "apply on the official site", "apply now")(a.text().trim.toLowerCase(Locale.ROOT)) && href.exists(u => u.getScheme == "https" && u.getUserInfo == null && u.getHost != null && !Set("scholarpal.io", "www.scholarpal.io", "www.google.com", "google.com")(u.getHost.toLowerCase(Locale.ROOT)))
     }
     val slug = URI.create(url).getPath.stripSuffix("/").split("/").last
-    val record = merge(base("scholarpal-" + sha256(slug).take(24), "scholarpal", slug.take(150), str(programme, "name", text(parsed.selectFirst("h1"))), url, fetchedAt), deadlineFields(raw))
-    deadline.map(_.attr("data-deadline-state")).filter(Set("unconfirmed", "estimated")).foreach { state => record("deadline") = Null; record("deadline_confidence") = (if (state == "estimated") "estimated" else "unknown") }
-    record("provider") = text(parsed.selectFirst("[data-testid=detail-institution]")); record("official_url") = opt(official.map(a => absolute(scholarpalBase, a.attr("href"))))
+    val record = merge(base("scholarpal-" + sha256(slug).take(24), "scholarpal", slug.take(150), str(programme, "name", text(parsed.selectFirst("h1"))), url, fetchedAt), deadlineFields(cutoff))
+    record("deadline_text") = raw
+    if (state == "estimated") record("deadline_confidence") = "estimated"
+    if (state == "closed_next") record("reported_status") = "closed"
+    val institution = text(parsed.selectFirst("[data-testid=detail-institution]"))
+    record("provider") = if (institution.nonEmpty) institution else
+      programme.obj.get("provider").flatMap(_.objOpt).flatMap(_.get("name")).flatMap(_.strOpt).getOrElse("")
+    record("official_url") = opt(official.map(a => absolute(scholarpalBase, a.attr("href"))))
     record("countries") = strings(countriesIn(fact("Country"))); record("degrees") = strings(degreesIn(str(programme, "occupationalCategory")))
     record("funding") = fundingIn(programme.obj.get("offers").map(v => str(v, "description")).getOrElse("")); record("description") = str(programme, "description").take(900); record("eligibility_text") = str(programme, "description").take(1500)
     record("extra_requirements") = strings(Seq("راجع شروط الجنسية والإقامة واللغة والدورة في المصدر الرسمي"))
