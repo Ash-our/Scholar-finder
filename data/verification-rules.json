@@ -1512,5 +1512,379 @@
       "The scholarship will be withdrawn if the change is from full time to part time.",
       "If a student defers entry the scholarship will be withdrawn."
     ]
+  },
+  "finder-6470": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/advancing-environmental-risk-prediction-through-distributional-regression",
+    "match": {
+      "title": "PhD in predicting environmental risk, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-03",
+        "2027-01-03T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Environmental Risk Prediction",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 03 January 2027 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في التنبؤ بالمخاطر البيئية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "03 January 2027 23:59 CET",
+      "deadline": "2027-01-03T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6471": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/phd-in-physical-ai-for-adaptive-robot-manipulation",
+    "match": {
+      "title": "PhD in AI for robot hands that adapt, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-04",
+        "2027-01-04T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Physical AI for Adaptive Robot Manipulation",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 04 January 2027 at 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في الذكاء الاصطناعي للروبوتات التكيفية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "04 January 2027 at 23:59 CET",
+      "deadline": "2027-01-04T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6472": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/engineering-high-phytase-maize-for-improved-mineral-bioavailability-through-gene-editing-and-protein-design",
+    "match": {
+      "title": "PhD in gene editing for more nutritious maize, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-05"
+    },
+    "patterns": [
+      "High-Phytase Maize",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 05 January 2027 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في علوم التغذية النباتية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "05 January 2027 CET"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك. لم تحدد الصفحة ساعة الإغلاق."
+  },
+  "finder-6473": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/new-paradigm-to-disentangle-hydrothermal-stresses-and-assess-regional-agricultural-vulnerability-to-drought-heatwave-events",
+    "match": {
+      "title": "PhD in drought and heatwaves in farming, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-10",
+        "2027-01-10T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "agricultural vulnerability to drought-heatwave events",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 10 January 2027 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في تأثر الزراعة بالجفاف وموجات الحر",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "10 January 2027 23:59 CET",
+      "deadline": "2027-01-10T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6474": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/valorizing-insect-frass-as-biobased-inputs-in-vegetable-production",
+    "match": {
+      "title": "PhD in using insect waste to grow vegetables, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-14",
+        "2027-01-14T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "insect frass as biobased inputs",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 14 January 2027 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في المدخلات الحيوية في زراعة الخضروات",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "14 January 2027 23:59 CET",
+      "deadline": "2027-01-14T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6475": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/phd-position-in-biogas-production-from-hydrothermal-liquefaction-process-water",
+    "match": {
+      "title": "PhD in making biogas from waste water, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-15",
+        "2027-01-15T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "biogas production from hydrothermal liquefaction",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 15 January 2027 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في إنتاج الغاز الحيوي من المياه المعالجة",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "15 January 2027 23:59 CET",
+      "deadline": "2027-01-15T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6476": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/bridging-human-perception-and-instrumental-flavour-analysis",
+    "match": {
+      "title": "PhD in how people and machines measure flavour, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-15",
+        "2027-01-15T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Human Perception and Instrumental Flavour Analysis",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 15 January 2027 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في الإدراك البشري وتحليل النكهات",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "15 January 2027 23:59 CET",
+      "deadline": "2027-01-15T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6477": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/phd-in-farm-and-landscape-decision-making-for-sustainable-agricultural-transitions-and-governance",
+    "match": {
+      "title": "PhD in how farmers make decisions about the environment, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-15",
+        "2027-01-15T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Farm and Landscape Decision-Making",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 15 January 2027 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في اتخاذ القرارات في الزراعة المستدامة",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "15 January 2027 23:59 CET",
+      "deadline": "2027-01-15T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6478": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/novel-biotechnological-approaches-for-micropollutant-removal-from-impaired-waters",
+    "match": {
+      "title": "PhD in removing pollutants from water, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-30",
+        "2027-01-30T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "micropollutant removal from impaired waters",
+      "Applicants are invited for three PhD scholarships",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 30 January 2027 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في إزالة الملوثات الدقيقة من المياه",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "30 January 2027 23:59 CET",
+      "deadline": "2027-01-30T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6479": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/phd-in-physical-ai-robot-learning",
+    "match": {
+      "title": "PhD in physical AI and robot learning, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-31",
+        "2027-01-31T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Physical AI & Robot Learning",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 31 January 2027 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في الذكاء الاصطناعي وتعلّم الروبوتات",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "31 January 2027 23:59 CET",
+      "deadline": "2027-01-31T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6480": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/distributed-and-composable-foundation-model-inference-for-agentic-ai",
+    "match": {
+      "title": "PhD in running large AI models across many machines, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-31",
+        "2027-01-31T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Composable Foundation Model Inference",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 31 January 2027 at 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في تشغيل نماذج الذكاء الاصطناعي الموزعة",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "31 January 2027 at 23:59 CET",
+      "deadline": "2027-01-31T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6481": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/new-adaptive-systems-for-aerodynamic-control-of-long-span-bridge-decks",
+    "match": {
+      "title": "PhD in protecting long bridges from wind, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-31",
+        "2027-01-31T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Aerodynamic Control of Long-Span Bridge Decks",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 31 January 2027 at 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في التحكم الديناميكي الهوائي في الجسور الطويلة",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "31 January 2027 at 23:59 CET",
+      "deadline": "2027-01-31T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6482": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/phd-scholarship-in-hyperspectral-and-fluorescence-imaging-of-benthic-fauna-and-flora-at-shallow-and-intermediate-depths",
+    "match": {
+      "title": "PhD in imaging life on the sea floor, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-02-12",
+        "2027-02-12T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "fluorescence imaging of benthic fauna",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 12 February 2027 at 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في تصوير الحياة في قاع البحر",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "12 February 2027 at 23:59 CET",
+      "deadline": "2027-02-12T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
+  },
+  "finder-6483": {
+    "url": "https://phd.tech.au.dk/for-applicants/apply-here/saeropslag/remote-sensing-and-probabilistic-prediction-of-coastal-structure-deterioration",
+    "match": {
+      "title": "PhD in how sea defences wear out, Aarhus University (Denmark)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-02-18",
+        "2027-02-18T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "prediction of coastal structure deterioration",
+      "Applicants are invited for a PhD fellowship/scholarship",
+      "Aarhus University",
+      "link to submit your application",
+      "Application deadline is 18 February 2027 at 23:59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة دكتوراه في جامعة آرهوس في التنبؤ بتدهور المنشآت الساحلية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline_text": "18 February 2027 at 23:59 CET",
+      "deadline": "2027-02-18T23:59:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط التقدّم لمشروع الدكتوراه المحدد وإرفاق المستندات قبل الموعد بتوقيت الدنمارك."
   }
 }

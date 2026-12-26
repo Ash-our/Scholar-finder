@@ -166,4 +166,35 @@ class ReviewedCallsSuite extends munit.FunSuite {
     checkCall("finder-6340", "Brunel Sanctuary Scholarship 2027/8 · seeking asylum in the UK · Deadline : 23 April 2027 at 12am · Undergraduate · Submit an application form · Must have applied to study at Brunel for the 2027/28 academic year",
       "2027-04-23", "2027-04-23T00:00:00+01:00")
   }
+
+  test("Aarhus doctoral calls pin each funded project and preserve the stated Danish cutoff") {
+    checkCall("finder-6470", "Environmental Risk Prediction · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 03 January 2027 23:59 CET",
+      "2027-01-03", "2027-01-03T23:59:00+01:00")
+    checkCall("finder-6471", "Physical AI for Adaptive Robot Manipulation · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 04 January 2027 at 23:59 CET",
+      "2027-01-04", "2027-01-04T23:59:00+01:00")
+    checkCall("finder-6472", "High-Phytase Maize · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 05 January 2027 CET",
+      "2027-01-05", "2027-01-05")
+    checkCall("finder-6473", "agricultural vulnerability to drought-heatwave events · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 10 January 2027 23:59 CET",
+      "2027-01-10", "2027-01-10T23:59:00+01:00")
+    checkCall("finder-6474", "insect frass as biobased inputs · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 14 January 2027 23:59 CET",
+      "2027-01-14", "2027-01-14T23:59:00+01:00")
+    checkCall("finder-6475", "biogas production from hydrothermal liquefaction · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 15 January 2027 23:59 CET",
+      "2027-01-15", "2027-01-15T23:59:00+01:00")
+    checkCall("finder-6476", "Human Perception and Instrumental Flavour Analysis · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 15 January 2027 23:59 CET",
+      "2027-01-15", "2027-01-15T23:59:00+01:00")
+    checkCall("finder-6477", "Farm and Landscape Decision-Making · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 15 January 2027 23:59 CET",
+      "2027-01-15", "2027-01-15T23:59:00+01:00")
+    checkCall("finder-6478", "micropollutant removal from impaired waters · Applicants are invited for three PhD scholarships · Aarhus University · link to submit your application · Application deadline is 30 January 2027 23:59 CET",
+      "2027-01-30", "2027-01-30T23:59:00+01:00")
+    checkCall("finder-6479", "Physical AI & Robot Learning · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 31 January 2027 23:59 CET",
+      "2027-01-31", "2027-01-31T23:59:00+01:00")
+    checkCall("finder-6480", "Composable Foundation Model Inference · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 31 January 2027 at 23:59 CET",
+      "2027-01-31", "2027-01-31T23:59:00+01:00")
+    checkCall("finder-6481", "Aerodynamic Control of Long-Span Bridge Decks · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 31 January 2027 at 23:59 CET",
+      "2027-01-31", "2027-01-31T23:59:00+01:00")
+    checkCall("finder-6482", "fluorescence imaging of benthic fauna · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 12 February 2027 at 23:59 CET",
+      "2027-02-12", "2027-02-12T23:59:00+01:00")
+    checkCall("finder-6483", "prediction of coastal structure deterioration · Applicants are invited for a PhD fellowship/scholarship · Aarhus University · link to submit your application · Application deadline is 18 February 2027 at 23:59 CET",
+      "2027-02-18", "2027-02-18T23:59:00+01:00")
+  }
 }
