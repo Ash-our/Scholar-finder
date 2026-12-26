@@ -6,7 +6,38 @@ The MinHash experiment compares the same word-bigram Jaccard threshold against e
 
 Approximate timing includes Spark feature processing, vocabulary/index construction, similarity join and result transfer. Exact timing includes Scala token preparation and exhaustive comparisons. Spark startup and source loading are excluded for both. The Scala report samples actual JVM heap plus nonheap used bytes every 100 ms and records a baseline. These JMX values include the local Spark runtime, exclude native buffers/remote executors, and can miss short allocation peaks. They are neither process RSS nor isolated index memory. Signature payload is an estimate; raw UTF-8 token payload excludes object/container overhead. The report does not assume memory savings or speedup.
 
-The `snapshots` directory freezes the evaluated input. Use the report's SHA-256 and snapshot path when reproducing a particular run. Source data was retrieved from the attributed sites on 26 November 2026. Earlier snapshots can contain earlier normalization/curation labels; benchmark features are title, provider and description, not eligibility decisions. Snapshots are historical inputs, not promises of currently open calls.
+The `snapshots` directory freezes the evaluated input. Use the report's SHA-256 and snapshot path when reproducing a particular run. The initial 50-record sample was retrieved on 26 November 2026. Earlier snapshots can contain earlier normalization/curation labels; benchmark features are title, provider and description, not eligibility decisions. Snapshots are historical inputs, not promises of currently open calls.
+
+## Full catalogue MinHash, 26 December 2026
+
+**Keep eight tables and the 0.65 threshold for candidate review.** On 543 listings, this configuration found all 58 reference pairs on every run. The live batch contained exactly the same 58 ID pairs. Four tables missed one pair each time. Sixteen and 32 tables took longer without finding more pairs. Exact Jaccard was faster here. The reference measures similarity under this token rule. It cannot establish which scholarship calls are genuinely identical.
+
+[Measurements](results/scala-minhash-543-2026-12-26.json) · [Frozen token sets](snapshots/minhash-543-2026-12-26.jsonl) · [Benchmark runner](../scala/src/test/scala/scholarshipmap/CatalogueBenchmark.scala) · [Independent reference check](../scala/src/test/scala/scholarshipmap/CatalogueBenchmarkSuite.scala)
+
+The input came from the completed local Spark SQL snapshot at 18:29:55 UTC. Its 543 distinct IDs across 14 sources matched the Git fallback. The benchmark used all 541 available descriptions alongside titles and providers. It compared **147,153 unordered pairs** using a vocabulary of 16,312 tokens. No generated variants were included.
+
+| Method | Pairs at 0.65 | Recall | Median seconds at 0.65 | Pairs at 0.80 | Recall | Median seconds at 0.80 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Exact Jaccard | 58 | Reference | 0.753 | 7 | Reference | 0.675 |
+| MinHash, 4 tables | 57 | 98.28% | 0.835 | 7 | 100.00% | 0.700 |
+| MinHash, 8 tables | 58 | 100.00% | 0.837 | 7 | 100.00% | 0.755 |
+| MinHash, 16 tables | 58 | 100.00% | 1.176 | 7 | 100.00% | 1.135 |
+| MinHash, 32 tables | 58 | 100.00% | 1.540 | 7 | 100.00% | 1.495 |
+
+All approximate runs had zero false positives after exact candidate filtering. The higher threshold defines a smaller reference set of seven pairs. The table shows medians of three measured repetitions after one excluded warm-up, all in one JVM, with seed 17, Spark 4.0.3 `local[2]` and JDK 21. Timings include feature preparation and collecting the output. Each repetition runs exact first, then the table counts in ascending order. The eight-table results at 0.65 ranged from 0.813 to 0.842 seconds. JVM warm-up, garbage collection, background workloads and fixed execution order limit small timing comparisons. Spark also warned about serialized tasks above 1,000 KiB. The measurements describe local execution only.
+
+The JSON includes every iteration, the source and token SHA-256 digests, the actual batch candidate IDs and sampled JVM memory. Each frozen row stores a listing ID and a set of integer vocabulary IDs. This preserves intersections and unions without republishing source descriptions. Run `sbt 'testOnly scholarshipmap.CatalogueBenchmarkSuite'` to recompute both exact reference sets and check the report offline.
+
+To repeat the full timed experiment against the same catalogue, use the local MongoDB containing the full descriptions and a completed batch with matching IDs. Run from the repository root on Linux. The example uses the Compose port.
+
+```sh
+export SM_MONGO_URI=mongodb://127.0.0.1:27018 SPARK_LOCAL_IP=127.0.0.1
+sbt 'Test/compile' writeRuntimeClasspath
+java -Xmx1850m -XX:ActiveProcessorCount=4 @infra/jvm.options -Duser.timezone=UTC \
+  -cp "target/scala-2.13/test-classes:$(cat target/runtime-classpath.txt)" scholarshipmap.CatalogueBenchmark
+```
+
+The runner reads one materialization and writes to a new `.runtime/minhash-*/` directory. Compare `input_sha256` and `tokens_sha256` before comparing timings. Git's public listing export omits descriptions and would change the features.
 
 ## Scala results, 29 November 2026
 

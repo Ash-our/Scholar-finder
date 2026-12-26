@@ -45,6 +45,12 @@ JS
 - **189 tests passed** during the cleanup. Scala passed 135 tests with `SM_TEST_SERVICES=1`, including the MongoDB and Spark suites. The frontend passed 37, Pages passed 11 and the Linux launcher passed six. The optional legacy hash comparison was skipped because its migration fixture was unavailable. The Scala build, runtime staging, frontend and Pages builds succeeded.
 - Git and Docker ignore generated `.bloop/` directories and `project/metals.sbt`. The source ZIP excludes them as well. The extracted archive compiled with JDK 21 and sbt 1.13.1 using `build.sbt` and `project/build.properties`.
 
+## Big Data evaluation on 26 December 2026
+
+[Recovery after a forced crash](../benchmarks/README.md#forced-driver-crash-26-december-2026) passed with intact records, recovered audit history and independent query offsets. The [watermark replay](../benchmarks/README.md#ten-minute-watermark-26-december-2026) compared four delays on 627 live observations. The [full MinHash benchmark](../benchmarks/README.md#full-catalogue-minhash-26-december-2026) matched all 58 default candidate pairs against exhaustive Jaccard on the same 543 listings.
+
+The evaluation added three regression tests. The full run passed 138 Scala, 37 frontend, 11 Pages and six Linux tests, **192 in total**, with the same optional migration fixture skipped. The isolated Kafka, Spark and MongoDB integration scenario also passed. The production watermark and MinHash parameters stayed unchanged.
+
 ## Historical Scala migration on 29 November 2026
 
 The application API, validation, recommendation rules, collectors, enrichment, Kafka publisher, Spark jobs, replay, benchmark and default runtime now use Scala/JVM. React/TypeScript remains the Arabic browser interface. Tracked Python application, helper and test files were removed after the compatibility checks below; an ignored local backup and Mongo export were retained for rollback. Existing Mongo data and previous checkpoints were preserved.
