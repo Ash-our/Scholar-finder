@@ -13,7 +13,7 @@ The [initial review](../benchmarks/snapshots/cross-source-review-2026-12-26.tsv)
 | University of the People Gaza | Pending | Same bachelor’s award page. One cycle is missing, one source says rolling and neither provides a closing date. Verify that the rolling entry covers the same intake. |
 | EMLE | Pending | Both close on 31 December 2026. Only one title specifies the Outreach fee waiver. Check whether the second listing offers that waiver or describes general admission. |
 | Edinburgh Doctoral College | Pending | A 19 January school deadline falls inside a wider university date range. Compare the school and subject coverage. A general listing can cover several distinct calls. |
-| KAIST Graduate | Pending | Both deadline texts point to 5 February 2027. Only one explicitly says Fall 2027. Check the missing intake against the graduate admission calendar. |
+| KAIST Graduate | **Approved** | Both full listings specify Fall 2027. Applicants select the [KAIST Scholarship](https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/KAISTScholarship) in the graduate admission form. The [official timetable](https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines) confirms a single 7 January–5 February 2027 window. |
 
 ## Record a decision
 
