@@ -24,6 +24,8 @@ class ReviewedCallsSuite extends munit.FunSuite {
     }}
     def verify(row: Obj) = Verification.verifyOne(row, rules, page, (_, error) => throw error, now)
     val result = verify(record)
+    // MongoDB preserves distinct source cycles as separate catalogue rows.
+    assertEquals(result("cycle"), record("cycle"), id)
     assertEquals(result("deadline").str, expected, id)
     assertEquals(Catalog.applicationState(result, now), "open", id)
     assertEquals(result("official_verified_at"), Str(now.toString))

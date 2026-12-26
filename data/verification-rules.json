@@ -683,10 +683,7 @@
     "url": "https://www.imperial.ac.uk/study/fees-and-funding/postgraduate-doctoral/grants-scholarships/presidents-phd",
     "match": {
       "title": "Imperial College London — President's PhD scholarships",
-      "cycle": [
-        null,
-        "2027/28 intake"
-      ],
+      "cycle": null,
       "deadline": [
         "2027-01-11",
         "2027-01-11T23:59:00Z"
@@ -702,21 +699,17 @@
       "title_ar": "منح رئيس إمبريال كوليدج لندن للدكتوراه",
       "deadline_confidence": "confirmed",
       "deadline_timezone": "Europe/London",
-      "cycle": "2027/28 intake",
       "deadline": "2027-01-11T23:59:00Z",
       "deadline_text": "January round, 11 January 2027, 23:59 UK time"
     },
     "open_evidence": "accepting_applications",
-    "note": "الموعد يخص جولة يناير. يُقدّم طلب القبول للدكتوراه بعد الاتفاق مع مشرف مؤهل. تعرض الجامعة أيضاً جولة لاحقة في مارس."
+    "note": "دورة 2027/28. الموعد يخص جولة يناير. يُقدّم طلب القبول للدكتوراه بعد الاتفاق مع مشرف مؤهل. تعرض الجامعة أيضاً جولة لاحقة في مارس."
   },
   "scholarpal-3f393ad2bc40ae6dad2263af": {
     "url": "https://twas.org/opportunity/anso-cas-twasunesco-phd-scholarship",
     "match": {
       "title": "ANSO-CAS-TWAS/UNESCO PhD Scholarship (China)",
-      "cycle": [
-        null,
-        "2026/2027 call"
-      ],
+      "cycle": null,
       "deadline": "2027-02-28"
     },
     "patterns": [
@@ -729,11 +722,10 @@
       "title_ar": "منحة ANSO وCAS وTWAS واليونسكو للدكتوراه في الصين",
       "deadline_confidence": "confirmed",
       "deadline_timezone": "Asia/Shanghai",
-      "cycle": "2026/2027 call",
       "opens_at": "2026-11-17"
     },
     "open_evidence": "date_window",
-    "note": "للمتقدمين من الدول النامية. تحقّق من شرط العمر ومواعيد الجامعة المختارة. لا يجوز التقديم للمنحة في USTC وUCAS معاً. يشمل الموعد خطابات التوصية."
+    "note": "دورة 2026/2027. للمتقدمين من الدول النامية. تحقّق من شرط العمر ومواعيد الجامعة المختارة. لا يجوز التقديم للمنحة في USTC وUCAS معاً. يشمل الموعد خطابات التوصية."
   },
   "finder-6342": {
     "url": "https://www.liverpool.ac.uk/study/fees-and-funding/scholarships-and-bursaries/undergraduate/asylum-seekers-scholarship/",
