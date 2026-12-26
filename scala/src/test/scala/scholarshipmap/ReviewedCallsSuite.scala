@@ -86,6 +86,11 @@ class ReviewedCallsSuite extends munit.FunSuite {
         "Fall 2027 Applications Are Now Open. Submit your application for Fall 2027 Apply by Jan. 15"))
   }
 
+  test("Axel Adler needs a first choice by January and supporting documents by February") {
+    checkCall("finder-5863", "Axel Adler Scholarship 2027. International bachelor’s or master’s program. Required to pay tuition fees in Sweden. International campus-based program at the University of Gothenburg, as your first choice. Submit your application for studies by 15 January 2027. Pay the application fee and submit documents by 1 February 2027. Email with instructions around February 10, 2027.",
+      "2027-01-15", "2027-01-15")
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")

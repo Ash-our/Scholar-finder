@@ -2979,5 +2979,28 @@
     },
     "open_evidence": "accepting_applications",
     "note": "للطلاب المتقدمين لخريف 2027، أكمل طلب القبول بحلول 15 كانون الثاني للنظر تلقائياً في منحة التميز. توجد تسع منح تغطي الرسوم الدراسية بالكامل."
+  },
+  "finder-5863": {
+    "url": "https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/axel-adler-scholarship",
+    "match": {
+      "title": "Axel Adler Scholarship 2027 (University of Gothenburg, Sweden)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-15"
+    },
+    "patterns": [
+      "Axel Adler Scholarship 2027",
+      "international bachelor’s or master’s program",
+      "required to pay tuition fees in Sweden",
+      "international campus-based program at the University of Gothenburg, as your first choice",
+      "submit your application for studies by 15 January 2027",
+      "pay the application fee and submit documents.{0,58}by 1 February 2027",
+      "email with instructions around February 10, 2027"
+    ],
+    "updates": {
+      "deadline_timezone": "Europe/Stockholm",
+      "deadline_confidence": "confirmed",
+      "deadline_text": "15 January 2027 · first-choice programme application"
+    },
+    "note": "الخطوة المتاحة هي التقديم لبرنامج دولي حضوري في غوتنبرغ كخيار أول بحلول 15 كانون الثاني للطلاب الملزمين بالرسوم. ادفع رسم الطلب وقدّم الوثائق بحلول 1 شباط. تُرسل تعليمات المنحة للمؤهلين نحو 10 شباط."
   }
 }
