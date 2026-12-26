@@ -30,6 +30,14 @@ class ReviewedCallsSuite extends munit.FunSuite {
     assertEquals(Catalog.applicationState(result, now), "open", id)
     assertEquals(result("official_verified_at"), Str(now.toString))
     assertEquals(verify(result), result, id)
+    val conditions = Json.arr(rule, "award_conditions").map(_.str).mkString(" ")
+    if (conditions.nonEmpty) {
+      val pageWithTerms = evidence + " " + conditions
+      assertEquals(Verification.fromHtml(result, rule, pageWithTerms, now)("official_verified_at"), Str(now.toString), id)
+      for (closure <- Seq("The scholarship will be withdrawn.", "Scholarship suspended.", "Applications are closed.")) {
+        assertEquals(Verification.fromHtml(result, rule, pageWithTerms + " " + closure, now)("official_verified_at"), Null, id)
+      }
+    }
     val cutoff = Catalog.deadlineSortKey(result)
     assertEquals(Catalog.applicationState(result, cutoff.plusSeconds(1)), "closed", id)
     for (changed <- Seq(evidence.replace("2027", "2028").replace("2026", "2025"), evidence + " Applications are closed.", "<footer>" + evidence + "</footer>")) {
@@ -150,5 +158,12 @@ class ReviewedCallsSuite extends munit.FunSuite {
       "2027-01-15", "2027-01-15T23:59:00Z")
     checkCall("scholarpal-1aac548d94c7930e0f01b76b", "Supporting Palestinian Women · 2027/28 Salam Scholarships Call Is Now Open · 2 x Undergraduate students · Applications for the Salam Scholarships 2027/28 close on Friday 15 January 2027 (23:59 UK time)",
       "2027-01-15", "2027-01-15T23:59:00Z")
+  }
+
+  test("post-award conditions do not announce closure of the current application round") {
+    checkCall("finder-6318", "Shanghai Government Scholarship for International Students (2027 Intake) · Type A (Full Scholarship) · Type B (Partial Scholarship) · undergraduate, master’s, and doctoral · Application Period: December 1, 2026 – April 30, 2027 · uploaded to the online application system",
+      "2027-04-30", "2027-04-30")
+    checkCall("finder-6340", "Brunel Sanctuary Scholarship 2027/8 · seeking asylum in the UK · Deadline : 23 April 2027 at 12am · Undergraduate · Submit an application form · Must have applied to study at Brunel for the 2027/28 academic year",
+      "2027-04-23", "2027-04-23T00:00:00+01:00")
   }
 }

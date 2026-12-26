@@ -65,7 +65,12 @@ object Verification {
     if (matchesAll("closed_patterns")) return Domain.scholarship(merge(record, Obj(
       "official_url" -> rule("url"), "official_verified_at" -> Null, "open_evidence" -> Null,
       "reported_status" -> "closed", "verification_note" -> "أعلنت الجهة الرسمية إغلاق التقديم لهذه الدورة.")))
-    if (withdrawn(text) || !matchesAll("patterns")) return unconfirmed(record)
+    // Exclude only the reviewed, literal terms for losing an existing award.
+    // A changed term or a separate closure notice still invalidates the proof.
+    val notices = arr(rule, "award_conditions").foldLeft(text) { (body, term) =>
+      body.replace(term.str, " ")
+    }
+    if (withdrawn(notices) || !matchesAll("patterns")) return unconfirmed(record)
     val values = merge(record, rule.obj.getOrElse("updates", Obj()))
     values("official_url") = rule("url"); values("official_verified_at") = checkedAt.toString; values("identity_resolved") = true
     values("reported_status") = "open"; values("open_evidence") = str(rule, "open_evidence", "accepting_applications")

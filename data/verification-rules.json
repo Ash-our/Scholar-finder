@@ -1453,5 +1453,64 @@
     },
     "open_evidence": "accepting_applications",
     "note": "للنساء الفلسطينيات. الموعد لطلب المنحة بتوقيت بريطانيا. تختلف شروط القبول ومواعيده باختلاف البرنامج، خصوصاً الطب."
+  },
+  "finder-6318": {
+    "url": "https://en.shmtu.edu.cn/2024/0311/c6274a230382/page.htm",
+    "match": {
+      "title": "Shanghai Government Scholarship at Shanghai Maritime University (all degrees)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-04-30"
+    },
+    "patterns": [
+      "Shanghai Government Scholarship for International Students \\(2027 Intake\\)",
+      "Type A \\(Full Scholarship\\)",
+      "Type B \\(Partial Scholarship\\)",
+      "undergraduate, master’s, and doctoral",
+      "Application Period: December 1, 2026 – April 30, 2027\\b",
+      "uploaded to the online application system"
+    ],
+    "updates": {
+      "title_ar": "منحة حكومة شنغهاي في جامعة شنغهاي البحرية",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Asia/Shanghai",
+      "opens_at": "2026-12-01"
+    },
+    "open_evidence": "date_window",
+    "note": "لغير الصينيين. الفئة الأولى تمويل كامل والثانية جزئي. أرفق النموذج الموقّع بطلب القبول. يخضع استمرار التمويل لتقييم سنوي.",
+    "award_conditions": [
+      "Students who fail the evaluation may have their scholarship suspended or terminated for the subsequent year."
+    ]
+  },
+  "finder-6340": {
+    "url": "https://www.brunel.ac.uk/scholarships/page?id=8b1b01cf-00dd-4aad-b734-7cd9e50f5642",
+    "match": {
+      "title": "Brunel Sanctuary Scholarship 2027/8",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-04-23",
+        "2027-04-23T00:00:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Brunel Sanctuary Scholarship 2027/8\\b",
+      "seeking asylum in the UK",
+      "Deadline : 23 April 2027 at 12am",
+      "Undergraduate",
+      "Submit an application form",
+      "Must have applied to study at Brunel for the 2027/28 academic year"
+    ],
+    "updates": {
+      "title_ar": "منحة الملاذ لطالبي اللجوء في جامعة برونيل",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline_text": "23 April 2027, 12am UK time",
+      "deadline": "2027-04-23T00:00:00+01:00"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لطالبي اللجوء في بريطانيا. يشترط طلب قبول وعرض دراسة مؤهل. يذكر الموقع منتصف الليل، فاحرص على تقديم الطلب قبل بداية 23 أبريل بتوقيت لندن.",
+    "award_conditions": [
+      "The scholarship will be withdrawn if the change is from full time to part time.",
+      "If a student defers entry the scholarship will be withdrawn."
+    ]
   }
 }
