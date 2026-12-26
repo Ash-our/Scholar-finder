@@ -15,6 +15,14 @@ The [initial review](../benchmarks/snapshots/cross-source-review-2026-12-26.tsv)
 | Edinburgh Doctoral College | **Keep separate** | The arts, humanities and social sciences listing covers only part of the [university-wide programme](https://registryservices.ed.ac.uk/student-funding/postgraduate/international/other-funding/doctoral-college). Schools have different routes and deadlines. [Edinburgh College of Art](https://www.eca.ed.ac.uk/scholarship/edinburgh-doctoral-college-scholarship) uses 19 January for PhD admission and 2 February for the scholarship. |
 | KAIST Graduate | **Approved** | Both full listings specify Fall 2027. Applicants select the [KAIST Scholarship](https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/KAISTScholarship) in the graduate admission form. The [official timetable](https://admission.kaist.ac.kr/intl-graduate/Admission/YearlyTimelines) confirms a single 7 January–5 February 2027 window. |
 
+### Additional pairs reviewed on 26 December 2026
+
+Each approval links the listings for one award and intake. The table covers the [original candidate pairs](../benchmarks/snapshots/cross-source-review-2026-12-26.tsv) outside the six cases above. Where descriptions differ, the provider’s current terms apply.
+
+| Pair | Decision | Official evidence |
+| --- | --- | --- |
+| [Amideast Hope Fund](https://www.amideast.org/hope-fund/?country=west-bank) | **Approved** | The older link redirects to Amideast’s regional programme page. Only the West Bank office lists 20 May 2027 for Fall 2027 undergraduate grants. Lebanon closed in December and Jordan is closed. |
+
 ## Record a decision
 
 1. **الأولوية** shows unresolved priority cases, with conflicting dates first. **كلّ ما ينتظر القرار** includes these cases and the other pending pairs. Choose a pair from the dropdown.
