@@ -26,6 +26,7 @@ Each approval links the listings for one award and intake. The table covers the 
 | [University of Twente Scholarship](https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/) | **Approved** | Both describe UTS for September 2027 master’s entrants, worth €3,000–€22,000 for one year. The same form closes on 1 April 2027 at 16:00 CET, as published by Twente. |
 | [GroundwatCh Erasmus Mundus](https://www.groundwatermaster.eu/scholarships) | **Approved** | Both identify the [September 2027 intake](https://www.groundwatermaster.eu/) and the partner-country scholarship deadline of 3 January 2027. The programme-country deadline is 7 February. |
 | [KAUST Fellowship](https://admissions.kaust.edu.sa/fees-funding) | **Approved** | KAUST’s [admissions calendar](https://admissions.kaust.edu.sa/how-to-apply/admission-timelines) identifies 3 January 2027 as round two for Fall 2027. Both entries cover graduate tuition, housing and a stipend for that intake. External sponsorship may affect eligibility. |
+| [KTH Scholarship](https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827) | **Approved** | Both describe the tuition award for a first-choice master’s programme, closing 15 January 2027. The other scholarships mentioned in one listing have separate eligibility rules. |
 
 ## Record a decision
 
