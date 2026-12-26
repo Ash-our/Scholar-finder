@@ -1,6 +1,6 @@
 # Reviewing duplicate scholarship listings
 
-Open **نظرة على الفرص** in the local app and choose **بدء مراجعة التكرار**. The review covers the latest completed Spark batch, regardless of the search filters. The public site and the ordinary Insights response do not expose decisions or notes.
+Open **نظرة على الفرص** in the local app and choose **بدء مراجعة التكرار**. The review covers the latest completed Spark batch, regardless of the search filters. Review history and private notes stay local.
 
 ## Official source review, 26 December 2026
 
@@ -42,7 +42,20 @@ Each approval links the listings for one award and intake. The table covers the 
 3. Choose **تأكيد التكرار** only for the same award and application round. Choose **إبقاء الإعلانين منفصلين** for distinct calls, or **تأجيل القرار** if evidence is missing. Enter a reason of 1–500 characters and select **حفظ القرار**.
 4. To revise an approval or separation, open its status tab, inspect **سجل القرارات**, and choose **إعادة فتح المراجعة** with a reason. Deferred cases can also be decided directly.
 
-An approval records a link between two source IDs. All listings, verification evidence, publication data and counts stay intact. No decision is inferred from the benchmark labels.
+An approval links two original listings for one award and application round. Benchmark labels alone never trigger grouping.
+
+## Search results
+
+The 26 December 2026 review confirmed 15 pairs, kept three separate and deferred the Gaza scholarship. In the saved snapshot, 543 source listings yield 528 results across all statuses. Explore shows 514 after excluding closed opportunities. The 107 verified open listings represent 106 results because both Salam listings are verified open.
+
+The result card shows the source names and dates. Open **عرض التفاصيل** and select a source to see that listing’s terms, original deadline wording, time zone, verification timestamps, notes and links. A duplicate approval never verifies another source or extends its seven-day validity.
+
+Search matches original titles, providers, filters and local profiles first. Among matching sources, the result favours open, upcoming, unverified and closed records in that order, then resolved identity, profile score, earlier deadline and listing ID. The status filter, ordering, map and pagination use those results. A search matching just one source still offers the other in the detail view.
+
+* `GET /api/scholarships/{id}` returns the requested original. Grouped results and details include the other source under `related_listings`, with its own application state.
+* `GET /api/scholarships?status=all&view=listings` pages through the original catalogue. The exporter uses this view. Source statistics, Insights and Spark continue to count original listings.
+* [Published pairs](../scala/src/main/resources/approved-duplicates.json) contain only the public identifying fields of each approved listing. Both builds check these fields against current data. A missing listing or changed round, deadline, title, provider, source, link or degree breaks the match. A verification refresh alone preserves it.
+* The local API honours new local decisions and lets a reopened or rejected decision override the published match. To change grouping in the saved site, update the published pairs in Git and rebuild the site. Keep pairs disjoint and copy only the two reviewed evidence objects. Never include notes, timestamps from the review history or reviewer data.
 
 ## Storage and concurrency
 

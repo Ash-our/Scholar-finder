@@ -72,6 +72,12 @@ The [review queue](duplicate-review.md) loaded all 19 pairs from the current bat
 
 The run passed 162 Scala, 47 frontend, 11 Pages and six Linux launcher tests. The optional legacy hash fixture was unavailable. Real MongoDB tests covered evidence changes, refreshes, simultaneous decisions, immutable source rows and history. Local API tests covered rejected cross-origin requests, stale submissions and missing reasons.
 
+### Search consolidation on 26 December 2026
+
+The [official-source review](duplicate-review.md#search-results) confirmed 15 of the 19 pairs. On an isolated copy of the 543 records, the API returned 528 results across all statuses and 514 in Explore. Reading the results and their related listings reproduced all 543 originals exactly once. Both IDs in every pair returned the corresponding source details. The exporter read all 543 listings twice and verified consistency.
+
+Local and saved searches agreed on totals, status counts and map country summaries for 14 queries. Desktop and mobile Chromium checks covered switching between Galway’s two deadlines, Ulster’s UK cutoff in a browser set to Palestine time, independent links and keyboard selection.
+
 ## Big Data evaluation on 26 December 2026
 
 [Recovery after a forced crash](../benchmarks/README.md#forced-driver-crash-26-december-2026) passed with intact records, recovered audit history and independent query offsets. The [watermark replay](../benchmarks/README.md#ten-minute-watermark-26-december-2026) compared four delays on 627 live observations. The [full MinHash benchmark](../benchmarks/README.md#full-catalogue-minhash-26-december-2026) matched all 58 default candidate pairs against exhaustive Jaccard on the same 543 listings.
