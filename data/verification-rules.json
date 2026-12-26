@@ -315,5 +315,87 @@
     },
     "open_evidence": "date_window",
     "note": "المرحلة الأولى لدورة 2027–2029 تشمل طلبات منح إيراسموس موندوس."
+  },
+  "finder-654": {
+    "url": "https://www.st-andrews.ac.uk/study/scholarships/scholarships-catalogue/postgraduate-scholarships/st-andrews-education-for-palestinian-students/",
+    "match": {
+      "title": "St Andrews Education for Palestinian Students (STEPS) Scholarship (Postgraduate Masters)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-04-08"
+    },
+    "patterns": [
+      "St Andrews Education for Palestinian Students \\(STEPS\\)",
+      "Application period opens Friday 13 November 2026",
+      "Application period closes Thursday 8 April 2027\\b",
+      "Entry 2027"
+    ],
+    "updates": {
+      "title_ar": "منحة سانت أندروز للطلبة الفلسطينيين للماجستير",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "nationalities": [
+        "PS"
+      ],
+      "opens_at": "2026-11-13"
+    },
+    "open_evidence": "date_window",
+    "note": "للفلسطينيين. يلزم عرض قبول بحلول موعد المنحة، وتوصي الجامعة بتقديم طلب الماجستير قبل الموعد بستة أسابيع على الأقل."
+  },
+  "finder-6390": {
+    "url": "https://www.soas.ac.uk/study/student-life/finance/scholarships/tibawi-trust-award",
+    "match": {
+      "title": "Tibawi Trust Award for Palestinian postgraduates at SOAS 2026–27",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-08",
+        "2027-01-08T11:59:00Z"
+      ]
+    },
+    "patterns": [
+      "Tibawi Trust Award",
+      "Palestinian origin fully enrolled in the 2026/27 academic year",
+      "online application form by 11:59am UK local time on 8 January 2027\\b"
+    ],
+    "updates": {
+      "title_ar": "منحة صندوق طيباوي لطلبة الدراسات العليا الفلسطينيين في سواس",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline": "2027-01-08T11:59:00Z",
+      "deadline_text": "8 January 2027, 11:59 am UK time"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "لطلاب الدراسات العليا من أصل فلسطيني المسجّلين في سواس للعام 2026/27. يلزم خطاب توصية، وينتهي التقديم قبل الظهر."
+  },
+  "finder-6073": {
+    "url": "https://warwick.ac.uk/study/scholarships-and-bursaries/scholarships/bseisu-wmg-scholarships/",
+    "match": {
+      "title": "Bseisu-WMG Scholarships",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-04-30",
+        "2027-04-29"
+      ]
+    },
+    "patterns": [
+      "Bseisu-WMG scholarships for 2027 entry",
+      "Applications Open:\\s*Deadline Monday 17th May 2027\\b",
+      "Course applications must be submitted before 30th April 2027",
+      "Apply Now"
+    ],
+    "updates": {
+      "title_ar": "منحتا بسيسو لبرامج الماجستير في جامعة ووريك",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "nationalities": [
+        "JO",
+        "LB",
+        "PS",
+        "SY"
+      ],
+      "deadline": "2027-04-29",
+      "deadline_text": "Course application before 30 April 2027. Scholarship deadline 17 May 2027."
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يلزم تقديم طلب البرنامج قبل 30 أبريل، لذا يظهر 29 أبريل كآخر يوم كامل. ينتهي طلب المنحة في 17 مايو 2027 ويلزم عرض قبول في برنامج مؤهل وحاجة مالية."
   }
 }
