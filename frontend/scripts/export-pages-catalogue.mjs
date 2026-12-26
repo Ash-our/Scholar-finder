@@ -52,6 +52,7 @@ async function scanCatalogue(origin, readJson) {
     const endpoint = new URL("/api/scholarships", origin);
     endpoint.search = new URLSearchParams({
       status: "all",
+      view: "listings",
       sort: "title",
       offset,
       limit: pageSize,

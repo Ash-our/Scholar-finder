@@ -12,6 +12,10 @@ private[scholarshipmap] final class CatalogueApi(repo: Repository, clock: () => 
   private def identity(record: Obj): Boolean = record.obj.get("identity_resolved").exists(_.bool)
   private def places(record: Obj): Seq[Obj] = record.obj.get("placements").map(_.arr.toSeq.map(_.asInstanceOf[Obj])).getOrElse(Seq.empty)
 
+  private def statusMatches(status: String, record: Obj, now: Instant): Boolean =
+    status == "all" || (if (status == "discover") Catalog.applicationState(record, now) != "closed"
+      else status == Catalog.applicationState(record, now))
+
   private def selected(filters: Filters, now: Instant, snapshot: Option[String] = None): Seq[Obj] = {
     val query = Obj()
     Seq(("countries", filters.country.toUpperCase(Locale.ROOT)), ("degrees", filters.degree), ("fields", filters.field), ("funding", filters.funding))
@@ -20,7 +24,6 @@ private[scholarshipmap] final class CatalogueApi(repo: Repository, clock: () => 
     if (filters.placement.nonEmpty) query("placements.id") = filters.placement
     val rows = snapshot.map(repo.insightRecords(query, _)).getOrElse(repo.records(query))
     rows.filter { record =>
-      val state = Catalog.applicationState(record, now)
       (filters.country.isEmpty || strings(record, "countries").contains(filters.country.toUpperCase(Locale.ROOT))) &&
       (filters.degree.isEmpty || strings(record, "degrees").contains(filters.degree)) &&
       (filters.field.isEmpty || strings(record, "fields").contains(filters.field)) &&
@@ -28,16 +31,56 @@ private[scholarshipmap] final class CatalogueApi(repo: Repository, clock: () => 
       (filters.placement.isEmpty || places(record).exists(p => text(p, "id") == filters.placement)) &&
       (filters.bbox.isEmpty || places(record).exists(inBounds(_, filters.bbox))) &&
       s"${text(record, "title")} ${text(record, "title_ar")} ${text(record, "provider")}".toLowerCase(Locale.ROOT).contains(filters.q.toLowerCase(Locale.ROOT)) &&
-      (if (filters.status == "discover") state != "closed" else filters.status == "all" || filters.status == state)
+      statusMatches(filters.status, record, now)
     }
   }
 
-  def response(filters: Filters, profile: Option[Obj]): Obj = {
+  private def partners(selected: Seq[Obj]): Map[String, Obj] = {
+    if (selected.isEmpty) return Map.empty
+    val found = selected.map(r => text(r, "id") -> r).toMap
+    val pairs = repo.approvedPairs
+    val ids = pairs.flatMap(p => Seq(p.left, p.right)).toSet
+    if (!found.keysIterator.exists(ids)) return Map.empty
+    // A title, profile or geography filter may have selected only one side.
+    val missing = ids -- found.keySet
+    val rows = if (missing.isEmpty) found else found ++ repo.records(Obj("_id" -> Obj("$in" -> Arr.from(missing))))
+      .map(r => text(r, "id") -> r)
+    val links = pairs.flatMap { pair =>
+      for {
+        a <- rows.get(pair.left)
+        b <- rows.get(pair.right)
+        if pair.matches(a, b)
+      } yield Seq(pair.left -> b, pair.right -> a)
+    }.flatten
+    // Do not infer a third approval from two overlapping pairs.
+    val byId = links.groupBy(_._1)
+    links.collect { case (id, other) if byId(id).size == 1 && byId(text(other, "id")).size == 1 => id -> other }.toMap
+  }
+
+  private def withSources(row: Obj, partners: Map[String, Obj], now: Instant): Obj = {
+    val result = Catalog.publicRecord(row, now)
+    partners.get(text(row, "id")).foreach { other =>
+      result("related_listings") = Arr(Catalog.publicRecord(other, now))
+    }
+    result
+  }
+
+  def detail(id: String): Option[Obj] = repo.get(id).map(row => withSources(row, partners(Seq(row)), clock()))
+
+  def response(filters: Filters, profile: Option[Obj], originals: Boolean = false): Obj = {
     val now = clock()
-    var records = selected(filters, now)
+    var records = selected(filters.copy(status = "all"), now)
     val matches = profile.map(p => records.map(r => text(r, "id") -> Matching.recommend(r, p)).toMap).getOrElse(Map.empty[String, Obj])
     if (profile.nonEmpty) records = records.filter(r => matches(text(r, "id"))("compatible").bool)
     val statusOrder = Map("open" -> 0, "upcoming" -> 1, "unverified" -> 2, "closed" -> 3)
+    val linked = if (originals) Map.empty[String, Obj] else partners(records)
+    val matching = records.map(r => text(r, "id")).toSet
+    def rank(r: Obj) = (statusOrder(Catalog.applicationState(r, now)), !identity(r),
+      -matches.get(text(r, "id")).map(_("score").num).getOrElse(0.0), Catalog.deadlineSortKey(r), text(r, "id"))
+    val ordering = Ordering.by((row: Obj) => rank(row))
+    records = records.filter { row =>
+      linked.get(text(row, "id")).forall(other => !matching(text(other, "id")) || ordering.lt(row, other))
+    }.filter(statusMatches(filters.status, _, now))
     records = filters.sort match {
       case "newest" => records.sortWith((a, b) => instant(text(a, "fetched_at")).isAfter(instant(text(b, "fetched_at"))))
       case "added" => records.sortWith((a, b) => {
@@ -54,14 +97,16 @@ private[scholarshipmap] final class CatalogueApi(repo: Repository, clock: () => 
     }
     if (profile.nonEmpty) records = records.sortBy(r => -matches(text(r, "id"))("score").num)
     val items = records.slice(filters.offset, filters.offset + filters.limit).map { record =>
-      val result = Catalog.publicRecord(record, now)
+      val result = withSources(record, linked, now)
       if (profile.nonEmpty) result("match") = matches(text(record, "id"))
       result
     }
     val mapped = records.map { record =>
       val result = Obj.from(record.obj.toSeq)
-      result("countries") = Arr.from(strings(record, "countries").filter(c => filters.country.isEmpty || c == filters.country.toUpperCase(Locale.ROOT)))
-      result("placements") = Arr.from(places(record).filter(p => inBounds(p, filters.bbox) && (filters.country.isEmpty || text(p, "country") == filters.country.toUpperCase(Locale.ROOT))))
+      val members = record +: linked.get(text(record, "id")).filter(p => matching(text(p, "id"))).toSeq
+      result("countries") = Arr.from(members.flatMap(strings(_, "countries")).distinct.filter(c => filters.country.isEmpty || c == filters.country.toUpperCase(Locale.ROOT)))
+      result("placements") = Arr.from(members.flatMap(places).filter(p => inBounds(p, filters.bbox) && (filters.country.isEmpty || text(p, "country") == filters.country.toUpperCase(Locale.ROOT)))
+        .distinctBy(p => text(p, "country") -> text(p, "id")))
       result
     }
     val statuses = records.groupBy(Catalog.applicationState(_, now)).map { case (key, rows) => key -> ujson.Num(rows.size) }

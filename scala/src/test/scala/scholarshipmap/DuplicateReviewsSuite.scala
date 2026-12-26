@@ -49,6 +49,9 @@ class DuplicateReviewsSuite extends munit.FunSuite {
   private def failWith(status: Int)(run: => Any): Unit = assertEquals(intercept[Api.Failure](run).status, status)
 
   test("an approval survives a new batch and reopening preserves history and original rows") { withRepo { repo =>
+    val catalogue = new CatalogueApi(new Api.MongoApi(repo), () => now)
+    def total = catalogue.response(Api.Filters(status = "all"), None)("total").num.toInt
+    assertEquals(total, 2)
     val original = repo.records().sortBy(_("id").str)
     val item = current(repo)
     assertEquals(item("status").str, "pending")
@@ -57,14 +60,21 @@ class DuplicateReviewsSuite extends munit.FunSuite {
     DuplicateReviews.save(repo, decision(item, "approved", "  Same intake  "), now)
     snapshot(repo, "second")
     val approved = current(repo)
+    assertEquals(total, 1)
+    val detail = catalogue.detail("b").get
+    assertEquals(detail("related_listings")(0)("id").str, "a")
+    assert(!detail.render().contains("Same intake"))
     assertEquals(approved("status").str, "approved")
     assertEquals(approved("history")(0)("note").str, "Same intake")
     assertEquals(approved("history")(0)("decided_at").str, now.toString)
     failWith(409)(DuplicateReviews.save(repo, decision(item, "distinct"), now))
     failWith(409)(DuplicateReviews.save(repo, decision(approved, "distinct"), now))
     DuplicateReviews.save(repo, decision(approved, "pending"), now.plusSeconds(1))
+    assertEquals(total, 2)
     DuplicateReviews.save(repo, decision(current(repo), "deferred"), now.plusSeconds(2))
+    assertEquals(total, 2)
     DuplicateReviews.save(repo, decision(current(repo), "distinct"), now.plusSeconds(3))
+    assertEquals(total, 2)
     val after = current(repo)
     assertEquals(after("version").num, 4.0)
     assertEquals(after("history").arr.map(_("status").str).toList, List("approved", "pending", "deferred", "distinct"))

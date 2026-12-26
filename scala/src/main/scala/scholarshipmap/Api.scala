@@ -18,6 +18,7 @@ object Api {
     def backfillTimestamps(): Int = 0
     def records(query: Obj): Seq[Obj]
     def get(key: String): Option[Obj]
+    def approvedPairs: Seq[DuplicateReviews.Approval] = DuplicateReviews.published
     def sourceStatus(): Seq[Obj] = Seq.empty
     def streamStatus(): Value = ujson.Null
     def collectionSchedule(): Value = ujson.Null
@@ -26,12 +27,13 @@ object Api {
     def insights(): Option[Obj] = None
     def insightRecords(query: Obj, runId: String): Seq[Obj] = Seq.empty
   }
-  private final class MongoApi(repo: MongoRepository) extends Repository {
+  private[scholarshipmap] final class MongoApi(repo: MongoRepository) extends Repository {
     override def ping(): Boolean = repo.ping()
     override def ensureIndexes(): Unit = repo.ensureIndexes()
     override def backfillTimestamps(): Int = repo.backfillTimestamps()
     override def records(query: Obj): Seq[Obj] = repo.records(query)
     override def get(key: String): Option[Obj] = repo.get(key)
+    override def approvedPairs: Seq[DuplicateReviews.Approval] = DuplicateReviews.approvals(repo)
     override def sourceStatus(): Seq[Obj] = repo.sourceStatus()
     override def streamStatus(): Value = repo.streamStatus()
     override def collectionSchedule(): Value = repo.collectionSchedule()
@@ -143,7 +145,7 @@ object Api {
           Obj("status" -> "ok", "application" -> "scholarship-map", "implementation" -> "Scala", "storage" -> "mongodb", "database" -> config.mongoDatabase)
         case "/api/meta" => Obj("mode" -> (if (config.mongoDatabase.endsWith("_demo")) "replay" else "live"), "countries" -> SourceRegister.countries,
           "fields" -> Arr.from(SourceRegister.fields), "degrees" -> Arr.from(SourceRegister.degrees), "local_stop_available" -> localShutdown.nonEmpty)
-        case "/api/scholarships" => response(parseFilters(params), student)
+        case "/api/scholarships" => response(parseFilters(params), student, originals = params.get("view").contains("listings"))
         case "/api/map" => response(parseFilters(params), student)("map")
         case "/api/sources" =>
           val runs = repo.sourceStatus().map(run => text(run, "source_id") -> run).toMap
@@ -161,7 +163,7 @@ object Api {
           exchange.getResponseHeaders.set("Cache-Control", "no-store")
           Obj("events" -> Arr.from(page), "next_cursor" -> next, "streaming" -> repo.streamStatus(), "schedule" -> repo.collectionSchedule(), "generated_at" -> iso(clock()))
         case "/api/insights" => insights(parseFilters(params), student)
-        case _ => repo.get(path.stripPrefix("/api/scholarships/")).map(Catalog.publicRecord(_, clock())).getOrElse(throw Failure(404, "المنحة غير موجودة"))
+        case _ => catalogue.detail(path.stripPrefix("/api/scholarships/")).getOrElse(throw Failure(404, "المنحة غير موجودة"))
       }
       json(exchange, 200, result)
     }

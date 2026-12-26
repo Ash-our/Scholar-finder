@@ -48,6 +48,43 @@ class ApiTest extends FunSuite {
     }
   }
 
+  test("group only reviewed calls before pagination, keeping each original independently searchable") {
+    val galway = scala.util.Using.resource(getClass.getResourceAsStream("/approved-duplicates.json")) { stream =>
+      ujson.read(stream.readAllBytes()).arr.find(_("left")("id").str == "finder-6240").get
+    }
+    val pair = Seq("left", "right").map { side =>
+      val fields = Obj.from(galway(side).obj)
+      fields("official_verified_at") = ujson.Null
+      fields("identity_resolved") = false
+      fields("verification_note") = "Checked " + side
+      award(fields)
+    }
+    val repo = new ReadRepository(pair)
+    withServer(repo) { (server, _) =>
+      val page = call(server, "/api/scholarships?status=all&limit=1").value
+      assertEquals(page("total").num, 1.0)
+      assertEquals(page("items")(0)("id").str, "finder-6240")
+      assertEquals(page("items")(0)("related_listings")(0)("deadline").str, "2027-02-02")
+      assertEquals(page("status_counts")("unverified").num, 1.0)
+      assertEquals(page("map")("unverified_listing_count").num, 1.0)
+      assertEquals(call(server, "/api/scholarships?status=all&offset=1").value("items"), Arr())
+      assertEquals(call(server, "/api/scholarships?status=all&view=listings").value("total").num, 2.0)
+      val second = call(server, "/api/scholarships?q=International").value("items")(0)
+      assertEquals(second("deadline").str, "2027-02-02")
+      assertEquals(second("related_listings")(0)("id").str, "finder-6240")
+      pair.foreach { row =>
+        val detail = call(server, "/api/scholarships/" + row("id").str).value
+        assertEquals(detail("id"), row("id"))
+        assertEquals(detail("verification_note"), row("verification_note"))
+        assertEquals(detail("related_listings")(0)("source_url"), pair.find(_ != row).get("source_url"))
+        assert(!detail("related_listings")(0).obj.contains("related_listings"))
+        assert(!detail.obj.contains("review_id"))
+      }
+      pair.head("cycle") = "2028"
+      assertEquals(call(server, "/api/scholarships?status=all").value("total").num, 2.0)
+    }
+  }
+
   test("catalogue/map filters agree, pagination counts all matches, and current status is projected") {
     val record = award(Obj("placements" -> Arr(placement("berlin"))))
     withServer(new ReadRepository((0 until 3).map(i => award(Obj("id" -> i.toString, "placements" -> record("placements")))))) { (server, _) =>

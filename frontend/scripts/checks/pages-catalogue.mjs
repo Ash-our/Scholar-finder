@@ -40,6 +40,7 @@ function api(rows, transform = (result) => result) {
     if (endpoint.pathname === "/api/meta") return { mode: "live" };
     assert.equal(endpoint.pathname, "/api/scholarships");
     assert.equal(endpoint.searchParams.get("status"), "all");
+    assert.equal(endpoint.searchParams.get("view"), "listings");
     const offset = Number(endpoint.searchParams.get("offset"));
     const limit = Number(endpoint.searchParams.get("limit"));
     assert.equal(limit, 100);

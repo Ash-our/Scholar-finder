@@ -26,6 +26,31 @@ private[scholarshipmap] object DuplicateReviews {
   })
   private def key(left: Value, right: Value): String = SparkRuntime.sha256(Arr(left, right).render())
 
+  final case class Approval(left: String, right: String, reviewId: String) {
+    def matches(a: Obj, b: Obj): Boolean = key(evidence(a), evidence(b)) == reviewId
+  }
+
+  // Public evidence only. Reusing the review key makes cycle and deadline changes invalidate a link.
+  lazy val published: Seq[Approval] = Using.resource(getClass.getResourceAsStream("/approved-duplicates.json")) { stream =>
+    ujson.read(stream.readAllBytes()).arr.toSeq.map { pair =>
+      val left = evidence(pair("left").asInstanceOf[Obj])
+      val right = evidence(pair("right").asInstanceOf[Obj])
+      Approval(left("id").str, right("id").str, key(left, right))
+    }
+  }
+
+  def approvals(repo: MongoRepository): Seq[Approval] = {
+    val projection = new Document("left_id", 1).append("right_id", 1).append("status", 1)
+    val decisions = Using.resource(repo.db.getCollection("duplicate_reviews").find().projection(projection).iterator()) { rows =>
+      rows.asScala.map(row => row.getString("_id") -> row).toMap
+    }
+    // A local reopen or rejection supersedes the published decision for that exact evidence.
+    published.filterNot(p => decisions.contains(p.reviewId)) ++ decisions.iterator.collect {
+      case (id, row) if row.getString("status") == "approved" =>
+        Approval(row.getString("left_id"), row.getString("right_id"), id)
+    }
+  }
+
   private def documents(repo: MongoRepository, name: String, filter: Document): Vector[Obj] =
     Using.resource(repo.db.getCollection(name).find(filter).iterator()) { cursor =>
       cursor.asScala.map(MongoRepository.fromDocument).toVector

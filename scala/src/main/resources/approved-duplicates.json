@@ -1,0 +1,487 @@
+[
+  {
+    "left": {
+      "id": "finder-6240",
+      "source_id": "finder",
+      "title": "University of Galway Government of Ireland PhD Scholarships 2027",
+      "provider": "University of Galway",
+      "source_url": "https://scholarship-finder.fly.dev/s/6240",
+      "official_url": "https://www.universityofgalway.ie/galwayphd/",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "phd"
+      ],
+      "deadline": "2027-01-08",
+      "deadline_text": "8 January 2027 · Irish time",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "scholars4dev-32418",
+      "source_id": "scholars4dev",
+      "title": "University of Galway PhD Scholarships for International Students",
+      "provider": "University of Galway",
+      "source_url": "https://www.scholars4dev.com/university-of-galway-phd-scholarships/",
+      "official_url": "https://www.universityofgalway.ie/galwayphd/",
+      "cycle": "September 2027",
+      "degrees": [
+        "phd"
+      ],
+      "deadline": "2027-02-02",
+      "deadline_text": "2 Feb 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "scholarpal-d4762850545ce2afd35aff54",
+      "source_id": "scholarpal",
+      "title": "KAIST Scholarship for international Master's and PhD students (Korea)",
+      "provider": "Kaist",
+      "source_url": "https://scholarpal.io/scholarships/kaist-scholarship-for-international-masters-and-phd-students-korea",
+      "official_url": "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/KAISTScholarship",
+      "cycle": null,
+      "degrees": [
+        "master",
+        "phd"
+      ],
+      "deadline": "2027-02-05",
+      "deadline_text": "Closes Feb 5, 2027",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "scholars4dev-32382",
+      "source_id": "scholars4dev",
+      "title": "KAIST Graduate Scholarships for International Students",
+      "provider": "KAIST",
+      "source_url": "https://www.scholars4dev.com/kaist-graduate-scholarships-for-international-students/",
+      "official_url": "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/KAISTScholarship",
+      "cycle": "Fall 2027",
+      "degrees": [
+        "master",
+        "phd"
+      ],
+      "deadline": null,
+      "deadline_text": "5 Feb 2027 (Fall 2027 intake)؛ تفاصيل الموعد في تعليمات التقديم",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "amideast-e6d674cd1c35c70f4b35",
+      "source_id": "amideast",
+      "title": "Hope Fund",
+      "provider": "Amideast",
+      "source_url": "https://www.amideast.org/hope-fund/?country=west-bank",
+      "official_url": "https://www.amideast.org/hope-fund/?country=west-bank",
+      "cycle": "Fall 2027",
+      "degrees": [
+        "bachelor"
+      ],
+      "deadline": "2027-05-20",
+      "deadline_text": "May 20, 2027",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "scholarpal-bcc164eeb75c1913387a736f",
+      "source_id": "scholarpal",
+      "title": "About the Hope Fund",
+      "provider": "",
+      "source_url": "https://scholarpal.io/scholarships/about-the-hope-fund-amideast",
+      "official_url": "https://amideast.org/our-work/find-a-scholarship/undergraduate-study/hope-fund/about-the-hope-fund/about-the-hope-fund",
+      "cycle": null,
+      "degrees": [],
+      "deadline": "2027-05-20",
+      "deadline_text": "Closes May 20, 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "euroculture-award",
+      "source_id": "euroculture",
+      "title": "Euroculture Erasmus Mundus Scholarship",
+      "provider": "Euroculture Consortium",
+      "source_url": "https://www.euroculturemaster.eu/application-procedure",
+      "official_url": "https://www.euroculturemaster.eu/application-procedure",
+      "cycle": "2027-2029",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-15",
+      "deadline_text": "Erasmus Mundus scholarship application deadline - 15 January 2027",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "finder-2950",
+      "source_id": "finder",
+      "title": "Erasmus Mundus Joint Master Euroculture Scholarship (2027-2029 intake)",
+      "provider": "Euroculture participating universities",
+      "source_url": "https://scholarship-finder.fly.dev/s/2950",
+      "official_url": "https://www.euroculturemaster.eu/erasmus-mundus-scholarship",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-15",
+      "deadline_text": "15 January 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "finder-1841",
+      "source_id": "finder",
+      "title": "University of Twente Scholarship (UTS), 2027/28",
+      "provider": "University of Twente",
+      "source_url": "https://scholarship-finder.fly.dev/s/1841",
+      "official_url": "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-04-01",
+      "deadline_text": "1 April 2027, 16:00 CET (as published)",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "twente-award",
+      "source_id": "twente",
+      "title": "University of Twente Scholarship (UTS)",
+      "provider": "University of Twente",
+      "source_url": "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
+      "official_url": "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
+      "cycle": "September 2027",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-04-01T16:00+01:00",
+      "deadline_text": "Application forms closes per 1 April 2027, 16.00 CET",
+      "deadline_timezone": "Etc/GMT-1"
+    }
+  },
+  {
+    "left": {
+      "id": "finder-2900",
+      "source_id": "finder",
+      "title": "Erasmus Mundus Scholarships for the GroundwatCh Joint Master in Groundwater and Global Change (2027-2029 intake)",
+      "provider": "Instituto Superior Técnico (Portugal), IHE Delft (the Netherlands), and TU Dresden (Germany); thesis placement may also be at an associated partner.",
+      "source_url": "https://scholarship-finder.fly.dev/s/2900",
+      "official_url": "https://www.groundwatermaster.eu/scholarships",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-03",
+      "deadline_text": "3 January 2027 · CET (Dutch time)",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "scholarpal-10c20af329849d2d84f4095f",
+      "source_id": "scholarpal",
+      "title": "Erasmus Mundus: Groundwater and Global Change - Impacts and Adaptation",
+      "provider": "Erasmus",
+      "source_url": "https://scholarpal.io/scholarships/erasmus-mundus-groundwater-and-global-change-impacts-and-adaptation",
+      "official_url": "https://groundwatermaster.eu",
+      "cycle": null,
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-03",
+      "deadline_text": "Closes Jan 3, 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "finder-3895",
+      "source_id": "finder",
+      "title": "KAUST Fellowship for MS and PhD Students (King Abdullah University of Science and Technology), Fall 2027 Admission",
+      "provider": "KAUST",
+      "source_url": "https://scholarship-finder.fly.dev/s/3895",
+      "official_url": "https://admissions.kaust.edu.sa/fees-funding",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "master",
+        "phd"
+      ],
+      "deadline": "2027-01-03",
+      "deadline_text": "3 January 2027",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "scholarpal-c5c88f405314a6bf9b763452",
+      "source_id": "scholarpal",
+      "title": "King Abdullah University of Science and Technology (KAUST) Fellowships",
+      "provider": "KAUST",
+      "source_url": "https://scholarpal.io/scholarships/king-abdullah-university-of-science-and-technology-kaust-fellowships",
+      "official_url": "https://www.kaust.edu.sa/en/study/applying-to-kaust",
+      "cycle": null,
+      "degrees": [
+        "master",
+        "phd"
+      ],
+      "deadline": "2027-01-03",
+      "deadline_text": "Closes Jan 3, 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "finder-3947",
+      "source_id": "finder",
+      "title": "KTH Scholarship (KTH Royal Institute of Technology, Sweden)",
+      "provider": "KTH Royal Institute of Technology",
+      "source_url": "https://scholarship-finder.fly.dev/s/3947",
+      "official_url": "https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-15",
+      "deadline_text": "15 January 2027 · CET",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "scholars4dev-14048",
+      "source_id": "scholars4dev",
+      "title": "KTH Scholarships",
+      "provider": "KTH",
+      "source_url": "https://www.scholars4dev.com/kth-tuition-fee-waivers-for-non-eu-students/",
+      "official_url": "https://www.kth.se/en/studies/master/kth-scholarship-1.72827",
+      "cycle": "August 2027",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-15",
+      "deadline_text": "15 Jan 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "finder-5895",
+      "source_id": "finder",
+      "title": "Erasmus Mundus Scholarships – GLOBE Joint Master in Global Change Ecology and Biodiversity Management, 2027–2029",
+      "provider": "Universidad Rey Juan Carlos; Bangor University; Universidad Autónoma de Tlaxcala; Universidade de Lisboa; Associated Partners",
+      "source_url": "https://scholarship-finder.fly.dev/s/5895",
+      "official_url": "https://globe-master.eu/apply/",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-04",
+      "deadline_text": "4 January 2027",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "scholarpal-36d1e8c2b1fccb19df87e952",
+      "source_id": "scholarpal",
+      "title": "GLOBE Erasmus Mundus Joint Master — Erasmus Mundus scholarships (2027-2029 intake)",
+      "provider": "GLOBE Erasmus Mundus Joint Master consortium (Universidad Rey Juan Carlos)",
+      "source_url": "https://scholarpal.io/scholarships/globe-erasmus-mundus-joint-master-erasmus-mundus-scholarships-2027-2029-intake",
+      "official_url": "https://globe-master.eu/apply/",
+      "cycle": null,
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-04",
+      "deadline_text": "Closes Jan 4, 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "finder-6130",
+      "source_id": "finder",
+      "title": "International Master in Innovative Medicine (IMIM) Erasmus Mundus scholarships",
+      "provider": "University of Groningen, Heidelberg University, University of Tartu and Uppsala University",
+      "source_url": "https://scholarship-finder.fly.dev/s/6130",
+      "official_url": "https://www.innovativemedicine.eu/application-form",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-04",
+      "deadline_text": "4 January 2027",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "scholarpal-c321ae789b741f4fcd062c34",
+      "source_id": "scholarpal",
+      "title": "Erasmus Mundus: International Master in Innovative Medicine",
+      "provider": "Erasmus",
+      "source_url": "https://scholarpal.io/scholarships/erasmus-mundus-international-master-in-innovative-medicine",
+      "official_url": "https://innovativemedicine.eu/application-and-admission-1",
+      "cycle": null,
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-04",
+      "deadline_text": "Closes Jan 4, 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "finder-6134",
+      "source_id": "finder",
+      "title": "Mundus Journalism Erasmus Mundus Master's in Journalism, Media and Globalisation",
+      "provider": "Aarhus University and partner universities",
+      "source_url": "https://scholarship-finder.fly.dev/s/6134",
+      "official_url": "https://mundusjournalism.com/admissions/",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-10T13:00:00+01:00",
+      "deadline_text": "10 January 2027, 13:00 CET",
+      "deadline_timezone": "Europe/Copenhagen"
+    },
+    "right": {
+      "id": "scholarpal-e990241e1ea803de82064b25",
+      "source_id": "scholarpal",
+      "title": "Erasmus Mundus Master's in Journalism, Media and Globalisation (Mundus Journalism)",
+      "provider": "",
+      "source_url": "https://scholarpal.io/scholarships/erasmus-mundus-masters-in-journalism-media-and-globalisation-mundus-journalism-sch-20260812072400-3544",
+      "official_url": "https://mundusjournalism.com/admissions/",
+      "cycle": null,
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-10",
+      "deadline_text": "Closes Jan 10, 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "finder-6151",
+      "source_id": "finder",
+      "title": "DTU tuition fee waivers for non-EU master's students",
+      "provider": "Technical University of Denmark (DTU)",
+      "source_url": "https://scholarship-finder.fly.dev/s/6151",
+      "official_url": "https://www.dtu.dk/english/education/graduate/application-and-admission/fees-and-funding/tuition-fee-waivers",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-15",
+      "deadline_text": "15 January 2027",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "scholars4dev-31418",
+      "source_id": "scholars4dev",
+      "title": "DTU Tuition Fee Waivers for Non-EU/EEA Master’s Students",
+      "provider": "Technical University of Denmark (DTU)",
+      "source_url": "https://www.scholars4dev.com/dtu-tuition-fee-waivers-for-non-eu-students/",
+      "official_url": "https://www.dtu.dk/english/education/graduate/fees-and-funding/tuition_fee_waivers",
+      "cycle": "September 2027",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-01-15",
+      "deadline_text": "15 Jan 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "finder-6451",
+      "source_id": "finder",
+      "title": "KAIST Scholarship for international bachelor's students, autumn 2027 (South Korea)",
+      "provider": "KAIST (Korea Advanced Institute of Science and Technology)",
+      "source_url": "https://scholarship-finder.fly.dev/s/6451",
+      "official_url": "https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "bachelor"
+      ],
+      "deadline": "2027-01-14",
+      "deadline_text": "14 January 2027 · Korea time",
+      "deadline_timezone": null
+    },
+    "right": {
+      "id": "scholars4dev-31417",
+      "source_id": "scholars4dev",
+      "title": "KAIST Undergraduate Scholarships for International Students",
+      "provider": "KAIST",
+      "source_url": "https://www.scholars4dev.com/kaist-undergraduate-scholarships-for-international-students/",
+      "official_url": "https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist",
+      "cycle": "Fall 2027",
+      "degrees": [
+        "bachelor"
+      ],
+      "deadline": "2027-01-14",
+      "deadline_text": "14 Jan 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "finder-654",
+      "source_id": "finder",
+      "title": "St Andrews Education for Palestinian Students (STEPS) Scholarship (Postgraduate Masters)",
+      "provider": "University of St Andrews",
+      "source_url": "https://scholarship-finder.fly.dev/s/654",
+      "official_url": "https://www.st-andrews.ac.uk/study/scholarships/scholarships-catalogue/postgraduate-scholarships/st-andrews-education-for-palestinian-students/",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-04-08",
+      "deadline_text": "8 April 2027",
+      "deadline_timezone": "Europe/London"
+    },
+    "right": {
+      "id": "scholarpal-7003d97ded5c121f38dbec3c",
+      "source_id": "scholarpal",
+      "title": "University of St Andrews — St Andrews Education for Palestinian Students (STEPS) Scholarship",
+      "provider": "University of St Andrews",
+      "source_url": "https://scholarpal.io/scholarships/university-of-st-andrews-st-andrews-education-for-palestinian-students-steps-scholarship",
+      "official_url": "https://www.st-andrews.ac.uk/study/scholarships/scholarships-catalogue/postgraduate-scholarships/st-andrews-education-for-palestinian-students/",
+      "cycle": null,
+      "degrees": [
+        "master"
+      ],
+      "deadline": "2027-04-08",
+      "deadline_text": "Closes Apr 8, 2027",
+      "deadline_timezone": null
+    }
+  },
+  {
+    "left": {
+      "id": "finder-729",
+      "source_id": "finder",
+      "title": "Salam Scholarships for Palestinian women (Ulster University)",
+      "provider": "Ulster University",
+      "source_url": "https://scholarship-finder.fly.dev/s/729",
+      "official_url": "https://www.ulster.ac.uk/scholarships/the-salam-scholarships",
+      "cycle": "2027 application cycle",
+      "degrees": [
+        "bachelor",
+        "master",
+        "phd"
+      ],
+      "deadline": "2027-01-15T23:59:00Z",
+      "deadline_text": "15 January 2027, 23:59 UK time",
+      "deadline_timezone": "Europe/London"
+    },
+    "right": {
+      "id": "scholarpal-1aac548d94c7930e0f01b76b",
+      "source_id": "scholarpal",
+      "title": "Ulster University – Salam Scholarships",
+      "provider": "Ulster University",
+      "source_url": "https://scholarpal.io/scholarships/ulster-university-salam-scholarships",
+      "official_url": "https://www.ulster.ac.uk/scholarships/the-salam-scholarships",
+      "cycle": null,
+      "degrees": [
+        "bachelor",
+        "master"
+      ],
+      "deadline": "2027-01-15T23:59:00Z",
+      "deadline_text": "15 January 2027, 23:59 UK time",
+      "deadline_timezone": "Europe/London"
+    }
+  }
+]
