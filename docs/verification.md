@@ -1,8 +1,55 @@
-# Verification — Scala migration, 29 November 2026
+# Verification results
+
+## Catalogue and collection on 26 December 2026
+
+The [Git fallback at 17:37 UTC](https://github.com/Ash-our/Scholar-finder/blob/9892f104b19add5244ce17ffb329b92d1b393531/data/pages-catalogue.json) contained **543 source listings**. The local API returned the same counts. The [automated refresh](https://github.com/Ash-our/Scholar-finder/actions/runs/51983605064) renewed all 47 open listings with no failed checks. It updated Git only. The [Pages website](pages.md#scheduled-verification-of-the-git-fallback) loads Cloudflare D1 first.
+
+| Status at snapshot time | Listings |
+| --- | ---: |
+| Verified open | 47 |
+| Upcoming | 2 |
+| Unverified | 480 |
+| Closed | 14 |
+
+Discovery showed 529 listings because it excludes closed calls. Of the 47 verified openings, **25 included a bachelor's degree**. Fifteen were undergraduate-only and ten also covered other levels. The [previous snapshot](https://github.com/Ash-our/Scholar-finder/blob/935baed480f6493a9871f043abfa09955cf36393/data/pages-catalogue.json) had 34 open listings, including 12 for undergraduates. The 13 additional verifications covered existing records.
+
+### Reproduce the snapshot counts
+
+Run this from the Git repository root with Node.js 24.18 or newer and the snapshot commit available locally. It checks the stored checksum and evaluates the browser's seven-day rule at the original snapshot time. Today's results can differ as evidence expires and deadlines pass.
+
+```sh
+node --input-type=module <<'JS'
+import { execFileSync } from "node:child_process";
+import { readReviewedCatalogue } from "./frontend/scripts/pages-catalogue.mjs";
+import { savedApplicationState } from "./frontend/src/saved-application-state.ts";
+
+const file = "9892f104b19add5244ce17ffb329b92d1b393531:data/pages-catalogue.json";
+const { items, generated_at } = readReviewedCatalogue(
+  execFileSync("git", ["show", file], { encoding: "utf8", maxBuffer: 2_000_000 }),
+);
+const at = Date.parse(generated_at);
+const groups = Object.groupBy(items, item => savedApplicationState(item, at));
+const bachelor = groups.open.filter(item => item.degrees.includes("bachelor"));
+console.log(generated_at, "Listings", items.length, "Sources", new Set(items.map(item => item.source_id)).size);
+for (const [state, listings] of Object.entries(groups)) console.log(state, listings.length);
+console.log("Discovery", items.length - groups.closed.length);
+console.log("Undergraduate", bachelor.length, "exclusive", bachelor.filter(item => item.degrees.length === 1).length);
+JS
+```
+
+### Local pipeline and builds
+
+- All [14 scheduled sources](data-sources.md) reported `ok`. One official check for a ScholarPal listing was deferred. Both Spark queries were active. The local stream reported **627 processed events and zero invalid events**. Updates can produce multiple events for one listing.
+- The 17:59 UTC Spark SQL snapshot covered 543 listings. MinHash LSH found **58 candidate pairs** at threshold 0.65 with eight hash tables and seed 17. These pairs need review. The [controlled benchmark](../benchmarks/README.md) remains separate.
+- The Linux run used Docker for MongoDB and Kafka, with the JVM workers on the host. Check `/api/sources`, `/api/insights?status=all` and `/api/scholarships?status=open&degree=bachelor&limit=1` on the running API to compare current results.
+- **189 tests passed** during the cleanup. Scala passed 135 tests with `SM_TEST_SERVICES=1`, including the MongoDB and Spark suites. The frontend passed 37, Pages passed 11 and the Linux launcher passed six. The optional legacy hash comparison was skipped because its migration fixture was unavailable. The Scala build, runtime staging, frontend and Pages builds succeeded.
+- Git and Docker ignore generated `.bloop/` directories and `project/metals.sbt`. The source ZIP excludes them as well. The extracted archive compiled with JDK 21 and sbt 1.13.1 using `build.sbt` and `project/build.properties`.
+
+## Historical Scala migration on 29 November 2026
 
 The application API, validation, recommendation rules, collectors, enrichment, Kafka publisher, Spark jobs, replay, benchmark and default runtime now use Scala/JVM. React/TypeScript remains the Arabic browser interface. Tracked Python application, helper and test files were removed after the compatibility checks below; an ignored local backup and Mongo export were retained for rollback. Existing Mongo data and previous checkpoints were preserved.
 
-## Build and contract evidence
+### Build and contract evidence
 
 Executed on Windows 11 with a full Temurin Java21 JDK, Scala2.13.16, sbt1.13.1, Spark4.0.3, Kafka3.9.1 and MongoDB8.0.38. The sbt build pins direct dependency versions; the launcher is SHA256 pinned. Native services stay inside the ignored project runtime.
 
@@ -26,7 +73,7 @@ Migration characterization also used an ignored, fixed baseline captured before 
 
 Independent review found and corrected two migration regressions: the country GeoJSON route must serve the actual Vite output, and every accepted basic/date-with-Z source date must remain usable in catalogue projection. HTTP tests now use the real `frontend/dist/data/` layout, including the896727-byte world asset; date expiry, opening and sorting have regressions.
 
-## Real source and streaming verification
+### Real source and streaming verification
 
 A bounded collection into an isolated database/topic fetched **four actual listings from each of six sources**: Amideast, Scholars4dev, Finder, all four reviewed official programme seeds, ScholarPal and IEFA. All six reported `ok`, four acknowledged Kafka publications each and no errors. Scala Spark then consumed all24: **24 stored catalogue records,24 processed events, six metric windows, zero invalid events**. This is an integration sample, not a comprehensive source crawl. Collector fixture tests separately prove changed-only publishing and that failed sink acknowledgements cannot advance source hashes.
 
@@ -40,7 +87,7 @@ The independent real Kafka/Spark/Mongo scenario is retained in [scala-streaming-
 
 The scenario measured **6.566541 seconds** from its first producer send to stored data. This is one local run, not a guaranteed browser latency or a controlled speed comparison with the earlier implementation. Replay is restricted to both a `.demo` topic and a separate `_demo` database. Scala uses `SM_CHECKPOINT_DIR/scala/live/` or `/scala/demo/`, retaining the old checkpoints.
 
-## Locations and probabilistic evaluation
+### Locations and probabilistic evaluation
 
 The cache-only Scala location proposal replayed the359-record committed sample: **221 records with institution locations,355 institution placements,239 unique institution locations,191 distinct city coordinates**. It produced zero changed records, zero API requests,49 cache hits and `incomplete:false`. Reviewed ambiguities and country/host constraints remain in place. A city coordinate is not a verified campus location.
 
@@ -48,7 +95,7 @@ The cache-only Scala location proposal replayed the359-record committed sample: 
 
 Original frozen50-record SHA256 remains `0c403267fff3a6c8aba57994af0330041e9ac835a0dfb9885b2bdf9538102911`. Earlier Python benchmark/scenario artifacts remain unchanged and are explicitly historical.
 
-## Browser evidence and operating limits
+### Browser evidence and operating limits
 
 Browser plugin not available; installed Playwright Chrome was used. The built website served by Scala was exercised at **1360×900** and **390×844**: page identity, nonblank Arabic/RTL UI, real map tiles, initial country tags without outlines, selected-country purple border and matching filtered data, filter removal, live activity, source activity and insights navigation. JSON/GeoJSON requests returned200 JSON; no captured browser console/page errors. Screenshots were inspected. Temporary QA script, evidence and screenshots are outside the repository at `C:/Users/pc/AppData/Local/Temp/ScholarshipMapScalaQA/`.
 

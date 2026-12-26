@@ -1,5 +1,24 @@
 # Scholarship data source register
 
+## Local collection on 26 December 2026
+
+All 14 scheduled collectors reported `ok` in the local API. The [catalogue check](verification.md) counted 543 source listings. Each row below counts records from the original source, including closed and unverified calls.
+
+| Collector | Listings | Verified open |
+| --- | ---: | ---: |
+| Scholarship Finder | 400 | 38 |
+| IEFA | 80 | 0 |
+| ScholarPal | 29 | 2 |
+| Scholars4dev | 18 | 0 |
+| Official university programmes | 4 | 3 |
+| Amideast | 4 | 1 |
+| Eight individual award pages | 8 | 3 |
+| **Total** | **543** | **47** |
+
+The eight individual sources were Hohenheim, Euroculture, Bilkent, Bristol, Cambridge Trust, Goldsmiths, UCL and Twente. Each returned one listing. Euroculture, Bristol and Twente had verified openings.
+
+The updated Amideast parser read all four programmes. The official programmes collector recorded Westminster's closure. Finder and ScholarPal recovered application links and deadlines. ScholarPal reported one [deferred official check](official-verification.md#rate-limited-verification) after a site returned HTTP 429. Collection succeeded and the deferred listing remained unverified.
+
 ## Scheduled source change, 11 December 2026
 
 The Linux collector received HTTP 403 from American University's EGLS page on both 10 and 11 December, before it could parse an award. The default schedule now reads the [University of Twente Scholarship (UTS)](https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/). It reads the master's funding amount, eligible countries and application window from the official page on each visit. The existing Scholars4Dev listing retains the [official AU application link](https://www.american.edu/admissions/international/au-egls-apply.cfm).
@@ -23,7 +42,7 @@ The other eight register entries had no collector assigned and never ran. Earlie
 
 The new collectors each read one award page per run, including when a higher CLI limit is supplied. Euroculture uses the scholarship application date. Hohenheim retains the annual deadline text and Cambridge retains its course-specific deadline instruction. A future closing date alone leaves opening status unverified.
 
-An isolated collection using the published page text returned one record from each of the eight pages. Direct retrieval from the local JVM and publication to the live catalogue still require a networked run.
+An isolated collection using the published page text returned one record from each of the eight pages. At that point, direct retrieval from the local JVM and publication to the live catalogue still needed a networked run.
 
 ## Historical assessment, 26 November 2026
 

@@ -4,6 +4,12 @@
 
 المشروع يجمع بين **React + TypeScript + Leaflet** وواجهة **Scala على JDK HttpServer** ومسار بيانات حقيقي: **Scala collectors → Kafka → Scala Spark Structured Streaming → MongoDB**. يستخدم Spark SQL للتحليلات وMinHash LSH لاكتشاف إعلانات متشابهة، مع مقارنة فعلية بالطريقة الدقيقة. لا يستخدم Bloom Filter. الخادم والجمع والمعالجة والتحليل وأدوات CLI والإعداد الافتراضي تعمل دون Python.
 
+## نتائج 26 ديسمبر 2026
+
+تضمّ [لقطة Git المحفوظة](https://github.com/Ash-our/Scholar-finder/blob/9892f104b19add5244ce17ffb329b92d1b393531/data/pages-catalogue.json) **543 إعلانًا من 14 مصدرًا**. عند حفظ اللقطة كان التقديم مفتوحًا وموثّقًا في **47 إعلانًا**، منها **25 تشمل البكالوريوس**. شمل عرض الاستكشاف 529 إعلانًا بعد استبعاد 14 إعلانًا مغلقًا.
+
+يعيد [سير العمل في GitHub](https://github.com/Ash-our/Scholar-finder/actions/workflows/refresh-fallback.yml) فحص الصفحات الرسمية كل ثلاثة أيام على الأكثر حسب الجدول. تنتهي صلاحية التحقق بعد سبعة أيام من آخر قراءة ناجحة، وقد يُغلق التقديم قبل ذلك. يقرأ الموقع العام بيانات Cloudflare D1 أولًا ويستخدم النسخة المرفقة عند تعذّر تحميلها. تحديث Git لا يغيّر محتوى D1. [تفاصيل القياس والاختبارات](docs/verification.md) · [آلية التحديث](docs/pages.md#scheduled-verification-of-the-git-fallback)
+
 ## التشغيل على جهاز Windows الحالي
 
 من PowerShell 7 داخل مجلد المشروع:
@@ -81,6 +87,7 @@ $env:SM_TEST_SERVICES='1'
 Remove-Item Env:SM_TEST_SERVICES
 cd frontend
 npm test
+npm run test:pages
 npm run build
 cd ..
 ```
@@ -119,7 +126,7 @@ cd ..
 docker compose up --build -d
 ```
 
-الموقع على [localhost:8080](http://localhost:8080/)، وMongo على 27018 وKafka على 19092. **لم يُنفّذ بناء Docker على هذا الجهاز لعدم وجود Docker؛ التحقق الفعلي كان بالخدمات المحلية الأصلية.** تعليمات التشغيل الأخرى في دليل العمليات.
+الموقع على [localhost:8080](http://localhost:8080/)، وMongo على 27018 وKafka على 19092. في اختبار Linux بتاريخ 26 ديسمبر 2026 شغّلنا MongoDB وKafka في حاويتين وشغّلنا تطبيق Scala وSpark على الجهاز مباشرة. راجع [دليل التشغيل](docs/operations.md) و[خيارات التشغيل من الموقع](docs/pages.md#linux).
 
 ## رابط تجريبي من خارج الجهاز
 
