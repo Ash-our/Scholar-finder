@@ -1,0 +1,111 @@
+.source-summary {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 12px;
+  margin-top: 5px;
+  padding: 10px 12px;
+  background: #f8f6fd;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.source-summary strong,
+.source-chooser strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+.source-summary strong {
+  grid-column: 1 / -1;
+}
+.source-summary span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+.source-summary span bdi:last-child,
+.source-chooser span {
+  color: #625970;
+  font-size: 13px;
+}
+.source-chooser {
+  margin: 0 0 20px;
+  min-width: 0;
+}
+.source-chooser legend {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.source-chooser > div,
+.source-evidence dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.source-chooser button {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 11px 13px;
+  background: white;
+  text-align: start;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.source-chooser button:hover,
+.source-chooser button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #f8f6ff;
+}
+.source-chooser button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.source-chooser strong {
+  justify-content: space-between;
+  font-size: 15px;
+}
+.source-chooser svg {
+  flex: none;
+}
+.source-evidence {
+  padding-top: 0;
+}
+.source-evidence p {
+  text-align: right;
+}
+.evidence-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 15px;
+  margin-top: 5px;
+  color: #625970;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.source-evidence dl {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.source-evidence dt {
+  color: #625970;
+}
+.source-evidence dd {
+  margin: 0;
+  font-weight: 500;
+}
+@media (max-width: 540px) {
+  .source-chooser button {
+    padding: 9px;
+  }
+  .source-chooser strong {
+    font-size: 14px;
+  }
+}

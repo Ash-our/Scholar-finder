@@ -20,6 +20,7 @@ import {
   titleOf,
 } from "../labels";
 import { Dialog } from "./Dialog";
+import { deadlineOf, SourceChooser, SourceEvidence } from "./ListingSources";
 
 export function ScholarshipDetail({
   id,
@@ -32,7 +33,10 @@ export function ScholarshipDetail({
   cached?: Scholarship;
   onClose: () => void;
 }) {
-  const [record, setRecord] = useState<Scholarship | undefined>(cached);
+  const [original, setRecord] = useState<Scholarship | undefined>(cached);
+  const [sourceId, setSourceId] = useState(id);
+  const related = original?.related_listings ?? [];
+  const record = related.find((item) => item.id === sourceId) ?? original;
   const [error, setError] = useState("");
   useEffect(() => {
     const controller = new AbortController();
@@ -59,6 +63,13 @@ export function ScholarshipDetail({
         <p>جارٍ تحميل التفاصيل…</p>
       ) : (
         <>
+          {original && related.length > 0 && (
+            <SourceChooser
+              listings={[original, ...related]}
+              selected={record.id}
+              onSelect={setSourceId}
+            />
+          )}
           <div className="detail-title">
             <span className="award-icon large">
               <GraduationCap size={28} />
@@ -99,10 +110,15 @@ export function ScholarshipDetail({
               <CalendarDays />
               <span>موعد التقديم</span>
               <strong>
-                {record.deadline ? formatDate(record.deadline) : "بحاجة تحقق"}
+                {related.length > 0
+                  ? deadlineOf(record)
+                  : record.deadline
+                    ? formatDate(record.deadline)
+                    : "بحاجة تحقق"}
               </strong>
             </div>
           </div>
+          {related.length > 0 && <SourceEvidence record={record} />}
           {record.match && (
             <section className="detail-section match-panel">
               <h4>لماذا ظهرت لك هذه الفرصة؟</h4>

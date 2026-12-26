@@ -18,6 +18,7 @@ import {
   titleOf,
 } from "../labels";
 import { Dropdown } from "./Dropdown";
+import { SourceSummary } from "./ListingSources";
 
 export function ScholarshipList({
   data,
@@ -202,17 +203,21 @@ function ScholarshipRow({
           <Coins size={16} />
           <span>{fundingLabels[record.funding]}</span>
         </p>
-        <p>
-          <CalendarDays size={16} />
-          <span>
-            {record.deadline
-              ? formatDate(record.deadline)
-              : record.open_evidence === "rolling"
-                ? "مستمر أو ترشيح تلقائي · راجع التفاصيل"
-                : "الموعد بحاجة تحقق"}
-            {record.deadline_confidence === "estimated" ? " · تقديري" : ""}
-          </span>
-        </p>
+        {record.related_listings?.length ? (
+          <SourceSummary listings={[record, ...record.related_listings]} />
+        ) : (
+          <p>
+            <CalendarDays size={16} />
+            <span>
+              {record.deadline
+                ? formatDate(record.deadline)
+                : record.open_evidence === "rolling"
+                  ? "مستمر أو ترشيح تلقائي · راجع التفاصيل"
+                  : "الموعد بحاجة تحقق"}
+              {record.deadline_confidence === "estimated" ? " · تقديري" : ""}
+            </span>
+          </p>
+        )}
       </div>
       {record.match && (
         <div className="match-explanation">
