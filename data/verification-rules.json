@@ -2950,5 +2950,34 @@
     },
     "open_evidence": "date_window",
     "note": "لدخول كلية غيتواي في تشرين الأول 2027، اختر الرغبة في المنحة داخل طلب البكالوريوس قبل ظهر 14 كانون الثاني بتوقيت اليابان. لا يوجد طلب منحة منفصل."
+  },
+  "finder-6211": {
+    "url": "https://www.aubg.edu/admissions/bachelors/cost-aid/scholarships/",
+    "match": {
+      "title": "American University in Bulgaria full-tuition scholarships",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-15"
+    },
+    "patterns": [
+      "AUBG Distinguished Scholarship",
+      "Every applicant is automatically reviewed for these scholarships",
+      "nine full-tuition scholarships to outstanding students for Fall 2027"
+    ],
+    "supporting_pages": [
+      {
+        "url": "https://www.aubg.edu/",
+        "patterns": [
+          "Fall 2027 Applications Are Now Open",
+          "submit your application for Fall 2027 Apply by Jan\\. 15\\b"
+        ]
+      }
+    ],
+    "updates": {
+      "deadline_timezone": "Europe/Sofia",
+      "deadline_confidence": "confirmed",
+      "deadline_text": "15 January 2027 · priority admission"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للطلاب المتقدمين لخريف 2027، أكمل طلب القبول بحلول 15 كانون الثاني للنظر تلقائياً في منحة التميز. توجد تسع منح تغطي الرسوم الدراسية بالكامل."
   }
 }

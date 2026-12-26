@@ -80,6 +80,12 @@ class ReviewedCallsSuite extends munit.FunSuite {
         "Applications for admission to the Gateway College are now open. The deadline is January 14 (Thursday) at noon (JST)."))
   }
 
+  test("AUBG uses current fall funding and the priority admission date") {
+    checkCall("finder-6211", "AUBG Distinguished Scholarship. Every applicant is automatically reviewed for these scholarships. AUBG will award nine full-tuition scholarships to outstanding students for Fall 2027.",
+      "2027-01-15", "2027-01-15", Seq(
+        "Fall 2027 Applications Are Now Open. Submit your application for Fall 2027 Apply by Jan. 15"))
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")
