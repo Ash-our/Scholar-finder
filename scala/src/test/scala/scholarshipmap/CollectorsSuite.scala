@@ -50,6 +50,27 @@ class CollectorsSuite extends munit.FunSuite {
       Instant.parse("2027-01-15T12:30:00Z"))
     assertEquals(Adapters.enrichFinderDetail(award, detail.replace("Any", "Not specified"))("fields"), Arr())
   }
+  test("Finder retains a matching date with a spaced UTC offset and fills a missing official application route") {
+    val index = fixture("finder.html").replace("30 November 2026", "5 January 2027 · GMT +2")
+    val original = Adapters.parseFinderIndex(index, now).head
+    val missing = Json.merge(original, Obj("official_url" -> Null))
+    val detail = """<article class="detail-card"><dl><dt>Deadline</dt><dd>5 January 2027</dd>
+      <dt>Deadline timezone</dt><dd>GMT +2</dd></dl>
+      <a href="https://www.google.com/search?q=award">Search Google for the official page</a>
+      <a href="https://provider.example/apply">Open the official application page</a></article>"""
+    val result = Adapters.enrichFinderDetail(missing, detail)
+    assertEquals(result("deadline"), Str("2027-01-05"))
+    assertEquals(result("deadline_text"), Str("5 January 2027 · GMT +2"))
+    assertEquals(result("official_url"), Str("https://provider.example/apply"))
+    assertEquals(result("official_verified_at"), Null)
+    assertEquals(Adapters.enrichFinderDetail(original, detail)("official_url"), original("official_url"))
+    for (link <- Seq("/search", "https://user@provider.example", "https://www.google.com/search?q=award", "javascript:alert(1)")) {
+      assertEquals(Adapters.enrichFinderDetail(missing, detail.replace("https://provider.example/apply", link))("official_url"), Null)
+    }
+    val later = detail.replace("5 January", "6 January")
+    assertEquals(Adapters.enrichFinderDetail(missing, later)("deadline"), Null)
+  }
+
   test("Finder keeps contradictory deadlines for review and ignores other cycles and document deadlines") {
     val award = Adapters.parseFinderIndex(fixture("finder.html"), now).head
     val detail = """<article class="detail-card"><dl><dt>Deadline</dt><dd>30 November 2026</dd>

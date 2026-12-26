@@ -46,7 +46,7 @@ private[collectors] trait FinderAdapter extends SourceAdapter {
     val dates = inputs.map { value =>
       val parts = value.split("·", 2)
       // Finder appends a timezone after the dot. A second date is not a timezone.
-      if (parts.length == 2 && parts(1).exists(_.isDigit) && !parts(1).trim.matches("(?i)(?:UTC|GMT)[+-]\\d{1,2}(?::?\\d{2})?"))
+      if (parts.length == 2 && parts(1).exists(_.isDigit) && !parts(1).trim.matches("(?i)(?:UTC|GMT)\\s*[+-](?:0?\\d|1[0-4])(?::?[0-5]\\d)?"))
         (None, "unknown")
       else parseDeadline(value)
     }
@@ -67,6 +67,18 @@ private[collectors] trait FinderAdapter extends SourceAdapter {
     val parsed = soup(html); val main = first(parsed, "article.detail-card").getOrElse(parsed); val facts = factPairs(main)
     val eligibility = text(main.selectFirst("section.action-panel")); val (minimum, scale) = extractGpa(eligibility); val result = copy(record)
     if (facts.get("application cycle").filter(_.nonEmpty).exists(cycle => record("cycle").strOpt.exists(_ != cycle))) return record
+    if (result("official_url") == Null) {
+      // The lite index can omit the direct application link shown on the matching detail page.
+      val links = nodes(main, "a[href]").filter(_.text().trim.equalsIgnoreCase("Open the official application page"))
+        .map(_.attr("href").trim).distinct.filter { link =>
+          Try(PublicClient.requestUri(link)).toOption.exists { uri =>
+            uri.getScheme == "https" && uri.getUserInfo == null && Option(uri.getHost).exists { host =>
+              !Set("scholarship-finder.fly.dev", "www.google.com", "google.com")(host.toLowerCase(Locale.ROOT))
+            }
+          }
+        }
+      if (links.size == 1) result("official_url") = links.head
+    }
     mergeFinderDeadline(result, main, facts)
     facts.get("fields of study").filter(_.nonEmpty).foreach(v => result("fields") = strings(finderFields(v)))
     result("description") = facts.getOrElse("funding details", "").take(1500)
