@@ -3002,5 +3002,38 @@
       "deadline_text": "15 January 2027 · first-choice programme application"
     },
     "note": "الخطوة المتاحة هي التقديم لبرنامج دولي حضوري في غوتنبرغ كخيار أول بحلول 15 كانون الثاني للطلاب الملزمين بالرسوم. ادفع رسم الطلب وقدّم الوثائق بحلول 1 شباط. تُرسل تعليمات المنحة للمؤهلين نحو 10 شباط."
+  },
+  "finder-4663": {
+    "url": "https://www.umu.se/en/education/application-and-admission/scholarships/",
+    "match": {
+      "title": "Umeå University Scholarships for International Students",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-15"
+    },
+    "patterns": [
+      "Umeå University Scholarship for International Students",
+      "English at Umeå University\\* \\(Bachelor’s or Master’s\\)",
+      "Timeline for 2027 15 January: Deadline to have a Umeå University programme as priority 1",
+      "1 February: Deadline to pay application fee",
+      "2–5 February: A personal invitation",
+      "5 March \\(23:59 CET\\): Deadline to register interest for a scholarship"
+    ],
+    "supporting_pages": [
+      {
+        "url": "https://www.umu.se/en/education/application-and-admission/key-dates-and-deadlines/",
+        "patterns": [
+          "Main application round: Autumn 2027 entry",
+          "First application round opens: 16 October 2026 Application deadline: 15 January 2027"
+        ]
+      }
+    ],
+    "updates": {
+      "deadline_timezone": "Europe/Stockholm",
+      "deadline_confidence": "confirmed",
+      "deadline_text": "15 January 2027 · first-choice programme application",
+      "opens_at": "2026-10-16"
+    },
+    "open_evidence": "date_window",
+    "note": "للمؤهلين من خارج الاتحاد الأوروبي والمنطقة الاقتصادية الأوروبية وسويسرا، رتّب برنامجاً كاملاً باللغة الإنجليزية في أوميو أولاً حتى 15 كانون الثاني وادفع رسم الطلب حتى 1 شباط. تُرسل الدعوات بين 2 و5 شباط، وآخر موعد لتسجيل الاهتمام 5 آذار الساعة 23:59 بتوقيت وسط أوروبا."
   }
 }

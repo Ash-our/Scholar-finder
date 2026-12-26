@@ -91,6 +91,12 @@ class ReviewedCallsSuite extends munit.FunSuite {
       "2027-01-15", "2027-01-15")
   }
 
+  test("Umeå requires ranking a programme before registering scholarship interest") {
+    checkCall("finder-4663", "Umeå University Scholarship for International Students. English at Umeå University* (Bachelor’s or Master’s). Timeline for 2027 15 January: Deadline to have a Umeå University programme as priority 1. 1 February: Deadline to pay application fee. 2–5 February: A personal invitation. 5 March (23:59 CET): Deadline to register interest for a scholarship.",
+      "2027-01-15", "2027-01-15", Seq(
+        "Main application round: Autumn 2027 entry First application round opens: 16 October 2026 Application deadline: 15 January 2027"))
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")
