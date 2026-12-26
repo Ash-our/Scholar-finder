@@ -10,6 +10,30 @@ class VerificationSuite extends munit.FunSuite {
   private def award: Obj = Domain.scholarship(DomainTestData.award)
   private def rule: Obj = Obj("url" -> "https://example.org/award", "match" -> Obj("cycle" -> "2027", "deadline" -> "2026-12-14"), "patterns" -> Arr("Engineering Masters", "2027", "14 December 2026", "Applications are open"))
   private val html = "<main>Engineering Masters 2027. Applications are open. Deadline 14 December 2026.</main>"
+  test("funding conditions and a separate admissions calendar must both match on every read") {
+    val r = rule
+    val calendar = "https://dates.example.org/admissions"
+    val dates = "Regular application period 2027 ends 14 December 2026"
+    r("supporting_pages") = Arr(Obj("url" -> calendar, "patterns" -> Arr("Regular application period 2027", "14 December 2026")))
+    val known = Obj(award("id").str -> r)
+    assert(Verification.hosts(known).contains("dates.example.org"))
+    val errors = scala.collection.mutable.ArrayBuffer.empty[String]
+    def read(body: => String) = Verification.verifyOne(award, known, new PageClient {
+      def get(url: String): String = if (url == calendar) body else html
+    }, (url, _) => errors += url, now)
+    val verified = read(dates)
+    assertEquals(verified("official_verified_at"), Str(now.toString))
+    for (body <- Seq(html, dates)) assert(verified("verification_note").str.contains(Json.sha256(body)))
+    assertEquals(Verification.fromHtml(verified, r, html, now)("official_verified_at"), Null)
+    assert(errors.isEmpty)
+    for (wrong <- Seq(dates.replace("2027", "2028"), dates.replace("14", "15"),
+        dates + " Applications are closed.", "<footer>" + dates + "</footer>")) {
+      assertEquals(read(wrong)("official_verified_at"), Null)
+    }
+    assertEquals(read(throw new java.io.IOException("offline")), award)
+    assertEquals(errors.toList, List.fill(5)(calendar))
+  }
+
   test("verification requires matching source call identity and full official text") {
     val fresh = Json.copy(award); fresh("official_verified_at") = Null
     val verified = Verification.fromHtml(fresh, rule, html, now)

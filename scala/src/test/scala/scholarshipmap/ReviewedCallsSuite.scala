@@ -10,7 +10,8 @@ class ReviewedCallsSuite extends munit.FunSuite {
   private val rules = Verification.rules(Paths.get(""))
   private val now = Instant.parse("2026-12-26T12:00:00Z")
 
-  private def checkCall(id: String, evidence: String, date: String, expected: String): Unit = {
+  private def checkCall(id: String, evidence: String, date: String, expected: String,
+      supporting: Seq[String] = Seq.empty): Unit = {
     val rule = rules(id)
     val selector = rule("match")
     val cycle = selector("cycle").arrOpt.map(_.head).getOrElse(selector("cycle"))
@@ -18,10 +19,10 @@ class ReviewedCallsSuite extends munit.FunSuite {
     val record = Domain.scholarship(Obj("id" -> id, "source_id" -> source, "source_record_id" -> id,
       "title" -> selector("title"), "source_url" -> ("https://example.org/" + id), "cycle" -> cycle,
       "deadline" -> date, "fetched_at" -> now.toString))
-    val page = new PageClient { def get(url: String): String = {
-      assertEquals(url, rule("url").str)
-      "<main>" + evidence + "</main>"
-    }}
+    val urls = rule("url").str +: Json.arr(rule, "supporting_pages").map(_("url").str)
+    assertEquals(urls.size, supporting.size + 1, id)
+    val pages = urls.zip(evidence +: supporting).toMap
+    val page = new PageClient { def get(url: String): String = "<main>" + pages(url) + "</main>" }
     def verify(row: Obj) = Verification.verifyOne(row, rules, page, (_, error) => throw error, now)
     val result = verify(record)
     // MongoDB preserves distinct source cycles as separate catalogue rows.
@@ -41,7 +42,15 @@ class ReviewedCallsSuite extends munit.FunSuite {
     val cutoff = Catalog.deadlineSortKey(result)
     assertEquals(Catalog.applicationState(result, cutoff.plusSeconds(1)), "closed", id)
     for (changed <- Seq(evidence.replace("2027", "2028").replace("2026", "2025"), evidence + " Applications are closed.", "<footer>" + evidence + "</footer>")) {
-      assertEquals(Verification.fromHtml(result, rule, changed, now)("official_verified_at"), Null, id)
+      if (changed != evidence) {
+        assertEquals(Verification.fromHtml(result, rule, changed, now, pages.get)("official_verified_at"), Null, id)
+      }
+    }
+    for (url <- urls.tail) {
+      val other = pages.updated(url, "Applications are closed. " + pages(url))
+      assertEquals(Verification.fromHtml(result, rule, evidence, now, other.get)("official_verified_at"), Null, id)
+      val next = pages.updated(url, pages(url).replace("2027", "2028"))
+      if (next != pages) assertEquals(Verification.fromHtml(result, rule, evidence, now, next.get)("official_verified_at"), Null, id)
     }
     val other = Json.merge(record, Obj("deadline" -> "2028-01-01"))
     assertEquals(verify(other), other, id)

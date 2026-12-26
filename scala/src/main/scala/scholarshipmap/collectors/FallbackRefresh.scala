@@ -69,7 +69,8 @@ object FallbackRefresh {
     val rows = ujson.read(Files.readString(Paths.get(args(0))))("items").arr.toSeq.map(v => Obj.from(v.obj))
     // Group by the configured destination, never by an arbitrary URL in the snapshot.
     // Each host has its own robots policy, request pacing and rate-limit state.
-    val configuredHosts = Verification.hosts(rules).toSet
+    val supportingHosts = rules.obj.values.map(Verification.pageHosts).toSeq.groupMap(_.head)(_.tail)
+    val configuredHosts = supportingHosts.keySet + ApplicationPortal.host
     val groups = rows.flatMap { row =>
       val source = row("source_id").str
       val reviewedUrl = rules.obj.get(row("id").str).map(_("url").str)
@@ -85,7 +86,7 @@ object FallbackRefresh {
     val results = try {
       val checks = Future.traverse(groups.toSeq) { case (host, batch) =>
         Future {
-          val client = new PublicClient(Seq(host))
+          val client = new PublicClient(host +: supportingHosts.getOrElse(host, Seq.empty).flatten.distinct)
           try refresh(batch, rules, client, () => Instant.now()) finally client.close()
         }
       }

@@ -10,6 +10,8 @@ The [scheduled Git refresh](pages.md#scheduled-verification-of-the-git-fallback)
 
 If a page is inaccessible, prior evidence keeps its original date and expires under the normal seven-day rule. If a successful read contradicts the reviewed proof or announces closure, fresh verification is removed. Rolling/automatic programmes have an explicit internal review horizon; it is not a fabricated application deadline. Changed cycles or source deadlines require renewed review before old field corrections can apply.
 
+For admission-linked awards, a rule may require `supporting_pages` in addition to the main page. Each page must match its own evidence on the same check. An inaccessible calendar cannot renew the award, and a changed date or closure clears the proof. The verification note records the main page digest first, followed by supporting digests in rule order.
+
 A checked opening does not establish that a particular student is eligible. Examples include additional residence, admission, gender, age, language, prior-degree and research constraints. The five-field profile cannot establish these conditions.
 
 Some funding terms describe when a recipient can lose an award. For the Shanghai Maritime and Brunel calls, `award_conditions` lists the exact sentences excluded from the general closure check. The full page must still match the programme and intake evidence. A separate closure notice invalidates verification. If an institution changes the language, review the new terms before updating the rule.

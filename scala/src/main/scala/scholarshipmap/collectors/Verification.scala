@@ -12,8 +12,11 @@ import Json._
 object Verification {
   def rules(root: Path): Obj = { val path = root.resolve("data/verification-rules.json"); if (Files.exists(path)) Obj.from(ujson.read(Files.readString(path)).obj) else Obj() }
 
+  private[collectors] def pageHosts(rule: Value): Seq[String] =
+    (rule +: arr(rule, "supporting_pages")).map(page => URI.create(str(page, "url")).getHost).distinct
+
   def hosts(known: Obj): Seq[String] =
-    (known.obj.values.map(rule => URI.create(str(rule, "url")).getHost).toSeq :+ ApplicationPortal.host).distinct
+    (known.obj.values.flatMap(pageHosts).toSeq :+ ApplicationPortal.host).distinct
 
   private def selectors(rule: Value): Seq[Value] = rule.obj.get("match").toSeq ++ arr(rule, "listings")
   private def matches(record: Obj, selector: Value): Boolean = selector.obj.nonEmpty && selector.obj.forall {
@@ -52,17 +55,25 @@ object Verification {
   def hasOutcome(record: Obj): Boolean =
     record("official_verified_at") != Null || str(record, "reported_status") == "closed"
 
-  def fromHtml(record: Obj, rule: Value, html: String, checkedAt: Instant): Obj = {
+  private def visibleText(html: String): String = {
+    val parsed = Jsoup.parse(html)
+    parsed.select("script,style,nav,header,footer,aside,template,[hidden]").remove()
+    parsed.text()
+  }
+
+  private def matchesAll(page: Value, text: String, key: String = "patterns"): Boolean = {
+    val patterns = arr(page, key)
+    patterns.nonEmpty && patterns.forall(pattern => ("(?i)" + pattern.str).r.findFirstIn(text).nonEmpty)
+  }
+
+  def fromHtml(record: Obj, rule: Value, html: String, checkedAt: Instant,
+      supportingPage: String => Option[String] = _ => None): Obj = {
     if (!matchesRecord(record, rule)) return record
-    val parsed = Jsoup.parse(html); parsed.select("script,style,nav,header,footer,aside,template,[hidden]").remove(); val text = parsed.text()
+    val text = visibleText(html)
     val expired = rule.obj.get("review_until").filter(_ != Null).exists(v => checkedAt.isAfter(OffsetDateTime.parse(v.str.replace("Z", "+00:00")).toInstant))
-    def matchesAll(key: String): Boolean = {
-      val patterns = arr(rule, key)
-      patterns.nonEmpty && patterns.forall(pattern => ("(?i)" + pattern.str).r.findFirstIn(text).nonEmpty)
-    }
     if (expired) return unconfirmed(record)
     // Only a reviewed, intake-specific closure can replace the open-call evidence.
-    if (matchesAll("closed_patterns")) return Domain.scholarship(merge(record, Obj(
+    if (matchesAll(rule, text, "closed_patterns")) return Domain.scholarship(merge(record, Obj(
       "official_url" -> rule("url"), "official_verified_at" -> Null, "open_evidence" -> Null,
       "reported_status" -> "closed", "verification_note" -> "أعلنت الجهة الرسمية إغلاق التقديم لهذه الدورة.")))
     // Exclude only the reviewed, literal terms for losing an existing award.
@@ -70,20 +81,33 @@ object Verification {
     val notices = arr(rule, "award_conditions").foldLeft(text) { (body, term) =>
       body.replace(term.str, " ")
     }
-    if (withdrawn(notices) || !matchesAll("patterns")) return unconfirmed(record)
+    if (withdrawn(notices) || !matchesAll(rule, text)) return unconfirmed(record)
+    // Funding terms and admission dates can be on different pages. Never pool their text.
+    val digests = Seq.newBuilder[String]
+    digests += sha256(html)
+    val supported = arr(rule, "supporting_pages").forall { page =>
+      supportingPage(page("url").str).exists { body =>
+        val content = visibleText(body)
+        digests += sha256(body)
+        !withdrawn(content) && matchesAll(page, content)
+      }
+    }
+    if (!supported) return unconfirmed(record)
     val values = merge(record, rule.obj.getOrElse("updates", Obj()))
     values("official_url") = rule("url"); values("official_verified_at") = checkedAt.toString; values("identity_resolved") = true
     values("reported_status") = "open"; values("open_evidence") = str(rule, "open_evidence", "accepting_applications")
-    values("verification_note") = "تمت قراءة صفحة الجهة الرسمية مباشرة ومطابقة أدلة البرنامج والدورة والموعد. " + str(rule, "note", "راجع شروط الأهلية الكاملة قبل التقديم.") + " بصمة دليل الصفحة: " + sha256(html)
+    values("verification_note") = "تمت قراءة صفحة الجهة الرسمية مباشرة ومطابقة أدلة البرنامج والدورة والموعد. " + str(rule, "note", "راجع شروط الأهلية الكاملة قبل التقديم.") + " بصمة دليل الصفحة: " + digests.result().mkString(", ")
     Domain.scholarship(values)
   }
 
   def verifyOne(record: Obj, known: Obj, client: PageClient, onError: Adapters.OnError, checkedAt: Instant = Instant.now()): Obj = {
-    def check(url: String)(parse: String => Obj): Obj = try {
-      val verified = parse(client.get(url))
-      if (!hasOutcome(verified)) onError(url, new IllegalArgumentException("Current official call did not match the reviewed evidence"))
+    var currentUrl = ""
+    def read(url: String): String = { currentUrl = url; client.get(url) }
+    def check(parse: => Obj): Obj = try {
+      val verified = parse
+      if (!hasOutcome(verified)) onError(currentUrl, new IllegalArgumentException("Current official call did not match the reviewed evidence"))
       verified
-    } catch { case NonFatal(error) => onError(url, error); record }
+    } catch { case NonFatal(error) => onError(currentUrl, error); record }
 
     val rules = known.obj.get(str(record, "id")) match {
       case Some(pinned) if !matchesRecord(record, pinned) => return record
@@ -91,8 +115,8 @@ object Verification {
       case None => known.obj.values.filter(rule => selectors(rule).exists(s => reusable(s) && matches(record, s) && hasIntake(record, s))).toSeq
     }
     rules match {
-      case Seq(rule) => check(str(rule, "url"))(fromHtml(record, rule, _, checkedAt))
-      case Seq() => ApplicationPortal.url(record).fold(record)(url => check(url)(ApplicationPortal.fromHtml(record, url, _, checkedAt)))
+      case Seq(rule) => check(fromHtml(record, rule, read(str(rule, "url")), checkedAt, url => Some(read(url))))
+      case Seq() => ApplicationPortal.url(record).fold(record)(url => check(ApplicationPortal.fromHtml(record, url, read(url), checkedAt)))
       case _ => record
     }
   }
