@@ -32,6 +32,7 @@ Each approval links the listings for one award and intake. The table covers the 
 | [Mundus Journalism](https://mundusjournalism.com/admissions/) | **Approved** | Both refer to the 2027–29 Erasmus Mundus awards for Journalism, Media and Globalisation. Applications close 10 January 2027 at 13:00 CET. These awards cover both years of tuition and include a monthly allowance. |
 | [DTU tuition fee waiver](https://www.dtu.dk/english/education/graduate/application-and-admission/fees-and-funding/tuition-fee-waivers) | **Approved** | Both describe the two-year MSc tuition waiver for new non-EU/EEA students entering in autumn 2027. DTU requires a separate statement by 15 January, even when a later admission deadline is available. |
 | [KAIST undergraduate scholarship](https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist) | **Approved** | Both listings cover eight semesters of tuition and a KRW 350,000 monthly allowance through undergraduate admission. The [regular Fall 2027 round](https://admission.kaist.ac.kr/intl-undergraduate/application/ApplicationGuide/ApplicationTimeline) closes 14 January 2027 at 18:00 KST. |
+| [St Andrews STEPS](https://www.st-andrews.ac.uk/study/scholarships/scholarships-catalogue/postgraduate-scholarships/st-andrews-education-for-palestinian-students/) | **Approved** | Both identify the 2027 STEPS scholarship for Palestinian master’s students, closing 8 April 2027. One description mentions only taught study. The same application covers one-year taught and research master’s programmes. |
 
 ## Record a decision
 
