@@ -46,7 +46,7 @@ An approval links two original listings for one award and application round. Ben
 
 ## Search results
 
-The 26 December 2026 review confirmed 15 pairs, kept three separate and deferred the Gaza scholarship. In the saved snapshot, 543 source listings yield 528 results across all statuses. Explore shows 514 after excluding closed opportunities. The 107 verified open listings represent 106 results because both Salam listings are verified open.
+The 26 December 2026 review confirmed 15 pairs, kept three separate and deferred the Gaza scholarship. In the saved snapshot, 543 source listings yield 528 results across all statuses. Explore shows 514 after excluding closed opportunities. After the [undergraduate review](undergraduate-review-2026-12-26.md), 117 verified-open listings represent 115 results. Both sources are verified for Salam and for KAIST undergraduate funding.
 
 The result card shows the source names and dates. Open **عرض التفاصيل** and select a source to see that listing’s terms, original deadline wording, time zone, verification timestamps, notes and links. A duplicate approval never verifies another source or extends its seven-day validity.
 

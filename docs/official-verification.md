@@ -16,7 +16,7 @@ A checked opening does not establish that a particular student is eligible. Exam
 
 Some funding terms describe when a recipient can lose an award. For the Shanghai Maritime and Brunel calls, `award_conditions` lists the exact sentences excluded from the general closure check. The full page must still match the programme and intake evidence. A separate closure notice invalidates verification. If an institution changes the language, review the new terms before updating the rule.
 
-For admission-based funding without a separate official cutoff, the Gaza and Swinburne rules clear the source deadline, mark its confidence as unknown and require another review after 1 January 2027 UTC. The normal seven-day limit still applies to every official read.
+For funding without a published cutoff, the Gaza, Swinburne and Sydney rules clear the source deadline, mark its confidence as unknown and require another review after 1 January 2027 UTC. Sydney also requires the specific Semester 2 opening and excludes only the exact ineligible-degree list from closure detection. The normal seven-day limit still applies to every official read.
 
 Important distinctions:
 

@@ -1,5 +1,7 @@
 # Verification results
 
+The [21:45 UTC undergraduate review](undergraduate-review-2026-12-26.md) followed the earlier snapshots below. It raised the number of verified-open undergraduate search results from 35 to 44 across 46 source listings.
+
 ## Catalogue and collection on 26 December 2026
 
 The [19:34 UTC Git snapshot](https://github.com/Ash-our/Scholar-finder/blob/9df16841eedd403e39be4c592c3a770f6b48ba94/data/pages-catalogue.json) has **543 listings from 14 sources**. The local run of `npm --prefix frontend run catalogue:refresh` verified 60 more existing listings and renewed all 47 previously open listings. It preserved the original listing IDs and collection dates. The [17:37 UTC snapshot](https://github.com/Ash-our/Scholar-finder/blob/9892f104b19add5244ce17ffb329b92d1b393531/data/pages-catalogue.json) came from the [scheduled verification workflow](https://github.com/Ash-our/Scholar-finder/actions/runs/51983605064).
