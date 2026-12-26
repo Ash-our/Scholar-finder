@@ -3035,5 +3035,35 @@
     },
     "open_evidence": "date_window",
     "note": "للمؤهلين من خارج الاتحاد الأوروبي والمنطقة الاقتصادية الأوروبية وسويسرا، رتّب برنامجاً كاملاً باللغة الإنجليزية في أوميو أولاً حتى 15 كانون الثاني وادفع رسم الطلب حتى 1 شباط. تُرسل الدعوات بين 2 و5 شباط، وآخر موعد لتسجيل الاهتمام 5 آذار الساعة 23:59 بتوقيت وسط أوروبا."
+  },
+  "scholarpal-5731da6c4d3298a7dd4a0bbe": {
+    "url": "https://www.uu.se/en/study/bachelors-studies/scholarships/uppsala-university-scholarships",
+    "match": {
+      "title": "Anders Wall's Scholarship for Studies at Uppsala University",
+      "cycle": null,
+      "deadline": "2027-02-01"
+    },
+    "patterns": [
+      "Uppsala University Bachelor's scholarships",
+      "scholarship application period for students starting a programme in autumn 2027 is 16 January to 1 February 2027",
+      "Anders Wall's Scholarship for Studies at Uppsala University Open to Citizens of all countries in Africa",
+      "Anders Wall Scholarship for a degree programme at Uppsala University chosen as first priority"
+    ],
+    "supporting_pages": [
+      {
+        "url": "https://www.universityadmissions.se/en/key-dates-and-deadlines/autumn-semester-dates/",
+        "patterns": [
+          "First admissions round is specifically for international students",
+          "16 October 2026 Application round opens 15 January 2027 Application deadline \\+ last day to rank your courses"
+        ]
+      }
+    ],
+    "updates": {
+      "deadline_timezone": "Europe/Stockholm",
+      "deadline_confidence": "confirmed",
+      "opens_at": "2027-01-16"
+    },
+    "open_evidence": "date_window",
+    "note": "لمواطني الدول الأفريقية فقط. قدّم طلب الدراسة واختر أوبسالا أولاً بحلول 15 كانون الثاني. يُرسل رابط طلب المنحة للمؤهلين في 16 كانون الثاني وتغلق المنحة في 1 شباط. تغطي الرسوم الدراسية دون المعيشة."
   }
 }

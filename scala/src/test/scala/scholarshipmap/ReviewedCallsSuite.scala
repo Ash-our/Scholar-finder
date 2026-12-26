@@ -97,6 +97,25 @@ class ReviewedCallsSuite extends munit.FunSuite {
         "Main application round: Autumn 2027 entry First application round opens: 16 October 2026 Application deadline: 15 January 2027"))
   }
 
+  test("Anders Wall is upcoming until the scholarship window opens in Sweden") {
+    val id = "scholarpal-5731da6c4d3298a7dd4a0bbe"
+    val rule = rules(id)
+    val row = Domain.scholarship(Obj("id" -> id, "source_id" -> "scholarpal", "source_record_id" -> id,
+      "source_url" -> "https://example.org/uppsala", "title" -> rule("match")("title"),
+      "deadline" -> "2027-02-01", "cycle" -> Null, "fetched_at" -> now.toString))
+    val evidence = "Uppsala University Bachelor's scholarships. The scholarship application period for students starting a programme in autumn 2027 is 16 January to 1 February 2027. Anders Wall's Scholarship for Studies at Uppsala University Open to Citizens of all countries in Africa. Anders Wall Scholarship for a degree programme at Uppsala University chosen as first priority."
+    val dates = "The first admissions round is specifically for international students. 16 October 2026 Application round opens 15 January 2027 Application deadline + last day to rank your courses"
+    val opening = Instant.parse("2027-01-15T23:00:00Z")
+    val early = Verification.fromHtml(row, rule, evidence, now, _ => Some(dates))
+    assertEquals(Catalog.applicationState(early, now), "upcoming")
+    assertEquals(Catalog.applicationState(early, opening), "unverified")
+    val fresh = Verification.fromHtml(early, rule, evidence, opening.minusSeconds(1), _ => Some(dates))
+    assertEquals(Catalog.applicationState(fresh, opening.minusSeconds(1)), "upcoming")
+    assertEquals(Catalog.applicationState(fresh, opening), "open")
+    assertEquals(Catalog.applicationState(fresh, Instant.parse("2027-02-01T23:00:00Z")), "closed")
+    assertEquals(Verification.fromHtml(fresh, rule, evidence.replace("Africa", "Asia"), opening, _ => Some(dates))("official_verified_at"), Null)
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")
