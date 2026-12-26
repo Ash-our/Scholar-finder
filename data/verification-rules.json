@@ -397,5 +397,172 @@
     },
     "open_evidence": "accepting_applications",
     "note": "يلزم تقديم طلب البرنامج قبل 30 أبريل، لذا يظهر 29 أبريل كآخر يوم كامل. ينتهي طلب المنحة في 17 مايو 2027 ويلزم عرض قبول في برنامج مؤهل وحاجة مالية."
+  },
+  "finder-6207": {
+    "url": "https://each.ut.ee/EACH/admission-requirements/",
+    "match": {
+      "title": "EACH Erasmus Mundus Master in Excellence in Analytical Chemistry",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-05"
+    },
+    "patterns": [
+      "Excellence in Analytical Chemistry",
+      "Admission for admission period 1 is now open",
+      "Admission period 1 Open: Nov 5, 2026 [–-] Jan 5, 2027\\b",
+      "applying for Erasmus Mundus scholarship"
+    ],
+    "updates": {
+      "title_ar": "منحة إيراسموس موندوس للماجستير في الكيمياء التحليلية EACH",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Tallinn",
+      "opens_at": "2026-11-05"
+    },
+    "open_evidence": "date_window",
+    "note": "منحة إيراسموس موندوس متاحة في فترة التقديم الأولى فقط. الفترة الثانية مخصصة للإعفاء من الرسوم أو الدراسة على نفقة الطالب."
+  },
+  "finder-5892": {
+    "url": "https://globallocal-erasmusmundus.eu",
+    "match": {
+      "title": "GLOCAL – Global Markets, Local Creativities Erasmus Mundus Scholarship",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-14",
+        "2027-01-14T13:00:00Z"
+      ]
+    },
+    "patterns": [
+      "GLOCAL",
+      "2027[-–]2029 Erasmus Mundus Scholarship and Self-funded applications are now open",
+      "Scholarship applications \\(all tracks\\): 14th January 2027, 1300 \\(UK time\\)"
+    ],
+    "updates": {
+      "title_ar": "منحة إيراسموس موندوس للأسواق العالمية والإبداع المحلي GLOCAL",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/London",
+      "deadline": "2027-01-14T13:00:00Z",
+      "deadline_text": "14 January 2027, 13:00 UK time"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "ينطبق هذا الموعد على جميع مسارات المنحة. تختلف مواعيد الدراسة على نفقة الطالب."
+  },
+  "finder-6264": {
+    "url": "https://resco-master.eu/admission/deadlines/",
+    "match": {
+      "title": "RESCO Erasmus Mundus Master in Renewable Energy and Sustainable Construction",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-28"
+    },
+    "patterns": [
+      "RESCO",
+      "2027[–-]2029 intake opened on 16 November 2026",
+      "Erasmus Mundus Scholarship Applicants Deadline: 28 February 2027\\b",
+      "Application open"
+    ],
+    "updates": {
+      "title_ar": "منحة إيراسموس موندوس للطاقة المتجددة والبناء المستدام RESCO",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Paris",
+      "opens_at": "2026-11-16"
+    },
+    "open_evidence": "date_window",
+    "note": "يجب تقديم طلب المنحة كاملاً قبل نهاية المهلة الموحدة للمنحة وللتمويل الذاتي."
+  },
+  "finder-4981": {
+    "url": "https://multicom-em.eu/admissions-how-to-apply/",
+    "match": {
+      "title": "Erasmus Mundus scholarship: MULTICOM joint master in the data science of human multimodal communication",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-02-12"
+    },
+    "patterns": [
+      "MULTICOM",
+      "Application period: 1 November 2026 [–-] 12 February 2027\\b",
+      "Applications are currently open",
+      "automatically considered for a scholarship",
+      "full Erasmus Mundus scholarship"
+    ],
+    "updates": {
+      "title_ar": "منحة إيراسموس موندوس لتحليل التواصل البشري متعدد الوسائط MULTICOM",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Stockholm",
+      "opens_at": "2026-11-01"
+    },
+    "open_evidence": "date_window",
+    "note": "يُنظر في طلبات المقبولين تلقائياً للمنحة وفق ترتيبهم. القبول وحده لا يضمن التمويل."
+  },
+  "finder-6133": {
+    "url": "https://humanresponse.eu/applications1/",
+    "match": {
+      "title": "HumanResponse Erasmus Mundus Joint Master in Humanitarian Response, Health and Displacement",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-07"
+    },
+    "patterns": [
+      "Erasmus Mundus Human Response",
+      "Scholarship Applications for the 2027/2029 edition OPEN",
+      "Scholarship round of Applications end 7 January 2027\\b",
+      "APPLY HERE"
+    ],
+    "updates": {
+      "title_ar": "منحة إيراسموس موندوس للاستجابة الإنسانية Human Response",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Lisbon"
+    },
+    "open_evidence": "accepting_applications",
+    "note": "الموعد خاص بجولة المنح. يلزم إثبات إتقان الإنجليزية واستيفاء متطلبات التوصيات والوثائق."
+  },
+  "finder-6134": {
+    "url": "https://mundusjournalism.com/admissions/",
+    "match": {
+      "title": "Mundus Journalism Erasmus Mundus Master's in Journalism, Media and Globalisation",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-10",
+        "2027-01-10T13:00:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Journalism, Media and Globalisation welcomes applications",
+      "2027[–-]2029 programme",
+      "Application period: 1 November [–-] 10 January \\(13:00 Central European Time\\)",
+      "apply for both admission and the Erasmus Mundus scholarship"
+    ],
+    "updates": {
+      "title_ar": "منحة إيراسموس موندوس للصحافة والإعلام والعولمة",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Copenhagen",
+      "deadline": "2027-01-10T13:00:00+01:00",
+      "deadline_text": "10 January 2027, 13:00 CET",
+      "opens_at": "2026-11-01"
+    },
+    "open_evidence": "date_window",
+    "note": "يُستخدم الطلب نفسه للقبول والمنحة. يلزم إكمال البكالوريوس وتوثيقه قبل بداية الدراسة."
+  },
+  "finder-6054": {
+    "url": "https://www.kuleuven.be/scholarships/year/2027-2028/inspiring-the-outstanding-scholarship",
+    "match": {
+      "title": "Inspiring the Outstanding Scholarship, KU Leuven (master's, 2027-2028)",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-01-15",
+        "2027-01-15T23:59:00+01:00"
+      ]
+    },
+    "patterns": [
+      "Inspiring the Outstanding Scholarship",
+      "Academic year 2027[-–]2028",
+      "Applications open 15 October 2026",
+      "Application deadline 15 January 2027, 23[.:]59 CET"
+    ],
+    "updates": {
+      "title_ar": "منحة التميز للماجستير في جامعة لوفان KU Leuven",
+      "deadline_confidence": "confirmed",
+      "deadline_timezone": "Europe/Brussels",
+      "deadline": "2027-01-15T23:59:00+01:00",
+      "deadline_text": "15 January 2027, 23:59 CET",
+      "opens_at": "2026-10-15"
+    },
+    "open_evidence": "date_window",
+    "note": "يلزم تقديم ملف القبول في برنامج مؤهل وتسجيل الترشح للمنحة قبل الموعد. يجب أداء اختبار اللغة قبل انتهاء المهلة."
   }
 }
