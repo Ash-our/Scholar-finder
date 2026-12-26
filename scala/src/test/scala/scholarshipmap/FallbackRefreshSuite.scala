@@ -47,6 +47,16 @@ class FallbackRefreshSuite extends munit.FunSuite {
     }
   }
 
+  test("an explicitly reviewed second source can receive its first scheduled check") {
+    val second = Json.merge(row, Obj("id" -> "other-1", "title" -> "International Engineering",
+      "official_verified_at" -> Null, "official_url" -> "https://untrusted.example.org"))
+    val known = rules
+    assertEquals(FallbackRefresh.reviewedUrl(second, known), None)
+    known("finder-42")("listings") = Arr(Obj("title" -> second("title"), "cycle" -> "2027", "deadline" -> "2027-01-18"))
+    assertEquals(FallbackRefresh.reviewedUrl(second, known), Some(url))
+    assertEquals(FallbackRefresh.reviewedUrl(Json.merge(second, Obj("cycle" -> "2028")), known), None)
+  }
+
   test("direct award adapters require the original award and intake") {
     val page = AwardPages.byId("bristol")
     val item = Json.merge(row, Obj("source_id" -> "bristol", "source_record_id" -> "award",

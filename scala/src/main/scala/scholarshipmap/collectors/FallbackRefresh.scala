@@ -62,6 +62,14 @@ object FallbackRefresh {
     Result(updates, failed)
   }
 
+  // A second source explicitly named in a reviewed rule can be checked before
+  // its first verification. Only rule URLs may extend the host allowlist.
+  private[scholarshipmap] def reviewedUrl(row: Obj, rules: Obj): Option[String] =
+    rules.obj.get(row("id").str).orElse {
+      rules.obj.valuesIterator.find(rule =>
+        Json.arr(rule, "listings").nonEmpty && Verification.matchesRecord(row, rule))
+    }.map(_("url").str)
+
   def main(args: Array[String]): Unit = {
     require(args.length == 2, "Expected input catalogue and output changes file")
     val root = Paths.get("").toAbsolutePath
@@ -73,13 +81,12 @@ object FallbackRefresh {
     val configuredHosts = supportingHosts.keySet + ApplicationPortal.host
     val groups = rows.flatMap { row =>
       val source = row("source_id").str
-      val reviewedUrl = rules.obj.get(row("id").str).map(_("url").str)
       val adapterUrl = AwardPages.byId.get(source).map(_.url)
         .orElse(Option.when(source == "amideast")(Adapters.amideastBase))
       // A reusable rule or Campus France form may cover a differently named record.
       val existingHost = Option.when(row("official_verified_at") != Null && row("official_url") != Null)(
         java.net.URI.create(row("official_url").str).getHost).filter(configuredHosts)
-      reviewedUrl.orElse(adapterUrl).map(url => java.net.URI.create(url).getHost)
+      reviewedUrl(row, rules).orElse(adapterUrl).map(url => java.net.URI.create(url).getHost)
         .orElse(existingHost).map(_ -> row)
     }.groupMap(_._1)(_._2)
     implicit val executor = ExecutionContext.fromExecutorService(Executors.newFixedThreadPool(4))
