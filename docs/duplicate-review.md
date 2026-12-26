@@ -27,6 +27,7 @@ Each approval links the listings for one award and intake. The table covers the 
 | [GroundwatCh Erasmus Mundus](https://www.groundwatermaster.eu/scholarships) | **Approved** | Both identify the [September 2027 intake](https://www.groundwatermaster.eu/) and the partner-country scholarship deadline of 3 January 2027. The programme-country deadline is 7 February. |
 | [KAUST Fellowship](https://admissions.kaust.edu.sa/fees-funding) | **Approved** | KAUST’s [admissions calendar](https://admissions.kaust.edu.sa/how-to-apply/admission-timelines) identifies 3 January 2027 as round two for Fall 2027. Both entries cover graduate tuition, housing and a stipend for that intake. External sponsorship may affect eligibility. |
 | [KTH Scholarship](https://www.kth.se/en/studies/master/admissions/scholarships/kth-scholarship-1.72827) | **Approved** | Both describe the tuition award for a first-choice master’s programme, closing 15 January 2027. The other scholarships mentioned in one listing have separate eligibility rules. |
+| [GLOBE Erasmus Mundus](https://globe-master.eu/apply/) | **Approved** | Both refer to the third edition (2027–29). Stage one closes 4 January 2027. Applicants compete for the same 24-month scholarship with a €1,400 monthly stipend. |
 
 ## Record a decision
 
