@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { request } from "../api";
 import { DuplicateQueue } from "./DuplicateQueue";
@@ -75,7 +81,7 @@ it("starts with uncertain pairs, shows evidence and saves only a deliberate deci
   });
   fireEvent.click(save);
   expect(await screen.findByRole("status")).toHaveTextContent("حُفظ");
-  expect(screen.getByRole("status")).toHaveFocus();
+  await waitFor(() => expect(screen.getByRole("status")).toHaveFocus());
   const [route, init] = vi.mocked(request).mock.calls[1];
   expect(route).toBe("/local/duplicate-reviews");
   expect(init?.headers).toMatchObject({ "X-ScholarFinder-Action": "review" });
@@ -102,7 +108,7 @@ it("keeps drafts and avoids optimistic approval after a conflict", async () => {
   });
   fireEvent.click(screen.getByRole("button", { name: "حفظ القرار" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("تغيّر القرار");
-  expect(screen.getByRole("alert")).toHaveFocus();
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveFocus());
   expect(screen.getByLabelText("سبب القرار")).toHaveValue("Other deadline");
   expect(screen.getByRole("button", { name: /تحديث القائمة/ })).toBeEnabled();
 });
