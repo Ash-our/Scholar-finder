@@ -11,7 +11,7 @@ import scholarshipmap.MongoRepository.ActivityCursor
 import ujson.{Arr, Obj, Value}
 
 object Api {
-  /** Read boundary used by the HTTP contract tests; production uses the real Mongo repository. */
+  /** Repository boundary used by the HTTP contract tests; production uses the real Mongo repository. */
   trait Repository {
     def ping(): Boolean
     def ensureIndexes(): Unit = ()
@@ -22,10 +22,11 @@ object Api {
     def streamStatus(): Value = ujson.Null
     def collectionSchedule(): Value = ujson.Null
     def recentEvents(limit: Int, before: Option[ActivityCursor]): Seq[Obj] = Seq.empty
+    def duplicateReviews(input: Value, at: Instant): Obj = throw Failure(404, "المراجعة غير متاحة")
     def insights(): Option[Obj] = None
     def insightRecords(query: Obj, runId: String): Seq[Obj] = Seq.empty
   }
-  private final class MongoReads(repo: MongoRepository) extends Repository {
+  private final class MongoApi(repo: MongoRepository) extends Repository {
     override def ping(): Boolean = repo.ping()
     override def ensureIndexes(): Unit = repo.ensureIndexes()
     override def backfillTimestamps(): Int = repo.backfillTimestamps()
@@ -35,6 +36,10 @@ object Api {
     override def streamStatus(): Value = repo.streamStatus()
     override def collectionSchedule(): Value = repo.collectionSchedule()
     override def recentEvents(limit: Int, before: Option[ActivityCursor]): Seq[Obj] = repo.recentEvents(limit, before)
+    override def duplicateReviews(input: Value, at: Instant): Obj = {
+      if (input != Obj("action" -> "list")) DuplicateReviews.save(repo, input, at)
+      DuplicateReviews.queue(repo)
+    }
     override def insights(): Option[Obj] = repo.insights()
     override def insightRecords(query: Obj, runId: String): Seq[Obj] = repo.insightRecords(query, runId)
   }
@@ -45,6 +50,8 @@ object Api {
   private[scholarshipmap] final case class Failure(status: Int, detail: String) extends RuntimeException(detail)
   private val databaseError = "قاعدة البيانات غير متاحة حاليًا، حاول لاحقًا"
   private val localStopRoute = "/api/local/stop"
+  private val localReviewRoute = "/api/local/duplicate-reviews"
+  private val localRoutes = Set(localStopRoute, localReviewRoute)
 
   final class Running private[Api](val server: HttpServer, executor: ExecutorService) extends AutoCloseable {
     def port: Int = server.getAddress.getPort
@@ -54,7 +61,7 @@ object Api {
   def serve(config: Settings, host: String, port: Int): Unit = {
     val repo = new MongoRepository(config)
     val stopped = new CountDownLatch(1)
-    val running = start(config, host, port, new MongoReads(repo))
+    val running = start(config, host, port, new MongoApi(repo))
     val hook = new Thread(() => { running.close(); repo.close(); stopped.countDown() }, "scholarship-api-shutdown")
     Runtime.getRuntime.addShutdownHook(hook)
     try stopped.await()
@@ -105,6 +112,11 @@ object Api {
       if (path.length > 2048) throw Failure(414, "مسار الطلب أطول من الحد المسموح")
       if (path.indexOf('\\') >= 0 || path.indexOf(0.toChar) >= 0 || path.split("/", -1).exists(p => p == ".." || p == ".")) throw Failure(404, "الصفحة غير موجودة")
       if (path == localStopRoute) { stopLocal(exchange); return }
+      if (path == localReviewRoute) {
+        requireLocalPost(exchange, "review")
+        json(exchange, 200, repo.duplicateReviews(ApiRequests.jsonBody(exchange), clock()))
+        return
+      }
       if (method == "OPTIONS") {
         val requestedMethod = Option(exchange.getRequestHeaders.getFirst("Access-Control-Request-Method")).getOrElse("GET")
         val requestedHeaders = Option(exchange.getRequestHeaders.getFirst("Access-Control-Request-Headers")).getOrElse("").split(",").map(_.trim.toLowerCase(Locale.ROOT)).filter(_.nonEmpty)
@@ -154,7 +166,7 @@ object Api {
       json(exchange, 200, result)
     }
 
-    private def stopLocal(exchange: HttpExchange): Unit = {
+    private def requireLocalPost(exchange: HttpExchange, action: String): Unit = {
       exchange.getResponseHeaders.set("Cache-Control", "no-store")
       if (exchange.getRequestMethod != "POST") {
         exchange.getResponseHeaders.set("Allow", "POST")
@@ -170,11 +182,15 @@ object Api {
         val defaultPort = local.getPort == 80 && loopbackHosts(host)
         (defaultPort || loopbackHosts.exists(name => host == s"$name:${local.getPort}")) && singleHeader("Origin").contains(s"http://$host")
       }
-      if (!local.getAddress.isLoopbackAddress || !remote.getAddress.isLoopbackAddress || !validHost || !singleHeader("X-ScholarFinder-Action").contains("stop")) {
-        throw Failure(403, "يمكن إيقاف التطبيق من صفحته المحلية فقط")
+      if (!local.getAddress.isLoopbackAddress || !remote.getAddress.isLoopbackAddress || !validHost || !singleHeader("X-ScholarFinder-Action").contains(action)) {
+        throw Failure(403, "هذا الإجراء متاح من صفحة التطبيق المحلية فقط")
       }
+    }
+
+    private def stopLocal(exchange: HttpExchange): Unit = {
+      requireLocalPost(exchange, "stop")
       val shutdown = localShutdown.getOrElse(throw Failure(404, "الإيقاف غير متاح من هذه النسخة"))
-      shutdown.requestStop(local.getPort) { result =>
+      shutdown.requestStop(exchange.getLocalAddress.getPort) { result =>
         result("status") = "stopping"
         json(exchange, 202, result)
         exchange.close()
@@ -182,7 +198,7 @@ object Api {
     }
 
     def handle(exchange: HttpExchange): Unit = {
-      if (exchange.getRequestURI.getPath != localStopRoute) {
+      if (!localRoutes(exchange.getRequestURI.getPath)) {
         Option(exchange.getRequestHeaders.getFirst("Origin")).foreach { origin =>
           if (allowedOrigins("*")) exchange.getResponseHeaders.set("Access-Control-Allow-Origin", "*")
           else if (allowedOrigins(origin)) { exchange.getResponseHeaders.set("Access-Control-Allow-Origin", origin); vary(exchange, "Origin") }

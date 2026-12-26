@@ -199,6 +199,43 @@ class ApiTest extends FunSuite {
       }
     }
   }
+  test("duplicate decisions and their notes are available only through the same-origin local POST") {
+    var received = Vector.empty[Value]
+    val repo = new ReadRepository(Seq.empty) {
+      override def duplicateReviews(input: Value, at: Instant): Obj = {
+        assertEquals(at, now)
+        received :+= input
+        Obj("items" -> Arr(Obj("status" -> "pending")))
+      }
+    }
+    withServer(repo) { (server, _) =>
+      val path = "/api/local/duplicate-reviews"
+      val headers = Seq("Origin" -> s"http://127.0.0.1:${server.port}", "X-ScholarFinder-Action" -> "review")
+      val list = Obj("action" -> "list")
+      val save = Obj("review_id" -> ("a" * 64), "version" -> 0, "status" -> "approved", "note" -> "Same call")
+      assertEquals(call(server, path).status, 405)
+      val preflight = call(server, path, method = "OPTIONS", headers = Seq("Origin" -> "https://allowed.test"))
+      assertEquals(preflight.status, 405)
+      assert(!preflight.raw.headers().firstValue("Access-Control-Allow-Origin").isPresent)
+      for (bad <- Seq(headers.tail, headers.init, headers.tail :+ ("Origin" -> "https://allowed.test"),
+          headers.init :+ ("X-ScholarFinder-Action" -> "stop"))) {
+        val rejected = call(server, path, Some(save.render()), headers = bad)
+        assertEquals(rejected.status, 403)
+        assert(!rejected.raw.headers().firstValue("Access-Control-Allow-Origin").isPresent)
+      }
+      assertEquals(call(server, path, Some("{"), headers = headers).status, 422)
+      assertEquals(call(server, path, Some("a" * 65537), headers = headers).status, 413)
+      assertEquals(received.size, 0)
+      for (body <- Seq(list, save)) {
+        val result = call(server, path, Some(body.render()), headers = headers)
+        assertEquals(result.status, 200)
+        assertEquals(result.value("items")(0)("status").str, "pending")
+        assertEquals(result.raw.headers().firstValue("Cache-Control").get(), "no-store")
+      }
+      assertEquals(received, Vector[Value](list, save))
+    }
+  }
+
   test("local stop rejects cross-site requests and does not enable CORS") {
     withServer(new ReadRepository(Seq.empty)) { (server, _) =>
       val path = "/api/local/stop"

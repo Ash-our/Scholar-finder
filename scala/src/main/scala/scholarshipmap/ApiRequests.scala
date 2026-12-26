@@ -25,7 +25,7 @@ private[scholarshipmap] object ApiRequests {
     }.toMap catch { case _: IllegalArgumentException => throw Failure(422, "ترميز المرشحات غير صالح") }
   }
 
-  def profile(exchange: HttpExchange): Obj = {
+  def jsonBody(exchange: HttpExchange): ujson.Value = {
     val media = Option(exchange.getRequestHeaders.getFirst("Content-Type")).getOrElse("").takeWhile(_ != ';').trim.toLowerCase(Locale.ROOT)
     if (media.nonEmpty && media != "application/json" && !(media.startsWith("application/") && media.endsWith("+json"))) throw Failure(415, "يلزم إرسال البيانات بصيغة JSON")
     Option(exchange.getRequestHeaders.getFirst("Content-Length")).foreach { value =>
@@ -51,7 +51,11 @@ private[scholarshipmap] object ApiRequests {
         if (depth > 64) throw Failure(422, "بيانات JSON متداخلة أكثر من الحد المسموح")
       } else if (char == '}' || char == ']') depth -= 1
     }
-    val value = try ujson.read(decoded) catch { case NonFatal(_) => throw Failure(422, "بيانات JSON غير صالحة") }
+    try ujson.read(decoded) catch { case NonFatal(_) => throw Failure(422, "بيانات JSON غير صالحة") }
+  }
+
+  def profile(exchange: HttpExchange): Obj = {
+    val value = jsonBody(exchange)
     try Domain.profile(value) catch {
       case error: IllegalArgumentException =>
         val message = Option(error.getMessage).filter(_.exists(c => c >= '\u0600' && c <= '\u06ff')).getOrElse("بيانات الملف الشخصي غير صالحة")
