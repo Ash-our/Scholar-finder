@@ -7,6 +7,36 @@ import { ScholarshipDetail } from "./ScholarshipDetail";
 vi.mock("../api", () => ({ request: vi.fn() }));
 afterEach(cleanup);
 
+it("shows the route and aid instructions for a single listing without exposing internal evidence", async () => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  vi.mocked(request).mockResolvedValueOnce({
+    id: "aid",
+    title: "Student aid",
+    application_state: "unverified",
+    countries: [],
+    degrees: ["bachelor"],
+    fields: [],
+    nationalities: [],
+    excluded_nationalities: [],
+    placements: [],
+    minimum_gpa: null,
+    source_url: "https://example.org/aid",
+    funding: "unknown",
+    deadline: "2027-01-05",
+    deadline_confidence: "confirmed",
+    deadline_text: "القبول العادي\nتعطلت خدمة CSS. موعد المساعدة 1 شباط.",
+    verification_note: "Review evidence hash",
+  });
+  render(
+    <ScholarshipDetail id="aid" catalogueRevision={0} onClose={vi.fn()} />,
+  );
+  expect(await screen.findByText(/القبول العادي/)).toBeVisible();
+  expect(screen.getByText(/تعطلت خدمة CSS/)).toBeVisible();
+  expect(screen.queryByText(/Review evidence/)).toBeNull();
+});
+
 it("switches between originals without transferring status, evidence, matches or links", async () => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;

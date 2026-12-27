@@ -18,7 +18,7 @@ import {
   titleOf,
 } from "../labels";
 import { Dropdown } from "./Dropdown";
-import { SourceSummary } from "./ListingSources";
+import { deadlineOf, SourceSummary } from "./ListingSources";
 
 export function ScholarshipList({
   data,
@@ -210,11 +210,10 @@ function ScholarshipRow({
             <CalendarDays size={16} />
             <span>
               {record.deadline
-                ? formatDate(record.deadline)
+                ? deadlineOf(record)
                 : record.open_evidence === "rolling"
                   ? "مستمر أو ترشيح تلقائي · راجع التفاصيل"
                   : "الموعد بحاجة تحقق"}
-              {record.deadline_confidence === "estimated" ? " · تقديري" : ""}
             </span>
           </p>
         )}

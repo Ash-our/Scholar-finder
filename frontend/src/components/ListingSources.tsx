@@ -7,14 +7,29 @@ function nameOf(row: Scholarship) {
   return sourceNames[row.source_id] ?? row.source_id;
 }
 
+// A reviewed multi-line deadline gives the short scope first, then instructions.
+// Keep single-line source text intact for the evidence panel.
+export function deadlineGuidance(row: Scholarship) {
+  const [scope, ...lines] = (row.deadline_text ?? "").split("\n");
+  const instructions = lines.join("\n").trim();
+  return scope.trim() && instructions
+    ? { scope: scope.trim(), instructions }
+    : null;
+}
+
 export function deadlineOf(row: Scholarship) {
   if (!row.deadline)
     return row.open_evidence === "rolling" ? "تقديم مستمر" : "الموعد غير محدد";
   // Keep the calendar day published by the source, even across time zones.
-  return (
-    formatDate(row.deadline.slice(0, 10)) +
-    (row.deadline_confidence === "estimated" ? " · تقديري" : "")
-  );
+  const scope = deadlineGuidance(row)?.scope;
+  return [
+    formatDate(row.deadline.slice(0, 10)),
+    scope,
+    row.deadline_confidence === "estimated" && "تقديري",
+    row.deadline_confidence === "unknown" && "بحاجة تحقق",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function SourceSummary({ listings }: { listings: Scholarship[] }) {

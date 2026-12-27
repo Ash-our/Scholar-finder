@@ -14,13 +14,17 @@ import {
   countryName,
   degreeLabels,
   fieldLabels,
-  formatDate,
   fundingLabels,
   statusLabels,
   titleOf,
 } from "../labels";
 import { Dialog } from "./Dialog";
-import { deadlineOf, SourceChooser, SourceEvidence } from "./ListingSources";
+import {
+  deadlineGuidance,
+  deadlineOf,
+  SourceChooser,
+  SourceEvidence,
+} from "./ListingSources";
 
 export function ScholarshipDetail({
   id,
@@ -37,6 +41,7 @@ export function ScholarshipDetail({
   const [sourceId, setSourceId] = useState(id);
   const related = original?.related_listings ?? [];
   const record = related.find((item) => item.id === sourceId) ?? original;
+  const guidance = record && !related.length ? deadlineGuidance(record) : null;
   const [error, setError] = useState("");
   useEffect(() => {
     const controller = new AbortController();
@@ -109,16 +114,16 @@ export function ScholarshipDetail({
             <div>
               <CalendarDays />
               <span>موعد التقديم</span>
-              <strong>
-                {related.length > 0
-                  ? deadlineOf(record)
-                  : record.deadline
-                    ? formatDate(record.deadline)
-                    : "بحاجة تحقق"}
-              </strong>
+              <strong>{deadlineOf(record)}</strong>
             </div>
           </div>
           {related.length > 0 && <SourceEvidence record={record} />}
+          {guidance && (
+            <section className="detail-section">
+              <h4>مواعيد وخطوات التقديم</h4>
+              <p dir="auto">{guidance.instructions}</p>
+            </section>
+          )}
           {record.match && (
             <section className="detail-section match-panel">
               <h4>لماذا ظهرت لك هذه الفرصة؟</h4>
