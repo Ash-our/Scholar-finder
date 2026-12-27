@@ -151,4 +151,16 @@ class FallbackRefreshSuite extends munit.FunSuite {
       (0, "10 April", "16 April"), (0, "Letter of Offer", "reference"),
       (0, "10 April 2027", "10 April 2027. The scholarship will be withdrawn.")))
   }
+
+  test("UCD regional dates must agree with the separate offer prerequisite") {
+    renew("finder-6266", Seq(
+      "Applications for the 2027/28 Global Excellence Scholarships are Now Open. " +
+      "Students must first have received an offer (or a conditional offer) to study on an eligible UCD course. " +
+      "February 1, 2027: North America Undergraduate Applications " +
+      "February 28, 2027: South Asia Graduate Taught Applications. Middle East, Africa and Pakistan Undergraduate and Graduate Taught Applications " +
+      "March 31, 2027: All Other Regions Applications " +
+      "Applicants without an offer must submit their programme application by February 5, 2027."
+    ), Seq((0, "Now Open", "Opening Soon"), (0, "2027/28", "2028/29"), (0, "North America", "Europe"),
+      (0, "February 28", "February 25"), (0, "March 31", "March 10"), (0, "February 5", "February 7")))
+  }
 }

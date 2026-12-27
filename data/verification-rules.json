@@ -3261,5 +3261,34 @@
     },
     "open_evidence": "accepting_applications",
     "note": "موعد 2 كانون الثاني 2027 مخصّص لمن ينهون الصف الثاني عشر الأسترالي. انتهى الموعد العام للفصل الأول في 28 تشرين الثاني 2026. موعد الفصل الثاني 10 نيسان 2027. يلزم عرض قبول قبل طلب المنحة."
+  },
+  "finder-6266": {
+    "url": "https://www.ucd.ie/global/study-at-ucd/scholarshipsfinances/scholarships/globalexcellencescholarships/",
+    "match": {
+      "id": "finder-6266",
+      "title": "UCD Global Excellence Scholarships 2027/28",
+      "cycle": "2027 application cycle",
+      "deadline": [
+        "2027-02-05",
+        "2027-02-01"
+      ],
+      "official_url": "https://www.ucd.ie/global/study-at-ucd/scholarshipsfinances/scholarships/globalexcellencescholarships/"
+    },
+    "patterns": [
+      "Applications for the 2027/28 Global Excellence Scholarships are now open",
+      "must first have received an offer \\(or a conditional offer\\) to study on an eligible UCD course",
+      "February 1, 2027: North America Undergraduate Applications",
+      "February 28, 2027: South Asia Graduate Taught Applications\\. Middle East, Africa and Pakistan Undergraduate and Graduate Taught Applications",
+      "March 31, 2027: All Other Regions Applications",
+      "Applicants without an offer must submit their programme application by February 5, 2027"
+    ],
+    "updates": {
+      "deadline": "2027-02-01",
+      "deadline_timezone": "Europe/Dublin",
+      "deadline_confidence": "confirmed",
+      "deadline_text": "بكالوريوس أمريكا الشمالية\nيشترط عرض قبول أو قبول مشروط في برنامج مؤهل. تُغلق المنحة في 1 شباط 2027 لبكالوريوس أمريكا الشمالية، و28 شباط للشرق الأوسط وأفريقيا وباكستان وللدراسات العليا في جنوب آسيا، و31 آذار لبقية الفئات. لمن يحتاجون عرضاً ضمن جولة 28 شباط، قدّم طلب البرنامج بحلول 5 شباط."
+    },
+    "open_evidence": "accepting_applications",
+    "note": "يشترط عرض قبول أو قبول مشروط في برنامج مؤهل. تُغلق المنحة في 1 شباط 2027 لبكالوريوس أمريكا الشمالية، و28 شباط للشرق الأوسط وأفريقيا وباكستان وللدراسات العليا في جنوب آسيا، و31 آذار لبقية الفئات. لمن يحتاجون عرضاً ضمن جولة 28 شباط، قدّم طلب البرنامج بحلول 5 شباط."
   }
 }
