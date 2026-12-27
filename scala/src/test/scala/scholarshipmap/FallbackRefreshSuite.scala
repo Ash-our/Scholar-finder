@@ -108,6 +108,9 @@ class FallbackRefreshSuite extends munit.FunSuite {
       val outage = check(evidence.updated(i, ""))
       assertEquals(outage.failed, 1)
       assert(outage.updates.isEmpty)
+      val challenge = check(evidence.updated(i, """<script src="/_Incapsula_Resource?challenge"></script>"""))
+      assertEquals(challenge.failed, 1)
+      assert(challenge.updates.isEmpty)
       val closed = check(evidence.updated(i, evidence(i) + " Applications are closed."))
       assertEquals(closed.updates.head("official_verified_at"), Null)
     }
@@ -162,5 +165,19 @@ class FallbackRefreshSuite extends munit.FunSuite {
       "Applicants without an offer must submit their programme application by February 5, 2027."
     ), Seq((0, "Now Open", "Opening Soon"), (0, "2027/28", "2028/29"), (0, "North America", "Europe"),
       (0, "February 28", "February 25"), (0, "March 31", "March 10"), (0, "February 5", "February 7")))
+  }
+
+  test("NUS requires open IB and international windows on the admissions calendar") {
+    renew("scholars4dev-32383", Seq(
+      "The ASEAN Undergraduate Scholarship is offered to support outstanding freshmen from ASEAN member countries (excluding Singapore). " +
+      "Candidates will be considered and shortlisted for the scholarship through their application for undergraduate admission to NUS.",
+      "Academic Year 2027 / 2028 NUS High School Diploma Application Period 16 December 2026 to 4 January 2027 [Closed] " +
+      "Polytechnic Diploma from Singapore Application Period 16 December 2026 to 3 February 2027 [Open] " +
+      "IB Diploma Application Period 16 December 2026 to 17 February 2027 [Open] " +
+      "Singapore-Cambridge GCE A-Level Application Period 18 February 2027 (Late Afternoon) to 19 March 2027 [Closed] " +
+      "Academic Year 2027 / 2028 International Qualifications (except IB Diploma) Application Period 16 December 2026 to 17 February 2027[Open]"
+    ), Seq((0, "excluding Singapore", "including Singapore"), (1, "2027 / 2028", "2028 / 2029"),
+      (1, "17 February 2027 [Open]", "17 February 2027 [Closed]"), (1, "2027[Open]", "2027[Closed]"),
+      (1, "3 February", "8 February"), (1, "19 March", "25 March")))
   }
 }

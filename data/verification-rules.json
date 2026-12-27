@@ -3290,5 +3290,40 @@
     },
     "open_evidence": "accepting_applications",
     "note": "يشترط عرض قبول أو قبول مشروط في برنامج مؤهل. تُغلق المنحة في 1 شباط 2027 لبكالوريوس أمريكا الشمالية، و28 شباط للشرق الأوسط وأفريقيا وباكستان وللدراسات العليا في جنوب آسيا، و31 آذار لبقية الفئات. لمن يحتاجون عرضاً ضمن جولة 28 شباط، قدّم طلب البرنامج بحلول 5 شباط."
+  },
+  "scholars4dev-32383": {
+    "url": "https://nus.edu.sg/oam/scholarships/scholarships-for-freshmen-international-students/asean-undergraduate-scholarship",
+    "match": {
+      "id": "scholars4dev-32383",
+      "title": "ASEAN Undergraduate Scholarships at National University of Singapore",
+      "cycle": "Academic Year 2027-28",
+      "deadline": "2027-02-17",
+      "official_url": "https://nus.edu.sg/oam/scholarships/scholarships-for-freshmen-international-students/asean-undergraduate-scholarship"
+    },
+    "patterns": [
+      "ASEAN Undergraduate Scholarship",
+      "freshmen from ASEAN member countries \\(excluding Singapore\\)",
+      "considered and shortlisted for the scholarship through their application for undergraduate admission to NUS"
+    ],
+    "supporting_pages": [
+      {
+        "url": "https://www.nus.edu.sg/oam/admissions/important-dates",
+        "patterns": [
+          "Academic Year 2027\\s*/\\s*2028 NUS High School Diploma Application Period 16 December 2026 to 4 January 2027",
+          "Polytechnic Diploma from Singapore Application Period 16 December 2026 to 3 February 2027",
+          "IB Diploma Application Period 16 December 2026 to 17 February 2027\\s*\\[Open\\]",
+          "Singapore-Cambridge GCE A-Level Application Period 18 February 2027 \\(Late Afternoon\\) to 19 March 2027",
+          "2027\\s*/\\s*2028 International Qualifications \\(except IB Diploma\\) Application Period 16 December 2026 to 17 February 2027\\s*\\[Open\\]"
+        ]
+      }
+    ],
+    "updates": {
+      "deadline_timezone": "Asia/Singapore",
+      "deadline_confidence": "confirmed",
+      "opens_at": "2026-12-16",
+      "deadline_text": "المؤهلات الدولية والبكالوريا الدولية\nللمستجدّين من مواطني آسيان باستثناء سنغافورة. يُنظر في المنحة عبر طلب القبول. تنتهي مهلة شهادة NUS High في 4 كانون الثاني 2027، ودبلوم البوليتكنك السنغافوري في 3 شباط، والبكالوريا الدولية وسائر المؤهلات الدولية في 17 شباط. مسار A-Level السنغافوري من 18 شباط إلى 19 آذار."
+    },
+    "open_evidence": "date_window",
+    "note": "للمستجدّين من مواطني آسيان باستثناء سنغافورة. يُنظر في المنحة عبر طلب القبول. تنتهي مهلة شهادة NUS High في 4 كانون الثاني 2027، ودبلوم البوليتكنك السنغافوري في 3 شباط، والبكالوريا الدولية وسائر المؤهلات الدولية في 17 شباط. مسار A-Level السنغافوري من 18 شباط إلى 19 آذار."
   }
 }

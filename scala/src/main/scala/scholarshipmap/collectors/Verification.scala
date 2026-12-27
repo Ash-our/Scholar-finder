@@ -102,7 +102,14 @@ object Verification {
 
   def verifyOne(record: Obj, known: Obj, client: PageClient, onError: Adapters.OnError, checkedAt: Instant = Instant.now()): Obj = {
     var currentUrl = ""
-    def read(url: String): String = { currentUrl = url; client.get(url) }
+    def read(url: String): String = {
+      currentUrl = url
+      val html = client.get(url)
+      // NUS can return a script-only challenge with HTTP 200. It supplies no evidence either way.
+      if (html.contains("/_Incapsula_Resource?") && Jsoup.parse(html).body().text().isEmpty)
+        throw new java.io.IOException("Official page returned an access challenge")
+      html
+    }
     def check(parse: => Obj): Obj = try {
       val verified = parse
       if (!hasOutcome(verified)) onError(currentUrl, new IllegalArgumentException("Current official call did not match the reviewed evidence"))
