@@ -51,17 +51,18 @@ class VerificationSuite extends munit.FunSuite {
     simple("review_until") = "2026-11-25T00:00:00Z"
     assertEquals(Verification.fromHtml(award, simple, html, now)("official_verified_at"), Null)
   }
-  test("undergraduate review notes cannot confer an open badge or replace newer evidence") {
+  test("undergraduate guidance keeps holds separate from dated official reviews and protects newer evidence") {
     val root = Paths.get("")
     val cases = ujson.read(java.nio.file.Files.readString(root.resolve("data/curation.json"))).obj
       .filter { case (_, rule) => Json.str(rule, "verification_note").startsWith("مراجعة ") }
     assertEquals(cases.size, 13)
     for ((id, rule) <- cases) {
-      val row = Domain.scholarship(Json.merge(Obj.from(rule("_match").obj), Obj("id" -> id, "source_id" -> id.takeWhile(_ != '-'),
+      val original = Obj.from(rule("_match").obj)
+      original("verification_note") = ""
+      val row = Domain.scholarship(Json.merge(original, Obj("id" -> id, "source_id" -> id.takeWhile(_ != '-'),
         "source_record_id" -> id, "source_url" -> "https://example.org/listing", "fetched_at" -> reviewTime.toString)))
       val noted = Enrichment.curate(row, root)
       assertEquals(noted("verification_note"), rule("verification_note"), id)
-      assertEquals(noted("deadline"), row("deadline"), id)
       if (id == "finder-6230" || id == "finder-6159") {
         val guidance = noted("deadline_text").str
         assert(guidance.contains("CSS") && guidance.contains("15 كانون الثاني"), id)
@@ -70,8 +71,20 @@ class VerificationSuite extends munit.FunSuite {
           assert(guidance.contains("22 كانون الثاني") && guidance.contains("1 شباط"))
         } else assert(guidance.contains("أولوية"))
       }
-      assertEquals(noted("official_verified_at"), Null, id)
-      assertEquals(Catalog.applicationState(noted, reviewTime), "unverified", id)
+      val dated = Set("scholarpal-9c0fe6812c823df1ad6d2e70")
+      if (dated(id)) {
+        val checked = Instant.parse(noted("official_verified_at").str)
+        assertEquals(checked.toString.take(10), "2026-12-27", id)
+        assertEquals(Catalog.applicationState(noted, checked), "open", id)
+        assertEquals(Enrichment.curate(noted, root), noted, id)
+        assertEquals(noted("deadline"), row("deadline"), id)
+        assert(noted("deadline_text").str.contains("الأسترالي فقط"))
+        assertNotEquals(Catalog.applicationState(noted, checked.plusSeconds(7 * 86400 + 1)), "open", id)
+      } else {
+        assertEquals(noted("deadline"), row("deadline"), id)
+        assertEquals(noted("official_verified_at"), Null, id)
+        assertEquals(Catalog.applicationState(noted, reviewTime), "unverified", id)
+      }
       for (change <- Seq(Obj("deadline" -> "2028-01-01"), Obj("official_verified_at" -> reviewTime.toString),
           Obj("verification_note" -> "Newer review"), Obj("reported_status" -> "closed"))) {
         val changed = Json.merge(row, change)

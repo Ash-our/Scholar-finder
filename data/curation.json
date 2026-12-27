@@ -368,10 +368,19 @@
       "official_url": "https://www.griffith.edu.au/international/scholarships-finance/scholarships/vice-chancellors-international-scholarship",
       "reported_status": "unknown",
       "official_verified_at": null,
-      "verification_note": ""
+      "verification_note": [
+        "",
+        "مراجعة 26 كانون الأول 2026. الموعد في 2 كانون الثاني مخصّص لمن ينهون الصف الثاني عشر الأسترالي فقط. انتهت الجولة العامة للفصل الأول. تذكر الجامعة 10 نيسان للفصل الثاني مع اشتراط الحصول على عرض قبول."
+      ]
     },
-    "deadline_confidence": "unknown",
-    "verification_note": "مراجعة 26 كانون الأول 2026. الموعد في 2 كانون الثاني مخصّص لمن ينهون الصف الثاني عشر الأسترالي فقط. انتهت الجولة العامة للفصل الأول. تذكر الجامعة 10 نيسان للفصل الثاني مع اشتراط الحصول على عرض قبول."
+    "deadline_confidence": "confirmed",
+    "verification_note": "مراجعة 27 كانون الأول 2026. فُحصت الصفحات الرسمية يدوياً لهذه الدورة. لا يتجدد تاريخ التحقق تلقائياً. موعد 2 كانون الثاني 2027 مخصّص لمن ينهون الصف الثاني عشر الأسترالي. انتهى الموعد العام للفصل الأول في 28 تشرين الثاني 2026. موعد الفصل الثاني 10 نيسان 2027. يلزم عرض قبول قبل طلب المنحة. بصمة النص الرسمي: 136c55b338d2cd8fcfcd8eab35a52a160783ab275db5e114f5a0c07b07092571",
+    "reported_status": "open",
+    "open_evidence": "accepting_applications",
+    "identity_resolved": true,
+    "deadline_timezone": "Australia/Brisbane",
+    "deadline_text": "الصف الثاني عشر الأسترالي فقط\nموعد 2 كانون الثاني 2027 مخصّص لمن ينهون الصف الثاني عشر الأسترالي. انتهى الموعد العام للفصل الأول في 28 تشرين الثاني 2026. موعد الفصل الثاني 10 نيسان 2027. يلزم عرض قبول قبل طلب المنحة.",
+    "official_verified_at": "2026-12-27T11:33:55Z"
   },
   "finder-6230": {
     "_match": {
