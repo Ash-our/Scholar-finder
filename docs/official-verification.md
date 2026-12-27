@@ -35,6 +35,19 @@ The [27 December follow-up](undergraduate-review-2026-12-27.md) includes four da
 
 For a reviewed multi-line `deadline_text`, put a short qualifier on the first line and the application instructions below it. The list pairs the calendar date with that qualifier. The detail view shows the other routes and dates. Sorting and expiration use the stored deadline for the named route, so reassess it before moving to the next intake.
 
+### Undergraduate renewals for the 2027 intake
+
+The four dated reviews from 27 December now have [automatic rules](../data/verification-rules.json) in the [scheduled Git check](pages.md#scheduled-verification-of-the-git-fallback). The initial reviews keep their original timestamps and digests. Only a new read that matches all the required pages can replace them. The next scheduled attempts before 3 January 2027 are 28 December, 31 December and 1 January at 04:23 UTC.
+
+| Listing | Evidence required to renew |
+| --- | --- |
+| Griffith Vice Chancellor | An offer, the Australian Year 12 exception on 2 January and the separate general trimester dates. The January round ends in Brisbane time. Moving to the April round needs a new review. |
+| Bard Berlin PIESC | The scholarship terms, the Fall 2027 regular decision event and the joint application and aid deadline. Only the robots request may follow Berlin’s redirect to the exact Bard missing-page URL. |
+| UCD Global Excellence | An open 2027/28 call, the offer requirement, all three regional deadlines and the separate 5 February programme step. The search date stays 1 February for North American undergraduates. |
+| NUS ASEAN | The eligible countries and automatic consideration through admission, plus the current qualification calendar showing both IB and other international applications open. An earlier school-specific window can close independently. |
+
+Inspect the four records in the workflow artifact when checking coverage. A successful job can include source failures. A denied robots request or a script-only NUS challenge leaves the old proof to age normally. A readable page that no longer supports the rule removes verification. Never refresh a timestamp from a previous review.
+
 ## Rate-limited verification
 
 A source can return every listing while a separate official website limits requests. When that verification request returns HTTP 429, the client stops contacting that host for the rest of its run. A later collection can try again. The listing keeps its source facts and gains no new verification timestamp. The Sources view and saved catalogue show the count in `verification_deferred`. The local collector log identifies each affected URL. Failures reading the source itself still produce `partial` or `error`, as do other verification errors.
