@@ -72,6 +72,9 @@ class VerificationSuite extends munit.FunSuite {
       if (id == "finder-6230" || id == "finder-6159") {
         val guidance = noted("deadline_text").str
         assert(guidance.contains("CSS") && guidance.contains("15 كانون الثاني"), id)
+        assert(guidance.contains("22 تشرين الثاني 2026") && guidance.contains("نموذج جديد"), id)
+        val previous = Json.merge(row, Obj("verification_note" -> rule("_match")("verification_note")(1)))
+        assertEquals(Enrichment.curate(previous, root), noted, id)
         assertEquals(noted("opens_at"), Null, id)
         if (id == "finder-6230") {
           assert(guidance.contains("22 كانون الثاني") && guidance.contains("1 شباط"))
