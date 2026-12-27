@@ -3164,5 +3164,36 @@
     },
     "open_evidence": "accepting_applications",
     "note": "فُحصت بوابة التقديم لدورة 2027. الدراسة في بلد الطالب، أو في المنطقة نفسها عند عدم توفر البرنامج محلياً. راجع شروط العمل التطوعي والبلدان المستثناة."
+  },
+  "finder-6455": {
+    "url": "https://www.ntu.edu.sg/admissions/undergraduate/scholarships-and-awards/scholarship-opportunities/detail/nanyang-scholarship",
+    "match": {
+      "title": "Nanyang Global Scholarship for undergraduates 2027 (NTU Singapore)",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-20"
+    },
+    "patterns": [
+      "Nanyang Global Scholarship",
+      "full-time undergraduate degree programme",
+      "submit their application for admission before submitting their application for scholarship",
+      "scholarship application period is the same as the admission application period"
+    ],
+    "supporting_pages": [
+      {
+        "url": "https://www.ntu.edu.sg/admissions/undergraduate/important-links/important-dates",
+        "patterns": [
+          "NUS High School Diploma Admissions.{0,110}1 December 2026 - 20 January 2027.{0,535}Application for Scholarships Online application by 20 January 2027 Submission of photograph and appraisal form by 27 January 2027",
+          "International Baccalaureate Admissions.{0,110}15 October 2026 - 19 March 2027.{0,535}Application for Scholarships Online application by 19 March 2027 Submission of photograph and appraisal form by 26 March 2027"
+        ]
+      }
+    ],
+    "updates": {
+      "deadline_timezone": "Asia/Singapore",
+      "deadline_confidence": "confirmed",
+      "opens_at": "2026-12-01",
+      "deadline_text": "شهادة NUS High School فقط\nقدّم طلب القبول قبل طلب المنحة. لشهادة NUS High School الموعد 20 كانون الثاني وللبكالوريا الدولية 19 آذار 2027. آخر موعد للصورة والتقييم 27 كانون الثاني و26 آذار على الترتيب. راجع جدول القبول لمؤهلك إن كان مختلفاً."
+    },
+    "open_evidence": "date_window",
+    "note": "تم التحقق من مساري شهادة NUS High School والبكالوريا الدولية. الموعد المعروض هو الأسبق بينهما، وتختلف المواعيد باختلاف الشهادة."
   }
 }

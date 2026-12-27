@@ -128,6 +128,11 @@ class ReviewedCallsSuite extends munit.FunSuite {
       "2027-03-01", "2027-03-01T23:59:00-05:00")
   }
 
+  test("Nanyang deadlines are tied to the NUS High School and IB qualification windows") {
+    checkCall("finder-6455", "Nanyang Global Scholarship. Full-time undergraduate degree programme. Submit their application for admission before submitting their application for scholarship. The scholarship application period is the same as the admission application period.",
+      "2027-01-20", "2027-01-20", Seq("International Baccalaureate Admissions 15 October 2026 - 19 March 2027 Application for Scholarships Online application by 19 March 2027 Submission of photograph and appraisal form by 26 March 2027. NUS High School Diploma Admissions 1 December 2026 - 20 January 2027 Application for Scholarships Online application by 20 January 2027 Submission of photograph and appraisal form by 27 January 2027."))
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")
