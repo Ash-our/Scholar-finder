@@ -90,6 +90,11 @@ class VerificationSuite extends munit.FunSuite {
         assertEquals(Enrichment.curate(previous, root), noted, id)
         assertNotEquals(Catalog.applicationState(noted, checked.plusSeconds(7 * 86400 + 1)), "open", id)
       } else {
+        if (id == "finder-6381" || id == "finder-4466") {
+          assertEquals(noted("opens_at"), Null, id)
+          assert(noted("deadline_text").str.startsWith("القبول"), id)
+          assertEquals(Catalog.applicationState(noted, Instant.parse("2027-01-10T12:00:00Z")), "unverified", id)
+        }
         assertEquals(noted("deadline"), row("deadline"), id)
         assertEquals(noted("official_verified_at"), Null, id)
         assertEquals(Catalog.applicationState(noted, reviewTime), "unverified", id)
