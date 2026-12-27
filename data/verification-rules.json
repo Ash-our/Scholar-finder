@@ -3137,5 +3137,32 @@
     },
     "open_evidence": "rolling",
     "note": "التقديم متاح للفصل الثاني 2027 فقط. أغلق الفصل الأول. يشترط تقديم طلب لدرجة بكالوريوس مؤهلة وتعبئة نموذج المنحة الإلكتروني. لا تعلن الجامعة موعد إغلاق محدداً، وتُستثنى بعض الدرجات المزدوجة."
+  },
+  "scholars4dev-5802": {
+    "url": "https://apply.mykaleidoscope.com/program/wellsmountainscholarsprogram2027",
+    "match": {
+      "title": "Wells Mountain Initiative Scholars Program for Developing Country Students",
+      "cycle": "2027",
+      "deadline": [
+        "2027-03-01",
+        "2027-03-01T23:59:00-05:00"
+      ]
+    },
+    "patterns": [
+      "2027 Wells Mountain Initiative Scholars Program",
+      "35 years of age or younger as of August 1, 2027",
+      "first undergraduate degree",
+      "WMI Scholarship is a partial scholarship",
+      "application portal by March 1, 2027 at 11:59 PM EST \\(New York\\)",
+      "Log In to Apply"
+    ],
+    "updates": {
+      "deadline": "2027-03-01T23:59:00-05:00",
+      "deadline_timezone": "America/New_York",
+      "deadline_confidence": "confirmed",
+      "deadline_text": "23:59 بتوقيت نيويورك\nقدّم الطلب والوثائق عبر بوابة WMI بحلول 1 آذار 2027. المنحة جزئية للدرجة الجامعية الأولى، ويجب ألا يزيد العمر على 35 سنة في 1 آب 2027. لا تُقبل الطلبات بالبريد الإلكتروني."
+    },
+    "open_evidence": "accepting_applications",
+    "note": "فُحصت بوابة التقديم لدورة 2027. الدراسة في بلد الطالب، أو في المنطقة نفسها عند عدم توفر البرنامج محلياً. راجع شروط العمل التطوعي والبلدان المستثناة."
   }
 }

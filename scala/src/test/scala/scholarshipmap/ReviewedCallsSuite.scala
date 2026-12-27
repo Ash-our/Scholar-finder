@@ -123,6 +123,11 @@ class ReviewedCallsSuite extends munit.FunSuite {
         "College Board expects CSS Profile services to resume by January 15, 2027. The service disruption will not affect your eligibility for financial aid at Richmond."))
   }
 
+  test("Wells Mountain checks the 2027 application portal and closes at New York time") {
+    checkCall("scholars4dev-5802", "2027 Wells Mountain Initiative Scholars Program. 35 years of age or younger as of August 1, 2027. First undergraduate degree. WMI Scholarship is a partial scholarship. Submit via the application portal by March 1, 2027 at 11:59 PM EST (New York). Log In to Apply.",
+      "2027-03-01", "2027-03-01T23:59:00-05:00")
+  }
+
   test("Palestine scholarships check the intake, prerequisites and local cutoffs") {
     checkCall("finder-654", "St Andrews Education for Palestinian Students (STEPS) Application period opens Friday 13 November 2026 Application period closes Thursday 8 April 2027 Entry 2027",
       "2027-04-08", "2027-04-08")
