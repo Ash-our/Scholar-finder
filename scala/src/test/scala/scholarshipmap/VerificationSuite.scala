@@ -54,7 +54,7 @@ class VerificationSuite extends munit.FunSuite {
   test("undergraduate review notes cannot confer an open badge or replace newer evidence") {
     val root = Paths.get("")
     val cases = ujson.read(java.nio.file.Files.readString(root.resolve("data/curation.json"))).obj
-      .filter { case (_, rule) => Json.str(rule, "verification_note").startsWith("مراجعة 26 كانون الأول 2026.") }
+      .filter { case (_, rule) => Json.str(rule, "verification_note").startsWith("مراجعة ") }
     assertEquals(cases.size, 13)
     for ((id, rule) <- cases) {
       val row = Domain.scholarship(Json.merge(Obj.from(rule("_match").obj), Obj("id" -> id, "source_id" -> id.takeWhile(_ != '-'),
@@ -62,6 +62,14 @@ class VerificationSuite extends munit.FunSuite {
       val noted = Enrichment.curate(row, root)
       assertEquals(noted("verification_note"), rule("verification_note"), id)
       assertEquals(noted("deadline"), row("deadline"), id)
+      if (id == "finder-6230" || id == "finder-6159") {
+        val guidance = noted("deadline_text").str
+        assert(guidance.contains("CSS") && guidance.contains("15 كانون الثاني"), id)
+        assertEquals(noted("opens_at"), Null, id)
+        if (id == "finder-6230") {
+          assert(guidance.contains("22 كانون الثاني") && guidance.contains("1 شباط"))
+        } else assert(guidance.contains("أولوية"))
+      }
       assertEquals(noted("official_verified_at"), Null, id)
       assertEquals(Catalog.applicationState(noted, reviewTime), "unverified", id)
       for (change <- Seq(Obj("deadline" -> "2028-01-01"), Obj("official_verified_at" -> reviewTime.toString),
