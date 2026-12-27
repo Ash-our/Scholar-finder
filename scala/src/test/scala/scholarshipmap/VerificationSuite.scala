@@ -90,6 +90,11 @@ class VerificationSuite extends munit.FunSuite {
         assertEquals(Enrichment.curate(previous, root), noted, id)
         assertNotEquals(Catalog.applicationState(noted, checked.plusSeconds(7 * 86400 + 1)), "open", id)
       } else {
+        if (Set("scholarpal-969ccecde471a46de4db976d", "finder-6074", "finder-1043")(id)) {
+          assertEquals(noted("deadline_confidence"), Str("unknown"), id)
+          assertEquals(noted("open_evidence"), Null, id)
+          assert(noted("deadline_text").str.contains("\n"), id)
+        }
         if (id == "finder-6381" || id == "finder-4466") {
           assertEquals(noted("opens_at"), Null, id)
           assert(noted("deadline_text").str.startsWith("القبول"), id)
