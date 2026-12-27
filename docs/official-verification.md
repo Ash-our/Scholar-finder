@@ -29,6 +29,12 @@ Important distinctions:
 
 The frozen50-record MinHash experiment remains a historical benchmark. Adding real catalogue data does not alter or inflate its original sample size or measured outcomes.
 
+## Dated reviews and deadline instructions
+
+The [27 December follow-up](undergraduate-review-2026-12-27.md) includes four dated reviews of rendered university pages. The exact listing, original deadline, intake, URL, unknown status and absence of newer verification must still match. Each timestamp is fixed. Only fresh official evidence can renew it. The review note stores one digest per page, in the order linked in the report. For a rendered page the digest covers the extracted text lines without line numbers, joined by a newline. It will differ from a digest of the HTML.
+
+For a reviewed multi-line `deadline_text`, put a short qualifier on the first line and the application instructions below it. The list pairs the calendar date with that qualifier. The detail view shows the other routes and dates. Sorting and expiration use the stored deadline for the named route, so reassess it before moving to the next intake.
+
 ## Rate-limited verification
 
 A source can return every listing while a separate official website limits requests. When that verification request returns HTTP 429, the client stops contacting that host for the rest of its run. A later collection can try again. The listing keeps its source facts and gains no new verification timestamp. The Sources view and saved catalogue show the count in `verification_deferred`. The local collector log identifies each affected URL. Failures reading the source itself still produce `partial` or `error`, as do other verification errors.

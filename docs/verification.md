@@ -1,5 +1,7 @@
 # Verification results
 
+The [27 December follow-up](undergraduate-review-2026-12-27.md) verified six additional undergraduate results and kept seven on hold. At 11:40 UTC the Git catalogue showed 50 verified-open undergraduate results and 121 verified-open results overall.
+
 The [21:45 UTC undergraduate review](undergraduate-review-2026-12-26.md) followed the earlier snapshots below. It raised the number of verified-open undergraduate search results from 35 to 44 across 46 source listings.
 
 ## Catalogue and collection on 26 December 2026
