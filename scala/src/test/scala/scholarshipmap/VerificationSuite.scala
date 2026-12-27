@@ -57,6 +57,7 @@ class VerificationSuite extends munit.FunSuite {
       .filter { case (_, rule) => Json.str(rule, "verification_note").startsWith("مراجعة ") }
     assertEquals(cases.size, 13)
     val dated = Map(
+      "scholars4dev-32383" -> ("2027-02-17", "17 شباط"),
       "finder-6266" -> ("2027-02-01", "28 شباط للشرق الأوسط"),
       "scholarpal-9c0fe6812c823df1ad6d2e70" -> ("2027-01-02", "الأسترالي فقط"),
       "finder-6443" -> ("2027-01-10", "23:59 بتوقيتك المحلي")
