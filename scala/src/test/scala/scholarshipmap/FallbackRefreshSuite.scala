@@ -69,4 +69,72 @@ class FallbackRefreshSuite extends munit.FunSuite {
     assertEquals(next("cycle"), item("cycle"))
     assertEquals(next("official_verified_at"), Null)
   }
+
+  // Exercise the dated review as it appears after curation, without depending on a moving Git snapshot.
+  private def renew(id: String, evidence: Seq[String], changes: Seq[(Int, String, String)]): Unit = {
+    val root = java.nio.file.Paths.get("")
+    val known = scholarshipmap.collectors.Verification.rules(root)
+    val selector = ujson.read(java.nio.file.Files.readString(root.resolve("data/curation.json")))(id)("_match")
+    val raw = Json.merge(Obj.from(selector.obj), Obj("id" -> id, "source_id" -> id.takeWhile(_ != '-'),
+      "source_record_id" -> id, "source_url" -> "https://example.org/awards", "verification_note" -> "",
+      "fetched_at" -> now.toString))
+    val dated = Enrichment.curate(Domain.scholarship(raw), root)
+    val checkTime = Instant.parse("2026-12-31T04:25:00Z")
+    assertEquals(FallbackRefresh.reviewedUrl(dated, known), Some(dated("official_url").str))
+    val rule = known(id)
+    val urls = rule("url").str +: Json.arr(rule, "supporting_pages").map(_("url").str)
+    assertEquals(urls.size, evidence.size)
+    def check(pages: Seq[String], listing: Obj = dated, at: Instant = checkTime) =
+      FallbackRefresh.refresh(Seq(listing), known, new PageClient {
+        def get(address: String): String = {
+          val body = pages(urls.indexOf(address))
+          if (body.isEmpty) throw new java.io.IOException("Unavailable")
+          "<main>" + body + "</main>"
+        }
+      }, () => at)
+    val result = check(evidence)
+    assertEquals(result.failed, 0)
+    val fresh = result.updates.head
+    assertEquals(fresh("official_verified_at"), Str(checkTime.toString))
+    assertEquals(Catalog.applicationState(fresh, checkTime), "open")
+    for (key <- Seq("fetched_at", "deadline", "deadline_text", "deadline_timezone", "open_evidence", "opens_at"))
+      assertEquals(fresh(key), dated(key), key)
+    assertEquals("[0-9a-f]{64}".r.findAllIn(fresh("verification_note").str).size, urls.size)
+    assert(check(evidence, fresh, checkTime.plusSeconds(60)).updates.nonEmpty)
+    assert(check(evidence, fresh, Catalog.deadlineSortKey(fresh).plusSeconds(1)).updates.isEmpty)
+    for ((key, value) <- Seq("deadline" -> "2027-03-07", "cycle" -> "2028", "official_url" -> "https://example.org/other"))
+      assert(check(evidence, Json.merge(dated, Obj(key -> value))).updates.isEmpty, key)
+    for (i <- evidence.indices) {
+      val outage = check(evidence.updated(i, ""))
+      assertEquals(outage.failed, 1)
+      assert(outage.updates.isEmpty)
+      val closed = check(evidence.updated(i, evidence(i) + " Applications are closed."))
+      assertEquals(closed.updates.head("official_verified_at"), Null)
+    }
+    for ((index, term, changed) <- changes) {
+      assert(evidence(index).contains(term), term)
+      val mismatch = check(evidence.updated(index, evidence(index).replace(term, changed)))
+      assertEquals(mismatch.updates.head("official_verified_at"), Null, term)
+    }
+  }
+
+  test("Bard renewal requires PIESC eligibility, the fall event and the joint aid deadline") {
+    renew("finder-6443", Seq(
+      "By submitting a financial aid application, you are automatically considered for every scholarship for which you qualify. Program for International Education and Social Change (PIESC) Scholarship. Support students from areas of crisis and conflict. Be age 25 or under at entry. Demonstrate extreme financial need.",
+      "Bard College Berlin accepts applications for entry to our BA degree programs and one-year programs in Fall 2027. The Regular Decision application deadline is January 10, 2027, at 23:59 (11:59 PM) in your time zone.",
+      "Regular Decision Application/Financial Aid Application due: January 10 Notification: Late March. We are now accepting applications for entry in Fall 2027."
+    ), Seq((0, "PIESC", "Other"), (1, "Fall 2027", "Fall 2028"), (1, "23:59", "12:00"), (2, "January 10", "January 12")))
+  }
+
+  test("Bard's off-host robots redirect is limited to the reviewed 404 URL") {
+    import java.net.URI
+    import scholarshipmap.collectors.PublicClient.bardRobotsRedirect
+    val policy = URI.create("https://berlin.bard.edu/robots.txt")
+    val missing = URI.create("https://www.bard.edu/404/index.php")
+    assert(bardRobotsRedirect(policy, missing))
+    assert(!bardRobotsRedirect(policy.resolve("/admissions/"), missing))
+    assert(!bardRobotsRedirect(URI.create("https://example.org/robots.txt"), missing))
+    assert(!bardRobotsRedirect(policy, missing.resolve("/other")))
+    assert(!bardRobotsRedirect(policy, URI.create("https://www.bard.edu.evil.example/404/index.php")))
+  }
 }

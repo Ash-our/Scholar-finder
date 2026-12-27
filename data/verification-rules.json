@@ -3195,5 +3195,43 @@
     },
     "open_evidence": "date_window",
     "note": "تم التحقق من مساري شهادة NUS High School والبكالوريا الدولية. الموعد المعروض هو الأسبق بينهما، وتختلف المواعيد باختلاف الشهادة."
+  },
+  "finder-6443": {
+    "url": "https://berlin.bard.edu/admissions/finances/scholarships/",
+    "match": {
+      "id": "finder-6443",
+      "title": "Bard College Berlin scholarships for students from areas of crisis and conflict (PIESC) 2027/28",
+      "cycle": "2027 application cycle",
+      "deadline": "2027-01-10",
+      "official_url": "https://berlin.bard.edu/admissions/finances/scholarships/"
+    },
+    "patterns": [
+      "financial aid application, you are automatically considered for every scholarship for which you qualify",
+      "Program for International Education and Social Change \\(PIESC\\) Scholarship.{0,140}support students from areas of crisis and conflict",
+      "Be age 25 or under at entry\\.? Demonstrate extreme financial need"
+    ],
+    "supporting_pages": [
+      {
+        "url": "https://berlin.bard.edu/events/2027-01-10-regular-decision-application-deadline",
+        "patterns": [
+          "accepts applications for entry to our BA degree programs.{0,46}in Fall 2027",
+          "Regular Decision application deadline is January 10, 2027, at 23:59 \\(11:59 PM\\) in your time zone"
+        ]
+      },
+      {
+        "url": "https://berlin.bard.edu/admissions/how-to-apply/application-requirements/",
+        "patterns": [
+          "Regular Decision Application/Financial Aid Application due: January 10\\b",
+          "now accepting applications for entry in Fall 2027"
+        ]
+      }
+    ],
+    "updates": {
+      "deadline_timezone": null,
+      "deadline_confidence": "confirmed",
+      "deadline_text": "القبول والمساعدة المالية\nللقبول العادي في خريف 2027، أرسل طلبي البكالوريوس والمساعدة المالية حتى 10 كانون الثاني الساعة 23:59 بتوقيتك المحلي. يُنظر تلقائياً في منحة PIESC للمؤهلين من مناطق الأزمات. يشترط ألّا يتجاوز العمر 25 سنة عند الالتحاق مع إثبات الحاجة المالية الشديدة."
+    },
+    "open_evidence": "accepting_applications",
+    "note": "للقبول العادي في خريف 2027، أرسل طلبي البكالوريوس والمساعدة المالية حتى 10 كانون الثاني الساعة 23:59 بتوقيتك المحلي. يُنظر تلقائياً في منحة PIESC للمؤهلين من مناطق الأزمات. يشترط ألّا يتجاوز العمر 25 سنة عند الالتحاق مع إثبات الحاجة المالية الشديدة."
   }
 }

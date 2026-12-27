@@ -63,7 +63,8 @@ final class PublicClient(hosts: Seq[String], initialDelay: Double = 1.0) extends
       if (Set(301, 302, 303, 307, 308)(response.statusCode())) {
         val location = response.headers().firstValue("location")
         require(location.isPresent, "Source redirect has no location")
-        target = uri(target.resolve(location.get()).toString)
+        val next = target.resolve(location.get())
+        target = if (!applyRobots && bardRobotsRedirect(target, next)) next else uri(next.toString)
       } else return response
     }
     throw new IllegalArgumentException("Too many source redirects")
@@ -80,6 +81,11 @@ final class PublicClient(hosts: Seq[String], initialDelay: Double = 1.0) extends
 
 object PublicClient {
   final class RateLimited(url: String) extends IllegalStateException(s"Source HTTP 429 for $url")
+  // Berlin sends missing robots.txt requests to Bard’s central 404 page.
+  // Only this robots hop is trusted. The response still goes through the normal policy parser.
+  private[scholarshipmap] def bardRobotsRedirect(from: URI, to: URI): Boolean =
+    from.toString == "https://berlin.bard.edu/robots.txt" && to.toString == "https://www.bard.edu/404/index.php"
+
   val UserAgent = "ScholarshipMapCourseProject/0.1"
   /** Encode transport-unsafe characters, retaining existing escapes and URL separators.
     * Public record identities keep the source's original spelling (including IEFA quotes).
