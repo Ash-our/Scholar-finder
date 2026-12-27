@@ -56,6 +56,10 @@ class VerificationSuite extends munit.FunSuite {
     val cases = ujson.read(java.nio.file.Files.readString(root.resolve("data/curation.json"))).obj
       .filter { case (_, rule) => Json.str(rule, "verification_note").startsWith("مراجعة ") }
     assertEquals(cases.size, 13)
+    val dated = Map(
+      "scholarpal-9c0fe6812c823df1ad6d2e70" -> ("2027-01-02", "الأسترالي فقط"),
+      "finder-6443" -> ("2027-01-10", "23:59 بتوقيتك المحلي")
+    )
     for ((id, rule) <- cases) {
       val original = Obj.from(rule("_match").obj)
       original("verification_note") = ""
@@ -71,14 +75,17 @@ class VerificationSuite extends munit.FunSuite {
           assert(guidance.contains("22 كانون الثاني") && guidance.contains("1 شباط"))
         } else assert(guidance.contains("أولوية"))
       }
-      val dated = Set("scholarpal-9c0fe6812c823df1ad6d2e70")
-      if (dated(id)) {
+      if (dated.contains(id)) {
         val checked = Instant.parse(noted("official_verified_at").str)
         assertEquals(checked.toString.take(10), "2026-12-27", id)
         assertEquals(Catalog.applicationState(noted, checked), "open", id)
         assertEquals(Enrichment.curate(noted, root), noted, id)
-        assertEquals(noted("deadline"), row("deadline"), id)
-        assert(noted("deadline_text").str.contains("الأسترالي فقط"))
+        val (date, scope) = dated(id)
+        assertEquals(noted("deadline").str, date, id)
+        assert(noted("deadline_text").str.contains(scope), id)
+        assert(noted("deadline_text").str.contains("\n"), id)
+        val previous = Json.merge(row, Obj("verification_note" -> rule("_match")("verification_note")(1)))
+        assertEquals(Enrichment.curate(previous, root), noted, id)
         assertNotEquals(Catalog.applicationState(noted, checked.plusSeconds(7 * 86400 + 1)), "open", id)
       } else {
         assertEquals(noted("deadline"), row("deadline"), id)
