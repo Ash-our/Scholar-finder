@@ -137,4 +137,18 @@ class FallbackRefreshSuite extends munit.FunSuite {
     assert(!bardRobotsRedirect(policy, missing.resolve("/other")))
     assert(!bardRobotsRedirect(policy, URI.create("https://www.bard.edu.evil.example/404/index.php")))
   }
+
+  test("Griffith renews only the Australian Year 12 exception and expires in Brisbane") {
+    renew("scholarpal-9c0fe6812c823df1ad6d2e70", Seq(
+      "Vice Chancellor's International Scholarship for undergraduate students at Griffith University. " +
+      "Once you have your Letter of Offer, apply for the scholarship by the closing date for your commencing trimester. " +
+      "If you don’t accept the scholarship by the date specified in your Scholarship Letter, the scholarship will be withdrawn. " +
+      "When the limit for scholarship acceptances has been reached, the Griffith International Scholarship Office will advise applicants that all available scholarships have been awarded and the scholarships are withdrawn. " +
+      "Students commencing Trimester 1 2027 Apply by: 28 November 2026 Receive outcome by: 11 December 2026 " +
+      "Students completing Australian Year 12 only Apply by: 2 January 2027 " +
+      "Students commencing Trimester 2 2027 Apply by: 10 April 2027"
+    ), Seq((0, "Australian Year 12 only", "all schools"), (0, "2 January", "5 January"),
+      (0, "10 April", "16 April"), (0, "Letter of Offer", "reference"),
+      (0, "10 April 2027", "10 April 2027. The scholarship will be withdrawn.")))
+  }
 }

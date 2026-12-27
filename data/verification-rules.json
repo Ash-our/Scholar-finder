@@ -3233,5 +3233,33 @@
     },
     "open_evidence": "accepting_applications",
     "note": "للقبول العادي في خريف 2027، أرسل طلبي البكالوريوس والمساعدة المالية حتى 10 كانون الثاني الساعة 23:59 بتوقيتك المحلي. يُنظر تلقائياً في منحة PIESC للمؤهلين من مناطق الأزمات. يشترط ألّا يتجاوز العمر 25 سنة عند الالتحاق مع إثبات الحاجة المالية الشديدة."
+  },
+  "scholarpal-9c0fe6812c823df1ad6d2e70": {
+    "url": "https://www.griffith.edu.au/international/scholarships-finance/scholarships/vice-chancellors-international-scholarship",
+    "match": {
+      "id": "scholarpal-9c0fe6812c823df1ad6d2e70",
+      "title": "Griffith University Vice Chancellor's International Scholarship",
+      "cycle": null,
+      "deadline": "2027-01-02",
+      "official_url": "https://www.griffith.edu.au/international/scholarships-finance/scholarships/vice-chancellors-international-scholarship"
+    },
+    "patterns": [
+      "Vice Chancellor['’]s International Scholarship",
+      "undergraduate.{0,72}Griffith University",
+      "Once you have your Letter of Offer, apply for the scholarship by the closing date for your commencing trimester",
+      "Students commencing Trimester 1 2027 Apply by: 28 November 2026.{0,90}Students completing Australian Year 12 only Apply by: 2 January 2027",
+      "Students commencing Trimester 2 2027 Apply by: 10 April 2027"
+    ],
+    "award_conditions": [
+      "If you don’t accept the scholarship by the date specified in your Scholarship Letter, the scholarship will be withdrawn.",
+      "When the limit for scholarship acceptances has been reached, the Griffith International Scholarship Office will advise applicants that all available scholarships have been awarded and the scholarships are withdrawn."
+    ],
+    "updates": {
+      "deadline_timezone": "Australia/Brisbane",
+      "deadline_confidence": "confirmed",
+      "deadline_text": "الصف الثاني عشر الأسترالي فقط\nموعد 2 كانون الثاني 2027 مخصّص لمن ينهون الصف الثاني عشر الأسترالي. انتهى الموعد العام للفصل الأول في 28 تشرين الثاني 2026. موعد الفصل الثاني 10 نيسان 2027. يلزم عرض قبول قبل طلب المنحة."
+    },
+    "open_evidence": "accepting_applications",
+    "note": "موعد 2 كانون الثاني 2027 مخصّص لمن ينهون الصف الثاني عشر الأسترالي. انتهى الموعد العام للفصل الأول في 28 تشرين الثاني 2026. موعد الفصل الثاني 10 نيسان 2027. يلزم عرض قبول قبل طلب المنحة."
   }
 }
